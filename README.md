@@ -36,6 +36,25 @@ Open http://localhost:3000. Health endpoint: http://localhost:3000/api/health.
 
 Set `DIFY_BASE_URL` and `DIFY_DIAGNOSTIC_API_KEY` in the server-side `.env` file. The endpoint `POST /api/ai/diagnostic` validates input, calls Dify from the server, and marks every response as requiring technician review. Never prefix Dify secrets with `NEXT_PUBLIC_`.
 
+## Service Desk 1.0 (local development)
+
+The first operational module is available at `/service-desk`:
+
+- Create and list tickets in SQLite.
+- Search by ticket code, subject, description or customer; filter by status and priority.
+- Assign seeded demo technicians and update status or priority.
+- Add internal observations and review ticket activity history.
+- Seed clearly labelled demo customers, technicians and tickets with `npm run db:seed`.
+
+After the initial database setup, run:
+
+```powershell
+npm run db:seed
+npm run dev
+```
+
+The ticket and technician APIs are intentionally blocked when `NODE_ENV=production`. Authentication, authorization, rate limiting and production audit controls must be implemented before enabling these endpoints in a deployed environment.
+
 ## Product modules
 
 Command Center, Service Desk, Work Orders, IT Assets, Maintenance, Customers, Technicians, TP Intelligence Center, Knowledge Base, Reports, Billing and Administration.
@@ -50,4 +69,4 @@ Command Center, Service Desk, Work Orders, IT Assets, Maintenance, Customers, Te
 
 ## Status
 
-Foundation 0.1.0 — dashboard UI, initial Prisma data model, health endpoint and Dify adapter scaffolding. Authentication, operational CRUD, audit events, integration tests and production hardening are subsequent milestones.
+Foundation 0.1.0 + Service Desk 1.0 — dashboard foundation, SQLite ticket CRUD, technician assignment, internal observations and ticket activity history. The dashboard metrics remain illustrative. Authentication, role-based authorization, automated tests and production hardening remain pending.
