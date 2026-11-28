@@ -180,7 +180,7 @@ export default function ServiceDesk() {
         <div className="sidefoot mt-auto rounded-xl border border-white/[.07] bg-white/[.025] p-3">
           <div className="flex items-center gap-2 text-[10px]"><span className="dot" />Local workspace</div>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full w-[28%] rounded-full bg-emerald-500" /></div>
-          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 1.0</span><span>Local</span></div>
+          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 1.2</span><span>Local</span></div>
         </div>
       </aside>
 
@@ -195,7 +195,7 @@ export default function ServiceDesk() {
 
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[.045] px-4 py-3 text-[10px] text-emerald-100">
           <Check size={14} className="text-emerald-300" />Persistencia local activa · SQLite · Los cambios se guardan en tu equipo.
-          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 1.0</span>
+          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 1.2</span>
         </div>
         {notice && <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-4 py-3 text-[11px] text-emerald-100">{notice}<button aria-label="Cerrar aviso" onClick={() => setNotice("")}><X size={14} /></button></div>}
         {error && <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[.06] px-4 py-3 text-[11px] text-rose-200"><AlertCircle size={14} />{error}<button className="ml-auto" onClick={() => setError("")}>Cerrar</button></div>}
@@ -260,7 +260,7 @@ export default function ServiceDesk() {
             ))}
           </div>}
         </section>
-        <footer className="mt-6 flex flex-wrap justify-between gap-2 border-t border-white/[.06] pt-4 text-[9px] text-slate-600"><span>© 2026 RTO Studio · Técnico Pro</span><span>Service Desk 1.0 · SQLite local</span></footer>
+        <footer className="mt-6 flex flex-wrap justify-between gap-2 border-t border-white/[.06] pt-4 text-[9px] text-slate-600"><span>© 2026 RTO Studio · Técnico Pro</span><span>Service Desk 1.2 · SQLite local</span></footer>
       </main>
     </div>
   );
