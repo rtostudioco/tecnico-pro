@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { TicketPriority, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { getLocalOperator } from "@/lib/local-operator";
 
 export const dynamic = "force-dynamic";
 
@@ -34,25 +35,49 @@ export async function PATCH(
     );
   }
 
-  const existing = await prisma.ticket.findUnique({ where: { id }, select: { id: true } });
+  const existing = await prisma.ticket.findUnique({ where: { id }, select: { id: true, status: true, priority: true, assigneeId: true } });
   if (!existing) {
     return NextResponse.json({ error: "NOT_FOUND", message: "No encontramos ese ticket." }, { status: 404 });
   }
 
   const { assigneeId, ...fields } = parsed.data;
-  const ticket = await prisma.ticket.update({
-    where: { id },
-    data: {
-      ...fields,
-      ...(assigneeId !== undefined
-        ? { assignee: assigneeId ? { connect: { id: assigneeId } } : { disconnect: true } }
-        : {}),
-    },
-    include: {
-      customer: { select: { id: true, name: true, company: true } },
-      assignee: { select: { id: true, name: true, email: true } },
-      _count: { select: { observations: true } },
-    },
+  const activity: string[] = [];
+  if (fields.status && fields.status !== existing.status) activity.push("Estado actualizado: " + existing.status + " → " + fields.status + ".");
+  if (fields.priority && fields.priority !== existing.priority) activity.push("Prioridad actualizada: " + existing.priority + " → " + fields.priority + ".");
+  if (assigneeId !== undefined && assigneeId !== existing.assigneeId) activity.push("Asignación de técnico actualizada.");
+
+  const ticket = await prisma.$transaction(async (tx) => {
+    const updated = await tx.ticket.update({
+      where: { id },
+      data: {
+        ...fields,
+        ...(assigneeId !== undefined
+          ? { assignee: assigneeId ? { connect: { id: assigneeId } } : { disconnect: true } }
+          : {}),
+      },
+      include: {
+        customer: { select: { id: true, name: true, company: true } },
+        assignee: { select: { id: true, name: true, email: true } },
+        _count: { select: { observations: true } },
+      },
+    });
+
+    if (activity.length > 0) {
+      const author = await tx.user.upsert({
+        where: { email: "workspace.admin@tecnico-pro.local" },
+        update: { name: "Workspace Admin", role: "ADMIN", active: true },
+        create: { id: "demo-tech-admin", name: "Workspace Admin", email: "workspace.admin@tecnico-pro.local", role: "ADMIN", active: true },
+      });
+      await tx.observation.create({
+        data: {
+          content: activity.join(" "),
+          visibility: "INTERNAL",
+          ticketId: id,
+          authorId: author.id,
+        },
+      });
+    }
+    return updated;
   });
 
   return NextResponse.json({ ticket });
