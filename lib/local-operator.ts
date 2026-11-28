@@ -6,7 +6,7 @@ export async function getLocalOperator() {
     where: { email: "workspace.admin@tecnico-pro.local" },
     update: { name: "Workspace Admin", role: "ADMIN", active: true },
     create: {
-      id: "local-workspace-admin",
+      id: "demo-tech-admin",
       name: "Workspace Admin",
       email: "workspace.admin@tecnico-pro.local",
       role: "ADMIN",
