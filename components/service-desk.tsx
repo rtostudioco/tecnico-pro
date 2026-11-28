@@ -68,6 +68,7 @@ export default function ServiceDesk() {
   }, [query, statusFilter, priorityFilter]);
 
   useEffect(() => { void loadTickets(); }, [loadTickets]);
+  useEffect(() => { if (window.location.search.includes("new=1")) setShowCreate(true); }, []);
   useEffect(() => {
     fetch("/api/technicians", { cache: "no-store" })
       .then(async (response) => { if (!response.ok) throw new Error(await responseError(response)); return response.json(); })
