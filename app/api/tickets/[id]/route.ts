@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { TicketPriority, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getLocalOperator } from "@/lib/local-operator";
 
 export const dynamic = "force-dynamic";
 
