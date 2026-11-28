@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { TicketPriority, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { calculateSlaDeadlines } from "@/lib/sla";
 
 export const dynamic = "force-dynamic";
 
@@ -34,13 +35,29 @@ export async function PATCH(
     );
   }
 
-  const existing = await prisma.ticket.findUnique({ where: { id }, select: { id: true, status: true, priority: true, assigneeId: true } });
+  const existing = await prisma.ticket.findUnique({ where: { id }, select: { id: true, status: true, priority: true, assigneeId: true, createdAt: true, firstResponseAt: true, resolvedAt: true } });
   if (!existing) {
     return NextResponse.json({ error: "NOT_FOUND", message: "No encontramos ese ticket." }, { status: 404 });
   }
 
   const { assigneeId, ...fields } = parsed.data;
   const activity: string[] = [];
+  const now = new Date();
+  const nextStatus = fields.status ?? existing.status;
+  const nextPriority = fields.priority ?? existing.priority;
+  const slaDeadlines = fields.priority && fields.priority !== existing.priority
+    ? calculateSlaDeadlines(nextPriority, existing.createdAt)
+    : {};
+  const slaLifecycle = {
+    ...((nextStatus === "IN_PROGRESS" || nextStatus === "WAITING" || nextStatus === "RESOLVED" || nextStatus === "CLOSED") && !existing.firstResponseAt
+      ? { firstResponseAt: now }
+      : {}),
+    ...(nextStatus === "RESOLVED" || nextStatus === "CLOSED"
+      ? { resolvedAt: existing.resolvedAt ?? now }
+      : nextStatus === "OPEN" || nextStatus === "IN_PROGRESS" || nextStatus === "WAITING"
+        ? { resolvedAt: null }
+        : {}),
+  };
   if (fields.status && fields.status !== existing.status) activity.push("Estado actualizado: " + existing.status + " → " + fields.status + ".");
   if (fields.priority && fields.priority !== existing.priority) activity.push("Prioridad actualizada: " + existing.priority + " → " + fields.priority + ".");
   if (assigneeId !== undefined && assigneeId !== existing.assigneeId) activity.push("Asignación de técnico actualizada.");
@@ -50,6 +67,8 @@ export async function PATCH(
       where: { id },
       data: {
         ...fields,
+        ...slaDeadlines,
+        ...slaLifecycle,
         ...(assigneeId !== undefined
           ? { assignee: assigneeId ? { connect: { id: assigneeId } } : { disconnect: true } }
           : {}),
