@@ -1,0 +1,104 @@
+import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { TicketPriority, TicketStatus } from "@prisma/client";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+
+const createTicketSchema = z.object({
+  subject: z.string().trim().min(4).max(160),
+  description: z.string().trim().min(8).max(5000),
+  priority: z.nativeEnum(TicketPriority).default(TicketPriority.MEDIUM),
+  customerName: z.string().trim().max(120).optional().or(z.literal("")),
+});
+
+function productionGuard() {
+  return process.env.NODE_ENV === "production"
+    ? NextResponse.json(
+        { error: "AUTHENTICATION_REQUIRED", message: "La API requiere autenticación antes de habilitarse en producción." },
+        { status: 503 },
+      )
+    : null;
+}
+
+export async function GET(request: NextRequest) {
+  const blocked = productionGuard();
+  if (blocked) return blocked;
+
+  const { searchParams } = new URL(request.url);
+  const q = searchParams.get("q")?.trim();
+  const rawStatus = searchParams.get("status");
+  const rawPriority = searchParams.get("priority");
+  const status = Object.values(TicketStatus).includes(rawStatus as TicketStatus)
+    ? (rawStatus as TicketStatus)
+    : undefined;
+  const priority = Object.values(TicketPriority).includes(rawPriority as TicketPriority)
+    ? (rawPriority as TicketPriority)
+    : undefined;
+
+  const tickets = await prisma.ticket.findMany({
+    where: {
+      ...(status ? { status } : {}),
+      ...(priority ? { priority } : {}),
+      ...(q
+        ? {
+            OR: [
+              { code: { contains: q } },
+              { subject: { contains: q } },
+              { description: { contains: q } },
+              { customer: { is: { name: { contains: q } } } },
+            ],
+          }
+        : {}),
+    },
+    include: {
+      customer: { select: { id: true, name: true, company: true } },
+      assignee: { select: { id: true, name: true, email: true } },
+      _count: { select: { observations: true } },
+    },
+    orderBy: { updatedAt: "desc" },
+    take: 100,
+  });
+
+  return NextResponse.json({ tickets });
+}
+
+export async function POST(request: NextRequest) {
+  const blocked = productionGuard();
+  if (blocked) return blocked;
+
+  const parsed = createTicketSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "VALIDATION_ERROR", details: parsed.error.flatten() },
+      { status: 400 },
+    );
+  }
+
+  const { subject, description, priority, customerName } = parsed.data;
+  const code = `TP-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
+
+  const ticket = await prisma.ticket.create({
+    data: {
+      code,
+      subject,
+      description,
+      priority,
+      ...(customerName
+        ? {
+            customer: {
+              create: { name: customerName, company: customerName },
+            },
+          }
+        : {}),
+    },
+    include: {
+      customer: { select: { id: true, name: true, company: true } },
+      assignee: { select: { id: true, name: true, email: true } },
+      _count: { select: { observations: true } },
+    },
+  });
+
+  return NextResponse.json({ ticket }, { status: 201 });
+}

@@ -1,93 +1,72 @@
 # Técnico Pro
 
-**A local-first IT operations and technical support workspace by RTO Studio.**
+**IT Operations & Intelligence Platform by RTO Studio.**
 
-Técnico Pro is a web application for organizing technical support work: assets, service requests, incidents, maintenance, knowledge articles and operational reporting. Its AI assistant is powered through a Dify integration.
+Técnico Pro is a local-first IT service management platform for support teams and MSPs. It combines service operations, asset management, technical observations and AI-assisted diagnostics through Dify.
 
-## Project status
+## Foundation 0.1.0
 
-Early foundation — architecture and MVP scaffolding.
+- Next.js 15 + React 19 + TypeScript
+- Tailwind CSS, Lucide icons and Anime.js motion
+- Prisma + SQLite data model
+- Server-side Dify adapter; API keys never reach the browser
+- Spanish-first interface
+- Wine / emerald / graphite / blue visual identity
 
-## Architecture
+## Requirements
 
-- **Frontend:** React + TypeScript + Vite
-- **Backend:** Python 3.11+ / FastAPI
-- **Database:** SQLite for the local MVP; PostgreSQL is a future deployment option
-- **AI orchestration:** Dify API (configured separately)
-- **Deployment:** local-first; no cloud dependency required for core workflows
+- Node.js 20.9+
+- npm 10+
 
-The application does not embed or reimplement Dify. The backend acts as a secure adapter so Dify credentials never reach the browser.
+## Windows quick start
 
-## Hardware-aware development
-
-The initial development target is a Windows laptop with 8 GB RAM and integrated graphics. Keep the stack lightweight:
-
-- Run the frontend and API directly on the host.
-- Use SQLite initially; avoid requiring Docker for normal development.
-- Treat Dify as an external service. A separate Dify self-hosted deployment may be resource-intensive on an 8 GB machine.
-- Do not require local GPU inference.
-
-## Repository layout
-
-```
-backend/
-  app/
-    main.py
-    config.py
-  pyproject.toml
-frontend/
-  src/
-    App.tsx
-    main.tsx
-  index.html
-  package.json
-docs/
-  ARCHITECTURE.md
-.env.example
-.gitignore
-```
-
-## Quick start
-
-Requirements: Python 3.11+ and Node.js 20+.
-
-### Backend
+Open PowerShell in the repository root:
 
 ```powershell
-cd backend
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e .
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-API health check: http://127.0.0.1:8000/health  
-API docs: http://127.0.0.1:8000/docs
-
-### Frontend
-
-Open a second terminal:
-
-```powershell
-cd frontend
+Copy-Item .env.example .env
 npm install
+npx prisma generate
+npx prisma db push
 npm run dev
 ```
 
-Vite will print the local development URL.
+Open http://localhost:3000. Health endpoint: http://localhost:3000/api/health.
 
-## Configuration
+## Dify configuration
 
-Copy `.env.example` to `backend/.env` when configuring the backend. Set Dify credentials only in the backend environment. Never commit API keys, tokens, passwords, or real customer data.
+Set `DIFY_BASE_URL` and `DIFY_DIAGNOSTIC_API_KEY` in the server-side `.env` file. The endpoint `POST /api/ai/diagnostic` validates input, calls Dify from the server, and marks every response as requiring technician review. Never prefix Dify secrets with `NEXT_PUBLIC_`.
+
+## Service Desk 1.0 (local development)
+
+The first operational module is available at `/service-desk`:
+
+- Create and list tickets in SQLite.
+- Search by ticket code, subject, description or customer; filter by status and priority.
+- Assign seeded demo technicians and update status or priority.
+- Add internal observations and review ticket activity history.
+- Seed clearly labelled demo customers, technicians and tickets with `npm run db:seed`.
+
+After the initial database setup, run:
+
+```powershell
+npm run db:seed
+npm run dev
+```
+
+The ticket and technician APIs are intentionally blocked when `NODE_ENV=production`. Authentication, authorization, rate limiting and production audit controls must be implemented before enabling these endpoints in a deployed environment.
+
+## Product modules
+
+Command Center, Service Desk, Work Orders, IT Assets, Maintenance, Customers, Technicians, TP Intelligence Center, Knowledge Base, Reports, Billing and Administration.
 
 ## Product principles
 
-1. Local-first core workflows.
-2. Human approval for consequential actions.
-3. AI suggestions are explainable and never silently execute changes.
-4. Auditability and data minimization.
-5. Spanish-first interface, with internationalization planned.
+- Human approval for consequential actions.
+- AI suggestions must be explainable and reviewed by a technician.
+- Auditability and data minimization.
+- Core workflows remain usable when Dify is offline.
+- Demo dashboard metrics are illustrative, not live operational data.
 
-## License
+## Status
 
-To be decided before public distribution.
+Foundation 0.1.0 + Service Desk 1.0 — dashboard foundation, SQLite ticket CRUD, technician assignment, internal observations and ticket activity history. The dashboard metrics remain illustrative. Authentication, role-based authorization, automated tests and production hardening remain pending.
