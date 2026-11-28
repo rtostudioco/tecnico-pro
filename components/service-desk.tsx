@@ -11,6 +11,8 @@ type Observation = { id: string; content: string; visibility: "INTERNAL" | "CUST
 type Ticket = {
   id: string; code: string; subject: string; description: string; status: TicketStatus; priority: TicketPriority;
   createdAt: string; updatedAt: string;
+  firstResponseAt: string | null; resolvedAt: string | null;
+  responseDueAt: string | null; resolutionDueAt: string | null;
   customer: { id: string; name: string; company: string | null } | null;
   assignee: { id: string; name: string; email: string } | null;
   _count: { observations: number };
@@ -27,6 +29,31 @@ const priorityStyles: Record<TicketPriority, string> = {
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
+function getSlaLabel(ticket: Ticket) {
+  if (ticket.status === "RESOLVED" || ticket.status === "CLOSED") {
+    if (!ticket.resolvedAt || !ticket.resolutionDueAt) return "SLA sin datos";
+    return new Date(ticket.resolvedAt).getTime() <= new Date(ticket.resolutionDueAt).getTime()
+      ? "SLA cumplido"
+      : "Resolución vencida";
+  }
+  const isResponse = ticket.status === "OPEN" && !ticket.firstResponseAt;
+  const dueAt = isResponse ? ticket.responseDueAt : ticket.resolutionDueAt;
+  if (!dueAt) return "SLA no calculado";
+  const remaining = Math.ceil((new Date(dueAt).getTime() - Date.now()) / 60_000);
+  if (remaining <= 0) return isResponse ? "Respuesta vencida" : "Resolución vencida";
+  if (remaining < 60) return (isResponse ? "Respuesta en " : "Resolución en ") + remaining + " min";
+  const hours = Math.floor(remaining / 60);
+  const minutes = remaining % 60;
+  return (isResponse ? "Respuesta en " : "Resolución en ") + hours + " h " + minutes + " min";
+}
+function getSlaTone(ticket: Ticket) {
+  const label = getSlaLabel(ticket);
+  if (label.includes("vencida")) return "text-rose-300";
+  if (label === "SLA cumplido") return "text-emerald-300";
+  if (label === "SLA sin datos" || label === "SLA no calculado") return "text-slate-500";
+  return "text-sky-300";
+}
+
 async function responseError(response: Response) {
   const payload = await response.json().catch(() => null);
   return payload?.message || payload?.error || "No fue posible completar la operación.";
@@ -215,7 +242,7 @@ export default function ServiceDesk() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><span className="text-[9px] font-semibold tracking-wide text-rose-200">{ticket.code}</span><span className={"rounded-md border px-2 py-0.5 text-[9px] " + priorityStyles[ticket.priority]}>{priorityLabels[ticket.priority]}</span></div>
                     <h3 className="mt-1 text-[12px] font-medium text-slate-100">{ticket.subject}</h3><p className="mt-1 line-clamp-2 text-[10px] leading-5 text-slate-400">{ticket.description}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-500"><span>{ticket.customer?.name ?? "Sin cliente asociado"}</span><span>·</span><span>{formatDate(ticket.createdAt)}</span></div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-500"><span>{ticket.customer?.name ?? "Sin cliente asociado"}</span><span>·</span><span>{formatDate(ticket.createdAt)}</span><span>·</span><span className={getSlaTone(ticket)}>{getSlaLabel(ticket)}</span></div>
                   </div>
                   <button className="action flex items-center gap-1.5" onClick={() => void toggleActivity(ticket.id)}><MessageSquare size={12} />Actividad ({ticket._count.observations})<ChevronDown size={11} className={expandedId === ticket.id ? "rotate-180" : ""} /></button>
                 </div>

@@ -82,9 +82,13 @@ model Ticket {
   asset         Asset?         @relation(fields: [assetId], references: [id])
   assigneeId    String?
   assignee      User?          @relation("AssignedTickets", fields: [assigneeId], references: [id])
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  observations  Observation[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  firstResponseAt  DateTime?
+  resolvedAt       DateTime?
+  responseDueAt    DateTime?
+  resolutionDueAt  DateTime?
+  observations     Observation[]
 }
 
 model Observation {

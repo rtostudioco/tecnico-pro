@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { TicketPriority, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { calculateSlaDeadlines } from "@/lib/sla";
 
 export const dynamic = "force-dynamic";
 
@@ -78,6 +79,8 @@ export async function POST(request: NextRequest) {
 
   const { subject, description, priority, customerName } = parsed.data;
   const code = `TP-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
+  const createdAt = new Date();
+  const slaDeadlines = calculateSlaDeadlines(priority, createdAt);
 
   const ticket = await prisma.ticket.create({
     data: {
@@ -85,6 +88,8 @@ export async function POST(request: NextRequest) {
       subject,
       description,
       priority,
+      createdAt,
+      ...slaDeadlines,
       ...(customerName
         ? {
             customer: {
