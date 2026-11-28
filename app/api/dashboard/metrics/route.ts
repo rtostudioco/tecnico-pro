@@ -18,32 +18,38 @@ export async function GET() {
     openTickets,
     inProgressTickets,
     criticalTickets,
-    overdueResponse,
-    overdueResolution,
-    resolvedTickets,
-    compliantResolvedTickets,
+    overdueRows,
+    resolvedRows,
     activeAssets,
     totalTickets,
   ] = await Promise.all([
     prisma.ticket.count({ where: { status: TicketStatus.OPEN } }),
     prisma.ticket.count({ where: { status: TicketStatus.IN_PROGRESS } }),
     prisma.ticket.count({ where: { priority: TicketPriority.CRITICAL, status: { in: activeStatuses } } }),
-    prisma.ticket.count({ where: { status: TicketStatus.OPEN, firstResponseAt: null, responseDueAt: { lt: now } } }),
-    prisma.ticket.count({ where: { status: { in: activeStatuses }, resolutionDueAt: { lt: now } } }),
-    prisma.ticket.count({ where: { status: { in: [TicketStatus.RESOLVED, TicketStatus.CLOSED] }, resolvedAt: { not: null } } }),
-    prisma.ticket.count({
+    prisma.ticket.findMany({
       where: {
-        status: { in: [TicketStatus.RESOLVED, TicketStatus.CLOSED] },
-        resolvedAt: { not: null },
-        resolutionDueAt: { not: null },
-        resolvedAt: { lte: prisma.ticket.fields.resolutionDueAt },
+        status: { in: activeStatuses },
+        OR: [
+          { status: TicketStatus.OPEN, firstResponseAt: null, responseDueAt: { lt: now } },
+          { resolutionDueAt: { lt: now } },
+        ],
       },
+      select: { id: true },
+    }),
+    prisma.ticket.findMany({
+      where: { status: { in: [TicketStatus.RESOLVED, TicketStatus.CLOSED] }, resolvedAt: { not: null } },
+      select: { resolvedAt: true, resolutionDueAt: true },
     }),
     prisma.asset.count({ where: { status: "ACTIVE" } }),
     prisma.ticket.count(),
   ]);
 
-  const overdueTickets = overdueResponse + overdueResolution;
+  const resolvedTickets = resolvedRows.length;
+  const compliantResolvedTickets = resolvedRows.filter(
+    (ticket) => ticket.resolvedAt !== null
+      && ticket.resolutionDueAt !== null
+      && ticket.resolvedAt.getTime() <= ticket.resolutionDueAt.getTime(),
+  ).length;
   const slaCompliance = resolvedTickets > 0
     ? Math.round((compliantResolvedTickets / resolvedTickets) * 1000) / 10
     : null;
@@ -53,7 +59,7 @@ export async function GET() {
       openTickets,
       inProgressTickets,
       criticalTickets,
-      overdueTickets,
+      overdueTickets: overdueRows.length,
       activeAssets,
       totalTickets,
       resolvedTickets,
