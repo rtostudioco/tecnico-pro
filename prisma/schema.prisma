@@ -1,0 +1,10 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "sqlite" url = env("DATABASE_URL") }
+enum TicketStatus { OPEN IN_PROGRESS WAITING RESOLVED CLOSED }
+enum TicketPriority { LOW MEDIUM HIGH CRITICAL }
+enum ObservationVisibility { INTERNAL CUSTOMER }
+model User { id String @id @default(cuid()) name String email String @unique passwordHash String? role String @default("TECHNICIAN") active Boolean @default(true) createdAt DateTime @default(now()) updatedAt DateTime @updatedAt assignedTickets Ticket[] @relation("AssignedTickets") observations Observation[] }
+model Customer { id String @id @default(cuid()) name String email String? phone String? company String? active Boolean @default(true) createdAt DateTime @default(now()) updatedAt DateTime @updatedAt tickets Ticket[] assets Asset[] }
+model Asset { id String @id @default(cuid()) name String assetTag String @unique category String manufacturer String? model String? serialNumber String? status String @default("ACTIVE") customerId String? customer Customer? @relation(fields:[customerId],references:[id]) createdAt DateTime @default(now()) updatedAt DateTime @updatedAt tickets Ticket[] }
+model Ticket { id String @id @default(cuid()) code String @unique subject String description String status TicketStatus @default(OPEN) priority TicketPriority @default(MEDIUM) customerId String? customer Customer? @relation(fields:[customerId],references:[id]) assetId String? asset Asset? @relation(fields:[assetId],references:[id]) assigneeId String? assignee User? @relation("AssignedTickets",fields:[assigneeId],references:[id]) createdAt DateTime @default(now()) updatedAt DateTime @updatedAt observations Observation[] }
+model Observation { id String @id @default(cuid()) content String visibility ObservationVisibility @default(INTERNAL) ticketId String ticket Ticket @relation(fields:[ticketId],references:[id],onDelete:Cascade) authorId String author User @relation(fields:[authorId],references:[id]) createdAt DateTime @default(now()) }
