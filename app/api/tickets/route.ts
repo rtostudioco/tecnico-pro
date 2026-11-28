@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { TicketPriority, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { subject, description, priority, customerName } = parsed.data;
-  const code = `TP-${Date.now().toString().slice(-8)}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
+  const code = `TP-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
 
   const ticket = await prisma.ticket.create({
     data: {
