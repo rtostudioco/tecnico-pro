@@ -12,6 +12,8 @@ const createTicketSchema = z.object({
   description: z.string().trim().min(8).max(5000),
   priority: z.nativeEnum(TicketPriority).default(TicketPriority.MEDIUM),
   customerName: z.string().trim().max(120).optional().or(z.literal("")),
+  customerId: z.string().min(1).optional(),
+  assetId: z.string().min(1).optional(),
 });
 
 function productionGuard() {
@@ -77,7 +79,15 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { subject, description, priority, customerName } = parsed.data;
+  const { subject, description, priority, customerName, customerId, assetId } = parsed.data;
+  if (customerId && !(await prisma.customer.findUnique({ where: { id: customerId }, select: { id: true } }))) {
+    return NextResponse.json({ error: "INVALID_CUSTOMER", message: "El cliente seleccionado no existe." }, { status: 400 });
+  }
+  if (assetId) {
+    const asset = await prisma.asset.findUnique({ where: { id: assetId }, select: { id: true, customerId: true } });
+    if (!asset) return NextResponse.json({ error: "INVALID_ASSET", message: "El activo seleccionado no existe." }, { status: 400 });
+    if (customerId && asset.customerId && asset.customerId !== customerId) return NextResponse.json({ error: "ASSET_CUSTOMER_MISMATCH", message: "El activo pertenece a otro cliente." }, { status: 400 });
+  }
   const code = `TP-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
   const createdAt = new Date();
   const slaDeadlines = calculateSlaDeadlines(priority, createdAt);
@@ -90,13 +100,8 @@ export async function POST(request: NextRequest) {
       priority,
       createdAt,
       ...slaDeadlines,
-      ...(customerName
-        ? {
-            customer: {
-              create: { name: customerName, company: customerName },
-            },
-          }
-        : {}),
+      ...(customerId ? { customer: { connect: { id: customerId } } } : customerName ? { customer: { create: { name: customerName, company: customerName } } } : {}),
+      ...(assetId ? { asset: { connect: { id: assetId } } } : {}),
     },
     include: {
       customer: { select: { id: true, name: true, company: true } },
