@@ -21,7 +21,8 @@ export default function LoginForm() {
       if (!response.ok) throw new Error(payload.message ?? "No fue posible iniciar sesión.");
       const params = new URLSearchParams(window.location.search);
       const next = params.get("next") ?? "/";
-      window.location.assign(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+      const destination = new URL(next, window.location.origin);
+      window.location.assign(destination.origin === window.location.origin ? destination.pathname + destination.search + destination.hash : "/");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Error de autenticación.");
     } finally { setBusy(false); }
