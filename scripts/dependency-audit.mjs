@@ -26,3 +26,7 @@ for (const [name, item] of vulnerabilities) {
   }));
 }
 console.log("npm audit exit status: " + String(result.status));
+if (vulnerabilities.length > 0 || result.status !== 0) {
+  console.error("Dependency security gate failed. Resolve or formally review all advisories before release.");
+  process.exitCode = 1;
+}
