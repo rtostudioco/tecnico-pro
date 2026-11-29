@@ -6,17 +6,25 @@ export const dynamic = "force-dynamic";
 
 function safeCell(value: unknown) {
   let text = value === null || value === undefined ? "" : String(value);
-  if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
+  if (/^\s*[=+@-]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function parseDate(value: string | null, endOfDay = false) {
+  if (!value) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
+  }
+  return new Date(value);
 }
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiUser(request);
   if (auth.response) return auth.response;
   const params = request.nextUrl.searchParams;
-  const from = params.get("from") ? new Date(params.get("from")!) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const toValue = params.get("to");
-  const to = toValue ? new Date(toValue) : new Date();
+  const from = parseDate(params.get("from")) ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const to = parseDate(params.get("to"), true) ?? new Date();
   if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime()) || from > to) {
     return NextResponse.json({ error: "INVALID_DATE_RANGE" }, { status: 400 });
   }
@@ -27,7 +35,7 @@ export async function GET(request: NextRequest) {
       where: { createdAt },
       include: { customer: { select: { name: true } }, asset: { select: { assetTag: true, name: true } }, assignee: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
-      take: 5000,
+      take: 5001,
     }),
     prisma.workOrder.findMany({
       where: { createdAt },
@@ -36,6 +44,9 @@ export async function GET(request: NextRequest) {
       take: 5000,
     }),
   ]);
+  if (tickets.length > 5000 || workOrders.length > 5000) {
+    return NextResponse.json({ error: "EXPORT_LIMIT_EXCEEDED", message: "Reduce the date range to export no more than 5,000 tickets and 5,000 work orders at a time." }, { status: 413 });
+  }
   const header = ["Record Type","Code","Title","Status","Priority / Type","Created At","Due At","Customer / Ticket","Asset","Assignee"];
   const rows = [
     ...tickets.map((ticket) => ["Ticket",ticket.code,ticket.subject,ticket.status,ticket.priority,ticket.createdAt.toISOString(),"",ticket.customer?.name??"",ticket.asset?ticket.asset.assetTag+" · "+ticket.asset.name:"",ticket.assignee?.name??""]),
