@@ -16,7 +16,7 @@ try {
 if (!databaseFile) throw new Error("Could not resolve the active SQLite database file for migration verification.");
 // Prisma resolves SQLite URLs relative to prisma/schema.prisma; use the
 // actual path reported by SQLite so the diff command checks the same file.
-const absoluteDatabaseUrl = "file:" + databaseFile.replace(/\\\\/g, "/");
+const absoluteDatabaseUrl = "file:" + databaseFile.replace(/\\/g, "/");
 const command = process.platform === "win32" ? "npx.cmd" : "npx";
 const output = execFileSync(command, [
   "prisma", "migrate", "diff",
@@ -25,7 +25,7 @@ const output = execFileSync(command, [
   "--script",
 ], { cwd: root, env: process.env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
-if (output && !/^(No difference detected\\.?|-- This is an empty migration\\.)$/i.test(output)) {
+if (output && !/^(No difference detected\.?|-- This is an empty migration\.)$/i.test(output)) {
   console.error(output);
   throw new Error("The deployed Prisma migrations do not reproduce prisma/schema.prisma. Do not ship this migration set.");
 }
