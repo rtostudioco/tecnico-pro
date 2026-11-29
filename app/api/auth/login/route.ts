@@ -28,7 +28,9 @@ export async function POST(request: NextRequest) {
     }
 
     const user = await prisma.user.findUnique({ where: { email } });
-    const valid = Boolean(user?.active && await verifyPassword(parsed.data.password, user.passwordHash));
+    const fallbackHash = "scrypt$32768$8$1$00112233445566778899aabbccddeeff$" + "00".repeat(64);
+    const passwordMatches = await verifyPassword(parsed.data.password, user?.passwordHash ?? fallbackHash);
+    const valid = Boolean(user?.active && passwordMatches);
     if (!valid || !user) {
       const withinWindow = attempt && now.getTime() - attempt.windowStartedAt.getTime() < 15 * 60 * 1000;
       const failures = withinWindow ? attempt.failures + 1 : 1;
