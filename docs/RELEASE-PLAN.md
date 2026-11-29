@@ -30,7 +30,7 @@ A platform is marked Available only after a build artifact is produced and verif
 ## Distribution stages
 
 1. **Web/PWA:** manifest, install metadata and safe offline fallback. Dynamic APIs and SQLite-backed data are never cached by the service worker.
-2. **Desktop:** evaluate Tauri or Electron packaging with a managed local application server and SQLite data directory. Build and test Windows and Linux artifacts separately.
+2. **Desktop:** Electron is the selected first packaging direction. Follow [DESKTOP-DISTRIBUTION-ARCHITECTURE.md](./DESKTOP-DISTRIBUTION-ARCHITECTURE.md) for the managed local Next.js server, userData SQLite path, Prisma migration contract and hardened renderer. Build and test Windows and Linux artifacts separately.
 3. **Android:** evaluate a TWA or native wrapper only after a stable HTTPS deployment, authentication model and mobile UX review.
 4. **Release:** publish versioned GitHub Releases with checksums, release notes, supported OS versions, upgrade/backup instructions and verified artifacts.
 
