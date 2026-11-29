@@ -1,0 +1,176 @@
+const { app, BrowserWindow, dialog, shell } = require("electron");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const fsp = require("node:fs/promises");
+const path = require("node:path");
+const net = require("node:net");
+const http = require("node:http");
+const crypto = require("node:crypto");
+const { createRuntimeConfig } = require("./runtime-config.cjs");
+
+let serverProcess;
+let serverUrl;
+let quitting = false;
+
+function getAppRoot() {
+  return app.isPackaged ? path.join(process.resourcesPath, "app", "server") : path.join(__dirname, "..", ".next", "standalone");
+}
+
+async function loadOrCreateSecrets() {
+  const secretsFile = path.join(app.getPath("userData"), "runtime-secrets.json");
+  await fsp.mkdir(path.dirname(secretsFile), { recursive: true });
+  try {
+    const parsed = JSON.parse(await fsp.readFile(secretsFile, "utf8"));
+    if (typeof parsed.authSecret === "string" && parsed.authSecret.length >= 32 &&
+        typeof parsed.cronSecret === "string" && parsed.cronSecret.length >= 32) {
+      if (process.platform !== "win32") await fsp.chmod(secretsFile, 0o600);
+      return parsed;
+    }
+    throw new Error("Stored desktop secrets are invalid. Preserve the file and contact support; do not reset it automatically.");
+  } catch (error) {
+    if (error && error.code !== "ENOENT") throw error;
+  }
+  const secrets = { authSecret: crypto.randomBytes(48).toString("base64url"), cronSecret: crypto.randomBytes(48).toString("base64url") };
+  const handle = await fsp.open(secretsFile, "wx", 0o600);
+  try {
+    await handle.writeFile(JSON.stringify(secrets, null, 2) + "\n", "utf8");
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+  if (process.platform !== "win32") await fsp.chmod(secretsFile, 0o600);
+  return secrets;
+}
+
+function reserveLoopbackPort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const port = address && typeof address === "object" ? address.port : 0;
+      server.close((error) => error ? reject(error) : resolve(port));
+    });
+  });
+}
+
+function requestReady(url) {
+  return new Promise((resolve) => {
+    const request = http.get(url, (response) => {
+      response.resume();
+      resolve(response.statusCode >= 200 && response.statusCode < 500);
+    });
+    request.setTimeout(1200, () => request.destroy());
+    request.on("error", () => resolve(false));
+  });
+}
+
+async function waitForServer(url, child, timeoutMs = 30000) {
+  const deadline = Date.now() + timeoutMs;
+  let spawnError;
+  child.once("error", (error) => { spawnError = error; });
+  while (Date.now() < deadline) {
+    if (spawnError) throw new Error("Could not launch the local Técnico Pro server: " + spawnError.message);
+    if (child.exitCode !== null || child.signalCode !== null) throw new Error("The local Técnico Pro server stopped before becoming ready.");
+    if (await requestReady(url)) return;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error("The local Técnico Pro server did not become ready within 30 seconds.");
+}
+
+function startServer(appRoot, config) {
+  const serverFile = path.join(appRoot, "server.js");
+  if (!fs.existsSync(serverFile)) throw new Error("Packaged Next.js server.js was not found: " + serverFile);
+  return spawn(process.execPath, [serverFile], {
+    cwd: appRoot,
+    env: {
+      ...process.env,
+      ELECTRON_RUN_AS_NODE: "1",
+      NODE_ENV: "production",
+      HOSTNAME: config.host,
+      PORT: String(config.port),
+      DATABASE_URL: config.databaseUrl,
+      AUTH_SECRET: config.authSecret,
+      CRON_SECRET: config.cronSecret,
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+  });
+}
+
+function createWindow(url) {
+  const window = new BrowserWindow({
+    width: 1440, height: 920, minWidth: 1080, minHeight: 700,
+    show: false, backgroundColor: "#09090d", autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+      webSecurity: true, allowRunningInsecureContent: false,
+    },
+  });
+  const trustedOrigin = new URL(url).origin;
+  window.webContents.setWindowOpenHandler(({ url: target }) => {
+    try {
+      const parsed = new URL(target);
+      if (parsed.protocol === "https:" || parsed.protocol === "mailto:") {
+        dialog.showMessageBox(window, {
+          type: "question",
+          buttons: ["Open link", "Cancel"],
+          defaultId: 1,
+          cancelId: 1,
+          message: "Open this link outside Técnico Pro?",
+          detail: target,
+        }).then(({ response }) => {
+          if (response === 0) return shell.openExternal(target);
+        }).catch(() => undefined);
+      }
+    } catch {}
+    return { action: "deny" };
+  });
+  window.webContents.on("will-navigate", (event, target) => {
+    try { if (new URL(target).origin !== trustedOrigin) event.preventDefault(); }
+    catch { event.preventDefault(); }
+  });
+  window.once("ready-to-show", () => window.show());
+  window.loadURL(url);
+  return window;
+}
+
+async function launch() {
+  try {
+    const appRoot = getAppRoot();
+    const secrets = await loadOrCreateSecrets();
+    const port = await reserveLoopbackPort();
+    const config = createRuntimeConfig({ userDataPath: app.getPath("userData"), port, ...secrets });
+    serverUrl = "http://127.0.0.1:" + config.port;
+    serverProcess = startServer(appRoot, config);
+    serverProcess.on("error", (error) => console.error("Local server process error:", error));
+    serverProcess.stdout.on("data", (chunk) => console.log("[Técnico Pro]", chunk.toString().trimEnd()));
+    serverProcess.stderr.on("data", (chunk) => console.error("[Técnico Pro]", chunk.toString().trimEnd()));
+    await waitForServer(serverUrl, serverProcess);
+    createWindow(serverUrl);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not start Técnico Pro.";
+    await dialog.showMessageBox({ type: "error", title: "Técnico Pro — Startup error", message });
+    app.quit();
+  }
+}
+
+app.requestSingleInstanceLock();
+if (!app.hasSingleInstanceLock()) app.quit();
+else {
+  app.on("second-instance", () => {
+    const window = BrowserWindow.getAllWindows()[0];
+    if (window) { if (window.isMinimized()) window.restore(); window.focus(); }
+  });
+  app.whenReady().then(launch);
+}
+app.on("before-quit", () => {
+  quitting = true;
+  if (serverProcess && serverProcess.exitCode === null && serverProcess.signalCode === null) serverProcess.kill();
+});
+app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
+app.on("activate", () => {
+  if (BrowserWindow.getAllWindows().length === 0 && serverUrl && serverProcess &&
+      serverProcess.exitCode === null && serverProcess.signalCode === null) createWindow(serverUrl);
+});
