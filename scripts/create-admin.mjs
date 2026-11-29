@@ -17,6 +17,8 @@ async function main() {
   if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
     throw new Error("Password must be at least 12 characters and include lower/upper case, a number and a symbol.");
   }
+  const existingCredentialAdmins = await prisma.user.count({ where: { role: "ADMIN", passwordHash: { not: null } } });
+  if (existingCredentialAdmins > 0) throw new Error("An administrator already has credentials. This bootstrap script is intentionally one-time.");
   const bootstrapAdmin = await prisma.user.findFirst({
     where: { role: "ADMIN", passwordHash: null },
     orderBy: { createdAt: "asc" },
@@ -30,8 +32,6 @@ async function main() {
       data: { name, email, active: true, passwordHash: passwordHash(password) },
     });
   } else {
-    const admins = await prisma.user.count({ where: { role: "ADMIN" } });
-    if (admins > 0) throw new Error("An administrator already has credentials. This bootstrap script is intentionally one-time.");
     await prisma.user.create({
       data: { name, email, role: "ADMIN", active: true, passwordHash: passwordHash(password) },
     });
