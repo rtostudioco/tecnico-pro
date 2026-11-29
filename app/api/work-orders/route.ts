@@ -33,7 +33,7 @@ const includeDetails = {
   asset: { select: { id: true, assetTag: true, name: true, category: true } },
   assignee: { select: { id: true, name: true, email: true, role: true } },
   createdBy: { select: { id: true, name: true } },
-};
+} as const;
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiUser(request);
@@ -70,14 +70,16 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
   const data = parsed.data;
 
+  let linkedAssetId = data.assetId || undefined;
   if (data.ticketId) {
     const ticket = await prisma.ticket.findUnique({ where: { id: data.ticketId }, select: { id: true, assetId: true } });
     if (!ticket) return NextResponse.json({ error: "INVALID_TICKET", message: "El ticket seleccionado no existe." }, { status: 400 });
     if (data.assetId && ticket.assetId && ticket.assetId !== data.assetId) {
       return NextResponse.json({ error: "TICKET_ASSET_MISMATCH", message: "El activo no coincide con el activo vinculado al ticket." }, { status: 400 });
     }
+    if (!linkedAssetId) linkedAssetId = ticket.assetId || undefined;
   }
-  if (data.assetId && !(await prisma.asset.findUnique({ where: { id: data.assetId }, select: { id: true } }))) {
+  if (linkedAssetId && !(await prisma.asset.findUnique({ where: { id: linkedAssetId }, select: { id: true } }))) {
     return NextResponse.json({ error: "INVALID_ASSET", message: "El activo seleccionado no existe." }, { status: 400 });
   }
   if (data.assigneeId && !(await prisma.user.findFirst({ where: { id: data.assigneeId, active: true, role: { in: ["ADMIN", "TECHNICIAN"] } }, select: { id: true } }))) {
@@ -90,7 +92,7 @@ export async function POST(request: NextRequest) {
       code, title: data.title, description: data.description, type: data.type,
       createdById: auth.user!.id,
       ...(data.ticketId ? { ticketId: data.ticketId } : {}),
-      ...(data.assetId ? { assetId: data.assetId } : {}),
+      ...(linkedAssetId ? { assetId: linkedAssetId } : {}),
       ...(data.assigneeId ? { assigneeId: data.assigneeId } : {}),
       ...(data.scheduledAt ? { scheduledAt: new Date(data.scheduledAt) } : {}),
       ...(data.dueAt ? { dueAt: new Date(data.dueAt) } : {}),
@@ -121,7 +123,7 @@ export async function PATCH(request: NextRequest) {
       ...(changes.assigneeId !== undefined ? { assigneeId: changes.assigneeId } : {}),
       ...(changes.scheduledAt !== undefined ? { scheduledAt: changes.scheduledAt ? new Date(changes.scheduledAt) : null } : {}),
       ...(changes.dueAt !== undefined ? { dueAt: changes.dueAt ? new Date(changes.dueAt) : null } : {}),
-      ...(nextStatus === "COMPLETED" ? { completedAt: new Date() } : changes.status && existing.status === "COMPLETED" ? { completedAt: null } : {}),
+      ...(changes.status === "COMPLETED" ? { completedAt: new Date() } : changes.status && existing.status === "COMPLETED" ? { completedAt: null } : {}),
     },
     include: includeDetails,
   });
