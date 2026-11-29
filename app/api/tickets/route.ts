@@ -4,7 +4,7 @@ import { TicketPriority, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { calculateSlaDeadlines } from "@/lib/sla";
-import { requireApiUser } from "@/lib/auth";
+import { requireApiUser, writeAuditEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -106,5 +106,6 @@ export async function POST(request: NextRequest) {
     },
   });
 
+  await writeAuditEvent({ actorId: auth.user!.id, action: "TICKET_CREATED", targetType: "Ticket", targetId: ticket.id, metadata: { code: ticket.code, priority: ticket.priority } });
   return NextResponse.json({ ticket }, { status: 201 });
 }
