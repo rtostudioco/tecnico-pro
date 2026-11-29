@@ -1,0 +1,59 @@
+import { PrismaClient } from "@prisma/client";
+import { copyFile, access, rm } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { assertDatabaseIntegrity, createDatabaseBackup, getDatabaseFile, sha256File } from "./lib/database.mjs";
+
+const sourceArgument = process.argv.slice(2).find((value) => !value.startsWith("--"));
+const confirmed = process.argv.includes("--confirm");
+
+async function main() {
+  if (!sourceArgument || !confirmed) {
+    throw new Error("Usage: npm run db:restore -- <backup-file.sqlite> --confirm");
+  }
+  const source = path.resolve(sourceArgument);
+  await access(source);
+  const sourceStats = await (await import("node:fs/promises")).stat(source);
+  if (!sourceStats.isFile() || sourceStats.size === 0) throw new Error("The selected backup file is empty or invalid.");
+
+  const sidecar = source + ".json";
+  try {
+    await access(sidecar);
+    const metadata = JSON.parse(await (await import("node:fs/promises")).readFile(sidecar, "utf8"));
+    const actualHash = await sha256File(source);
+    if (metadata.sha256 !== actualHash) throw new Error("Backup SHA-256 does not match its metadata. Restore cancelled.");
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("SHA-256")) throw error;
+    // Raw SQLite files without a Técnico Pro sidecar are still accepted after integrity validation.
+  }
+
+  const validator = new PrismaClient({ datasources: { db: { url: pathToFileURL(source).href } } });
+  try { await assertDatabaseIntegrity(validator); }
+  finally { await validator.$disconnect(); }
+
+  const current = new PrismaClient();
+  const target = await getDatabaseFile(current);
+  if (source === target) throw new Error("The backup file cannot be the active database.");
+  const safetyBackup = await createDatabaseBackup(current);
+  await rm(target + "-wal", { force: true });
+  await rm(target + "-shm", { force: true });
+
+  try {
+    await copyFile(source, target);
+    const restored = new PrismaClient();
+    try { await assertDatabaseIntegrity(restored); }
+    finally { await restored.$disconnect(); }
+  } catch (error) {
+    await copyFile(safetyBackup.backupFile, target);
+    throw new Error("Restore validation failed. The pre-restore database was put back from " + safetyBackup.backupFile + ". " + (error instanceof Error ? error.message : ""));
+  }
+
+  console.log("Database restored and integrity-checked.");
+  console.log("Restored from: " + source);
+  console.log("Pre-restore safety copy: " + safetyBackup.backupFile);
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : "Database restore failed.");
+  process.exitCode = 1;
+});
