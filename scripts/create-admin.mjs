@@ -17,13 +17,25 @@ async function main() {
   if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
     throw new Error("Password must be at least 12 characters and include lower/upper case, a number and a symbol.");
   }
-  const admins = await prisma.user.count({ where: { role: "ADMIN" } });
-  if (admins > 0) throw new Error("An administrator already exists. This bootstrap script is intentionally one-time.");
-  const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
-  if (existing) throw new Error("That email already exists. Choose a different administrator email.");
-  await prisma.user.create({
-    data: { name, email, role: "ADMIN", active: true, passwordHash: passwordHash(password) },
+  const bootstrapAdmin = await prisma.user.findFirst({
+    where: { role: "ADMIN", passwordHash: null },
+    orderBy: { createdAt: "asc" },
+    select: { id: true },
   });
+  const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+  if (existing && existing.id !== bootstrapAdmin?.id) throw new Error("That email already exists. Choose a different administrator email.");
+  if (bootstrapAdmin) {
+    await prisma.user.update({
+      where: { id: bootstrapAdmin.id },
+      data: { name, email, active: true, passwordHash: passwordHash(password) },
+    });
+  } else {
+    const admins = await prisma.user.count({ where: { role: "ADMIN" } });
+    if (admins > 0) throw new Error("An administrator already has credentials. This bootstrap script is intentionally one-time.");
+    await prisma.user.create({
+      data: { name, email, role: "ADMIN", active: true, passwordHash: passwordHash(password) },
+    });
+  }
   console.log("Administrator created. Remove TP_ADMIN_PASSWORD from the current shell environment.");
 }
 
