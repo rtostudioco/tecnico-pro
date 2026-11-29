@@ -1,4 +1,31 @@
 import type { Metadata } from "next";
+import PwaRegister from "@/components/pwa-register";
 import "./globals.css";
-export const metadata: Metadata = { title:"Técnico Pro | IT Operations & Intelligence", description:"Plataforma de operaciones tecnológicas e inteligencia de soporte de RTO Studio." };
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="es"><body>{children}</body></html>}
+
+export const metadata: Metadata = {
+  title: "Técnico Pro | IT Operations & Intelligence",
+  description: "Plataforma local-first de operaciones tecnológicas e inteligencia de soporte de RTO Studio.",
+  applicationName: "Técnico Pro",
+  manifest: "/manifest.webmanifest",
+  themeColor: "#0b0e13",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Técnico Pro" },
+  icons: {
+    icon: [{ url: "/icons/tecnico-pro.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/tecnico-pro.svg", type: "image/svg+xml" }]
+  },
+  openGraph: {
+    title: "Técnico Pro — IT Operations & Intelligence",
+    description: "Service management, asset intelligence and operational control by RTO Studio.",
+    images: [{ url: "/tecnico-pro-cover.svg", width: 1200, height: 630, alt: "Técnico Pro by RTO Studio" }]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Técnico Pro — IT Operations & Intelligence",
+    description: "Service management, asset intelligence and operational control.",
+    images: ["/tecnico-pro-cover.svg"]
+  }
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="es"><body><PwaRegister />{children}</body></html>;
+}
