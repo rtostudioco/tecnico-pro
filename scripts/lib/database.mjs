@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { copyFile, mkdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -39,7 +39,7 @@ export async function createDatabaseBackup(prisma, backupDirectory = process.env
     const directory = path.resolve(backupDirectory);
     await mkdir(directory, { recursive: true });
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const backupFile = path.join(directory, `tecnico-pro-${timestamp}.sqlite`);
+    const backupFile = path.join(directory, `tecnico-pro-${timestamp}-${randomUUID()}.sqlite`);
     await copyFile(databaseFile, backupFile);
     const fileStats = await stat(backupFile);
     const metadata = {
