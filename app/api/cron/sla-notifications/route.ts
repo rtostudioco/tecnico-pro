@@ -53,18 +53,8 @@ export async function POST(request: NextRequest) {
   for (const ticket of tickets) {
     if (!ticket.assigneeId) continue;
     const checks = [
-      {
-        kind: "response",
-        dueAt: ticket.responseDueAt,
-        completed: Boolean(ticket.firstResponseAt),
-        label: "first response",
-      },
-      {
-        kind: "resolution",
-        dueAt: ticket.resolutionDueAt,
-        completed: Boolean(ticket.resolvedAt),
-        label: "resolution",
-      },
+      { kind: "response", dueAt: ticket.responseDueAt, completed: Boolean(ticket.firstResponseAt), label: "first response" },
+      { kind: "resolution", dueAt: ticket.resolutionDueAt, completed: Boolean(ticket.resolvedAt), label: "resolution" },
     ];
 
     for (const check of checks) {
@@ -77,7 +67,7 @@ export async function POST(request: NextRequest) {
         title: overdue ? "SLA deadline exceeded" : "SLA deadline approaching",
         message: `${ticket.code} · ${check.label} ${overdue ? "is overdue" : "is due within 30 minutes"}: ${ticket.subject}`,
         link: "/tickets",
-        dedupeKey: `sla:${ticket.id}:${check.kind}:${ticket[check.kind === "response" ? "responseDueAt" : "resolutionDueAt"]?.toISOString()}:${phase}`,
+        dedupeKey: `sla:${ticket.id}:${check.kind}:${check.dueAt.toISOString()}:${phase}`,
       });
       if (notification) created += 1;
       else duplicates += 1;
