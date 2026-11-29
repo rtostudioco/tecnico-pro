@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireApiUser } from "@/lib/auth";
+import { requireApiUser, writeAuditEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 const schema = z.object({
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiUser(request, undefined, true);
+  const auth = await requireApiUser(request, ["ADMIN"], true);
   if (auth.response) return auth.response;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
     serialNumber: data.serialNumber || null, status: data.status ?? "ACTIVE",
     ...(data.customerId ? { customer: { connect: { id: data.customerId } } } : {}),
   }, include: { customer: { select: { id: true, name: true, company: true } } } });
+  await writeAuditEvent({ actorId: auth.user!.id, action: "ASSET_CREATED", targetType: "Asset", targetId: asset.id });
   return NextResponse.json({ asset }, { status: 201 });
 }
 
@@ -62,5 +63,6 @@ export async function PATCH(request: NextRequest) {
     ...(data.status !== undefined ? { status: data.status } : {}),
     ...(data.customerId !== undefined ? (data.customerId ? { customer: { connect: { id: data.customerId } } } : { customer: { disconnect: true } }) : {}),
   }, include: { customer: { select: { id: true, name: true, company: true } } } });
+  await writeAuditEvent({ actorId: auth.user!.id, action: "ASSET_UPDATED", targetType: "Asset", targetId: id });
   return NextResponse.json({ asset });
 }
