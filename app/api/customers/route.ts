@@ -37,7 +37,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const guard = blocked(); if (guard) return guard;
+  const auth = await requireApiUser(request, ["ADMIN"], true);
+  if (auth.response) return auth.response;
   const body = await request.json().catch(() => null);
   const parsed = z.object({ id: z.string().min(1), ...schema.shape }).safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
