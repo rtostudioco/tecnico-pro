@@ -11,16 +11,21 @@ let backupFile;
 
 async function main() {
   const prisma = new PrismaClient();
-  const user = await prisma.user.create({
-    data: { name: "Backup Smoke Test", email, role: "TECHNICIAN", active: true },
-    select: { id: true },
-  });
+  let user;
+  try {
+    user = await prisma.user.create({
+      data: { name: "Backup Smoke Test", email, role: "TECHNICIAN", active: true },
+      select: { id: true },
+    });
+  } finally {
+    // createDatabaseBackup owns the connection lifecycle after this point.
+  }
   const backup = await createDatabaseBackup(prisma, backupDirectory);
   backupFile = backup.backupFile;
 
   const changed = new PrismaClient();
-  await changed.user.delete({ where: { id: user.id } });
-  await changed.$disconnect();
+  try { await changed.user.delete({ where: { id: user.id } }); }
+  finally { await changed.$disconnect(); }
 
   const restore = spawnSync(process.execPath, [
     "--env-file-if-exists=.env",
@@ -31,10 +36,13 @@ async function main() {
   if (restore.status !== 0) throw new Error("Database restore smoke test failed.");
 
   const verified = new PrismaClient();
-  const restoredUser = await verified.user.findUnique({ where: { email } });
-  if (!restoredUser) throw new Error("The backup restore did not recover the pre-backup test record.");
-  await verified.user.delete({ where: { id: restoredUser.id } });
-  await verified.$disconnect();
+  try {
+    const restoredUser = await verified.user.findUnique({ where: { email } });
+    if (!restoredUser) throw new Error("The backup restore did not recover the pre-backup test record.");
+    await verified.user.delete({ where: { id: restoredUser.id } });
+  } finally {
+    await verified.$disconnect();
+  }
   console.log("SQLite backup/restore smoke test passed.");
 }
 
