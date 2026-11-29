@@ -17,7 +17,7 @@ npm run desktop:stage
 npm run desktop:package
 ```
 
-The package command creates an unpacked development package for the host OS. CI runs it on Windows and Ubuntu. This is not a signed installer or a production release.
+The package command copies the official Electron runtime and the staged app into a host-OS unpacked bundle. CI runs it on Windows and Ubuntu. This avoids adding a third-party packaging dependency while its transitive advisories remain unresolved. This is not a signed installer or a production release.
 
 ## Current limitations
 
