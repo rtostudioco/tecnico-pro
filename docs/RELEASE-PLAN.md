@@ -8,7 +8,7 @@ A platform is marked **Available** only after a build artifact is produced and v
 |---|---|---|
 | Windows | Run locally with Node.js + SQLite; browser/PWA install after HTTPS deployment | EXE/MSI not published |
 | Linux | Run locally with Node.js + SQLite; browser/PWA install after HTTPS deployment | AppImage/DEB/RPM not published |
-| Android | PWA install from a secure HTTPS deployment | APK/AAB not published |
+| Android | PWA shell from secure HTTPS deployment; full operational app blocked pending production auth | APK/AAB not published |
 
 ## Distribution stages
 
