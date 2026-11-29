@@ -6,9 +6,12 @@ import test from "node:test";
 import { createDesktopChildEnvironment, restoreDatabaseFromBackup } from "./desktop-bootstrap.mjs";
 
 test("desktop child environment allowlists OS variables and explicit runtime secrets", () => {
+  const isWindows = process.platform === "win32";
+  const platformKey = isWindows ? "SystemRoot" : "HOME";
+  const platformValue = isWindows ? "C:\\Windows" : "/home/test";
   const source = {
-    PATH: "/usr/bin",
-    HOME: "/home/test",
+    PATH: isWindows ? "C:\\Windows\\System32" : "/usr/bin",
+    [platformKey]: platformValue,
     DATABASE_URL: "file:untrusted.db",
     AUTH_SECRET: "inherited-secret",
     NODE_OPTIONS: "--require ./unexpected.js",
@@ -27,7 +30,7 @@ test("desktop child environment allowlists OS variables and explicit runtime sec
   });
 
   assert.equal(env.PATH, source.PATH);
-  assert.equal(env.HOME, source.HOME);
+  assert.equal(env[platformKey], platformValue);
   assert.equal(env.DATABASE_URL, "file:/data/tecnico-pro.sqlite");
   assert.equal(env.AUTH_SECRET, "installation-auth-secret");
   assert.equal(env.CRON_SECRET, "installation-cron-secret");
@@ -47,9 +50,7 @@ test("rollback atomically replaces the failed database and removes SQLite sideca
     await writeFile(backup, "verified-pre-migration-database");
     await writeFile(database + "-wal", "stale-wal");
     await writeFile(database + "-shm", "stale-shm");
-
     await restoreDatabaseFromBackup(backup, database);
-
     assert.equal(await readFile(database, "utf8"), "verified-pre-migration-database");
     await assert.rejects(readFile(database + "-wal"));
     await assert.rejects(readFile(database + "-shm"));
