@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
+import { KeyRound, LoaderCircle, LogOut, ShieldCheck, X } from "lucide-react";
 
 type SessionUser = { id: string; name: string; email: string; role: string };
 
 export default function AuthControls() {
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
   useEffect(() => {
     fetch("/api/auth/session", { cache: "no-store" })
       .then((response) => {
@@ -19,10 +27,36 @@ export default function AuthControls() {
       .then((payload) => setUser(payload?.user ?? null))
       .catch(() => setUser(null));
   }, []);
+
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    if (newPassword !== confirmPassword) {
+      setError("Las contraseñas nuevas no coinciden."); setBusy(false); return;
+    }
+    try {
+      const response = await fetch("/api/auth/password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message ?? payload.error ?? "No fue posible cambiar la contraseña.");
+      setCurrentPassword(""); setNewPassword(""); setConfirmPassword(""); setShowPassword(false);
+      setNotice("Contraseña actualizada. Tus otras sesiones fueron revocadas.");
+      window.setTimeout(() => setNotice(""), 5000);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Error al cambiar la contraseña.");
+    } finally { setBusy(false); }
+  }
+
   if (!user) return null;
-  return <div className="fixed right-4 top-4 z-[90] flex items-center gap-2 rounded-full border border-white/10 bg-[#11151c]/95 py-1.5 pl-2.5 pr-2 shadow-xl backdrop-blur-xl sm:right-6 sm:top-5">
-    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-300/10 text-emerald-200"><ShieldCheck size={13}/></div>
-    <div className="hidden min-w-0 sm:block"><div className="max-w-[130px] truncate text-[9px] font-semibold text-slate-200">{user.name}</div><div className="text-[8px] uppercase tracking-wider text-slate-500">{user.role}</div></div>
-    <button onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});window.location.assign("/login");}} className="ml-1 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-rose-300/10 hover:text-rose-200" title="Cerrar sesión" aria-label="Cerrar sesión"><LogOut size={13}/></button>
-  </div>;
+  return <>
+    <div className="fixed right-4 top-4 z-[90] flex items-center gap-1.5 rounded-full border border-white/10 bg-[#11151c]/95 py-1.5 pl-2.5 pr-2 shadow-xl backdrop-blur-xl sm:right-6 sm:top-5">
+      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-300/10 text-emerald-200"><ShieldCheck size={13}/></div>
+      <div className="hidden min-w-0 sm:block"><div className="max-w-[130px] truncate text-[9px] font-semibold text-slate-200">{user.name}</div><div className="text-[8px] uppercase tracking-wider text-slate-500">{user.role}</div></div>
+      <button onClick={()=>{setShowPassword(true);setError("");}} className="ml-1 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-emerald-300/10 hover:text-emerald-200" title="Cambiar contraseña" aria-label="Cambiar contraseña"><KeyRound size={13}/></button>
+      <button onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});window.location.assign("/login");}} className="flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-rose-300/10 hover:text-rose-200" title="Cerrar sesión" aria-label="Cerrar sesión"><LogOut size={13}/></button>
+    </div>
+    {notice&&<div className="fixed right-4 top-16 z-[100] rounded-xl border border-emerald-300/20 bg-[#111a17] px-4 py-3 text-[10px] text-emerald-200 shadow-xl sm:right-6">{notice}</div>}
+    {showPassword&&<div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"><section role="dialog" aria-modal="true" aria-labelledby="change-password-title" className="w-full max-w-md rounded-2xl border border-white/10 bg-[#11151c] p-5 shadow-2xl sm:p-6"><div className="mb-5 flex items-start justify-between"><div><div className="text-[9px] tracking-[.2em] text-emerald-300">ACCOUNT SECURITY</div><h2 id="change-password-title" className="mt-1 text-[17px] font-semibold">Change password</h2><p className="mt-1 text-[10px] text-slate-500">Changing your password revokes your other active sessions.</p></div><button onClick={()=>setShowPassword(false)} className="rounded-lg p-2 text-slate-500 hover:bg-white/[.06] hover:text-white" aria-label="Close"><X size={15}/></button></div><form onSubmit={changePassword} className="space-y-3"><label className="block text-[9px] text-slate-400">CURRENT PASSWORD<input required type="password" autoComplete="current-password" value={currentPassword} onChange={(event)=>setCurrentPassword(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-[11px] text-white outline-none focus:border-emerald-300/40"/></label><label className="block text-[9px] text-slate-400">NEW PASSWORD<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={newPassword} onChange={(event)=>setNewPassword(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-[11px] text-white outline-none focus:border-emerald-300/40"/></label><label className="block text-[9px] text-slate-400">CONFIRM NEW PASSWORD<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={confirmPassword} onChange={(event)=>setConfirmPassword(event.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-3 text-[11px] text-white outline-none focus:border-emerald-300/40"/></label><p className="text-[9px] leading-4 text-slate-600">At least 12 characters with uppercase, lowercase, number and symbol.</p>{error&&<div role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/[.06] px-3 py-2 text-[9px] text-rose-200">{error}</div>}<div className="flex justify-end gap-2 pt-2"><button type="button" onClick={()=>setShowPassword(false)} className="rounded-xl border border-white/10 px-4 py-2.5 text-[10px] text-slate-300">Cancel</button><button disabled={busy} className="flex items-center gap-2 rounded-xl bg-emerald-300 px-4 py-2.5 text-[10px] font-semibold text-[#07130f] disabled:opacity-50">{busy?<LoaderCircle size={13} className="animate-spin"/>:<KeyRound size={13}/>}Update password</button></div></form></section></div>}
+  </>;
 }

@@ -7,10 +7,12 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 ## Sign-in and access
 
 - Open `/login` and sign in with the administrator or technician account created by the workspace administrator.
-- Sessions are stored server-side and represented in the browser by an HttpOnly cookie. The session expires after eight hours; use the identity control in the top-right corner to sign out.
-- There is no public sign-up or password-reset flow. Do not share credentials. Ask the workspace administrator to provision access through the documented secure process.
+- Sessions are stored server-side and represented in the browser by an HttpOnly cookie. The session expires after eight hours; use the identity control in the top-right corner to sign out or change your password. Changing a password revokes other active sessions.
+- There is no public sign-up. Administrators create accounts and can reset passwords from `/users`; no self-service password recovery is available. Do not share credentials.
 - **ADMIN:** full workspace access, including customer and asset registry changes.
-- **TECHNICIAN:** access to operational data, ticket handling and maintenance records. Customer and asset registry writes are restricted to administrators.
+- **TECHNICIAN:** access to operational data, ticket handling and maintenance records. Customer and asset registry writes, user management and audit review are restricted to administrators.
+- **User Management:** administrators create/deactivate accounts, assign roles and reset passwords. Deactivating an account or resetting its password revokes existing sessions.
+- **Security Audit:** administrators review the latest authentication and operational audit events.
 
 ## Workspace areas
 
@@ -42,4 +44,4 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 
 ## Current limitations
 
-MFA, SSO, password recovery, self-service user provisioning, user-management UI, audit-log review UI, advanced session/device management, business-hours SLA calendars, complete integration/e2e tests, customer portal and native desktop/mobile installers are not release-ready. Consult [Release plan](RELEASE-PLAN.md).
+MFA, SSO, password recovery, self-service password recovery, advanced session/device management, business-hours SLA calendars, complete integration/e2e tests, customer portal and native desktop/mobile installers are not release-ready. Consult [Release plan](RELEASE-PLAN.md).

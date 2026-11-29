@@ -29,11 +29,11 @@ async function main() {
   if (bootstrapAdmin) {
     await prisma.user.update({
       where: { id: bootstrapAdmin.id },
-      data: { name, email, active: true, passwordHash: passwordHash(password) },
+      data: { name, email, active: true, passwordHash: passwordHash(password), passwordUpdatedAt: new Date() },
     });
   } else {
     await prisma.user.create({
-      data: { name, email, role: "ADMIN", active: true, passwordHash: passwordHash(password) },
+      data: { name, email, role: "ADMIN", active: true, passwordHash: passwordHash(password), passwordUpdatedAt: new Date() },
     });
   }
   console.log("Administrator created. Remove TP_ADMIN_PASSWORD from the current shell environment.");
