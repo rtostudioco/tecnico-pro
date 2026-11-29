@@ -89,9 +89,13 @@ async function main() {
     if (!comparison.compatible) {
       throw new Error(comparison.reason + " No migration or schema changes were made. Create and verify a backup, then resolve the schema drift manually.");
     }
-    const backupClient = new PrismaClient();
-    const backup = await createDatabaseBackup(backupClient, process.env.TP_BACKUP_DIR || "backups");
-    console.log("Verified pre-baseline backup:", backup.backupFile);
+    if (process.env.TP_DESKTOP_BOOTSTRAP !== "1") {
+      const backupClient = new PrismaClient();
+      const backup = await createDatabaseBackup(backupClient, process.env.TP_BACKUP_DIR || "backups");
+      console.log("Verified pre-baseline backup:", backup.backupFile);
+    } else {
+      console.log("Using the verified pre-migration backup created by the Electron desktop bootstrap.");
+    }
     runPrisma(["migrate", "resolve", "--applied", BASELINE]);
     console.log("Existing database marked as baseline; its tables and records were not recreated.");
   } else if (userTables.length === 0) {
