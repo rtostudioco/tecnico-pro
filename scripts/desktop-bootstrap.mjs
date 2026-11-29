@@ -1,8 +1,9 @@
 import { PrismaClient } from "@prisma/client";
 import { copyFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
-import { createDatabaseBackup, getDatabaseFile, assertDatabaseIntegrity } from "./lib/database.mjs";
+import { createDatabaseBackup, getDatabaseFile, assertDatabaseIntegrity, sha256File } from "./lib/database.mjs";
 
 const PLATFORM_ENV = process.platform === "win32"
   ? ["PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA"]
@@ -13,7 +14,7 @@ export function createDesktopChildEnvironment(source = process.env, config = {})
   for (const key of PLATFORM_ENV) {
     if (typeof source[key] === "string" && source[key].length > 0) result[key] = source[key];
   }
-  for (const key of ["NODE_ENV", "HOSTNAME", "PORT", "DATABASE_URL", "AUTH_SECRET", "CRON_SECRET", "TP_BACKUP_DIR"]) {
+  for (const key of ["NODE_ENV", "HOSTNAME", "PORT", "DATABASE_URL", "AUTH_SECRET", "CRON_SECRET", "TP_BACKUP_DIR", "TP_USER_DATA"]) {
     if (typeof config[key] === "string") result[key] = config[key];
   }
   result.ELECTRON_RUN_AS_NODE = "1";
@@ -91,6 +92,7 @@ export async function runDesktopBootstrap({ appRoot, config, userDataPath, execu
     AUTH_SECRET: config.authSecret,
     CRON_SECRET: config.cronSecret,
     TP_BACKUP_DIR: backupDirectory,
+    TP_USER_DATA: userDataPath,
   });
 
   try {
@@ -104,6 +106,8 @@ export async function runDesktopBootstrap({ appRoot, config, userDataPath, execu
   } catch (migrationError) {
     try {
       if (!backup?.backupFile || !databaseFile) throw new Error("The pre-migration backup reference is missing.");
+      const backupHash = await sha256File(backup.backupFile);
+      if (backupHash !== backup.metadata.sha256) throw new Error("The pre-migration backup failed SHA-256 verification.");
       await restoreDatabaseFromBackup(backup.backupFile, databaseFile);
       const verification = new PrismaClient();
       try {
@@ -126,7 +130,7 @@ export async function runDesktopBootstrap({ appRoot, config, userDataPath, execu
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const appRoot = process.cwd();
   const userDataPath = process.env.TP_USER_DATA;
   const config = {
