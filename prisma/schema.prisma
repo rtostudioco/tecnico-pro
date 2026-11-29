@@ -32,6 +32,7 @@ model User {
   name            String
   email           String        @unique
   passwordHash    String?
+  passwordUpdatedAt DateTime?
   role            String        @default("TECHNICIAN")
   active          Boolean       @default(true)
   createdAt       DateTime      @default(now())
