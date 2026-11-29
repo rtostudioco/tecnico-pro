@@ -38,8 +38,17 @@ async function main() {
   finally { await validator.$disconnect(); }
 
   const current = new PrismaClient();
-  const target = await getDatabaseFile(current);
-  if (source === target) throw new Error("The backup file cannot be the active database.");
+  let target;
+  try {
+    target = await getDatabaseFile(current);
+  } catch (error) {
+    await current.$disconnect();
+    throw error;
+  }
+  if (source === target) {
+    await current.$disconnect();
+    throw new Error("The backup file cannot be the active database.");
+  }
   const safetyBackup = await createDatabaseBackup(current);
   await rm(target + "-wal", { force: true });
   await rm(target + "-shm", { force: true });
