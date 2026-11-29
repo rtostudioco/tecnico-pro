@@ -50,7 +50,7 @@ export async function createDatabaseBackup(prisma, backupDirectory = process.env
       sizeBytes: fileStats.size,
       sha256: await sha256File(backupFile),
     };
-    await writeFile(backupFile + ".json", JSON.stringify(metadata, null, 2) + "\\n", { flag: "wx" });
+    await writeFile(backupFile + ".json", JSON.stringify(metadata, null, 2) + "\n", { flag: "wx" });
     return { backupFile, metadata };
   } finally {
     if (!disconnected) await prisma.$disconnect().catch(() => undefined);
