@@ -8,20 +8,35 @@ Técnico Pro is a local-first IT operations and service management workspace by 
 - Tailwind CSS and Lucide icon system.
 - Prisma ORM with SQLite for local development persistence.
 - Zod request validation.
+- Node.js crypto scrypt, random tokens, SHA-256 and HMAC for identity primitives.
 - Optional Dify integration through a server-only adapter.
 
 ## Main boundaries
-- app/: routes, layouts and API handlers.
-- components/: interactive workspace modules.
-- lib/: server-side integrations and shared infrastructure.
-- prisma/: relational schema and seed/backfill scripts.
-- docs/: product, installation and engineering documentation.
+- `app/`: routes, layouts and API handlers.
+- `components/`: interactive workspace modules.
+- `lib/`: server-side integrations, authentication and shared infrastructure.
+- `prisma/`: relational schema and seed/backfill scripts.
+- `scripts/`: secure local administrator bootstrap.
+- `docs/`: product, installation and engineering documentation.
+
+## Identity and access
+- Passwords are scrypt hashes; the application never stores plaintext passwords.
+- Login issues a cryptographically random opaque token. Only its SHA-256 hash is persisted in `UserSession`.
+- The browser receives an HttpOnly, SameSite=Strict cookie; production cookies are Secure.
+- Server APIs validate the database-backed session, expiry and active user state on every request.
+- Sessions expire after eight hours and are revoked at logout.
+- Login attempts are throttled using a 15-minute window and HMAC-keyed email/IP identifier.
+- ADMIN can create/update customer and asset records. Both ADMIN and TECHNICIAN can work on tickets and maintenance.
+- The middleware is a user-experience redirect only; API authorization is independently enforced in route handlers.
+
+## Audit events
+`AuditLog` stores login success/failure, logout, ticket creation/update/observations, customer and asset changes, and maintenance creation. IP addresses are not stored in clear text; a keyed HMAC digest is retained for security correlation.
 
 ## Data ownership
-SQLite is the local source of truth. Customers own assets; tickets may reference a customer and asset; assets own maintenance records. Maintenance history is stored independently from ticket observations so preventive service can be recorded even when no incident exists. The service worker may provide a static offline fallback, but it must not cache API responses, ticket data, customer records, asset records, credentials or database content.
+SQLite is the local source of truth. Customers own assets; tickets may reference a customer and asset; assets own maintenance records. The service worker must not cache API responses, ticket data, customer records, asset records, credentials or database content.
 
 ## AI boundary
-Dify calls are server-side only. API keys must never use a NEXT_PUBLIC_ prefix. AI outputs are advisory and require human review.
+Dify calls are server-side only. API keys must never use a `NEXT_PUBLIC_` prefix. AI outputs are advisory and require human review.
 
-## Security status
-The current development APIs are not production-ready. Authentication, authorization, rate limiting, CSRF/session protections where applicable, audit events, backup/restore, secure deployment configuration and security testing are release blockers.
+## Security limitations and release blockers
+MFA, SSO, password recovery, user-management UI, audit review/retention tooling, session/device management, automated security integration tests, deployment secret rotation, production HTTPS/proxy hardening and backup/restore drills remain outstanding. This branch is a security foundation, not a production security certification.
