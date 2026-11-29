@@ -27,6 +27,22 @@ enum ObservationVisibility {
   CUSTOMER
 }
 
+enum WorkOrderStatus {
+  PLANNED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum WorkOrderType {
+  PREVENTIVE
+  CORRECTIVE
+  INSTALLATION
+  CONFIGURATION
+  INSPECTION
+}
+
 model User {
   id              String        @id @default(cuid())
   name            String
@@ -41,6 +57,8 @@ model User {
   observations    Observation[]
   sessions        UserSession[]
   auditLogs       AuditLog[]
+  assignedWorkOrders WorkOrder[] @relation("AssignedWorkOrders")
+  createdWorkOrders WorkOrder[] @relation("CreatedWorkOrders")
 }
 
 model Customer {
@@ -71,6 +89,7 @@ model Asset {
   updatedAt    DateTime  @updatedAt
   tickets      Ticket[]
   maintenanceRecords MaintenanceRecord[]
+  workOrders WorkOrder[]
 }
 
 model MaintenanceRecord {
@@ -106,6 +125,7 @@ model Ticket {
   responseDueAt    DateTime?
   resolutionDueAt  DateTime?
   observations     Observation[]
+  workOrders       WorkOrder[]
 }
 
 model Observation {
@@ -151,4 +171,31 @@ model AuditLog {
   createdAt  DateTime @default(now())
   @@index([actorId, createdAt])
   @@index([action, createdAt])
+}
+
+
+model WorkOrder {
+  id          String          @id @default(cuid())
+  code        String          @unique
+  title       String
+  description String
+  type        WorkOrderType   @default(CORRECTIVE)
+  status      WorkOrderStatus @default(PLANNED)
+  ticketId    String?
+  ticket      Ticket?         @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  assetId     String?
+  asset       Asset?          @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  assigneeId  String?
+  assignee    User?           @relation("AssignedWorkOrders", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdById String?
+  createdBy   User?           @relation("CreatedWorkOrders", fields: [createdById], references: [id], onDelete: SetNull)
+  scheduledAt DateTime?
+  dueAt       DateTime?
+  completedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  @@index([status, dueAt])
+  @@index([assetId, createdAt])
+  @@index([ticketId])
+  @@index([assigneeId, status])
 }
