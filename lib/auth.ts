@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { User } from "@prisma/client";
+import type { User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export const AUTH_COOKIE = "tp_session";
@@ -59,7 +59,7 @@ export function setSessionCookie(response: NextResponse, token: string) {
   response.cookies.set(AUTH_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    sameSite: "lax",
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });
@@ -69,7 +69,7 @@ export function clearSessionCookie(response: NextResponse) {
   response.cookies.set(AUTH_COOKIE, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    sameSite: "lax",
     path: "/",
     maxAge: 0,
   });
