@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./product.css";
 import { Activity, ArrowRight, ArrowUpRight, BookOpen, Boxes, CheckCircle2, Cpu, Database, Download, Github, Monitor, ShieldCheck, Smartphone, Workflow, Terminal } from "lucide-react";
 
 const modules = [
@@ -25,21 +26,21 @@ export default function ProductPage() {
     <section className="product-hero">
       <div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
       <div className="hero-copy">
-        <div className="product-kicker"><span className="status-pulse"/> RTO STUDIO · IT OPERATIONS PLATFORM</div>
+        <div className="product-kicker"><span className="status-pulse"/> RTO STUDIO · PRODUCT DEVELOPMENT</div>
         <h1>Technology<br/><em>under control.</em></h1>
         <p className="hero-lede">El centro de operaciones para equipos de TI que necesitan claridad, trazabilidad y control sobre cada servicio, activo e incidencia.</p>
         <div className="hero-actions"><Link className="hero-primary" href="/">Entrar al workspace <ArrowRight size={16}/></Link><Link className="hero-secondary" href="/documentation">Explorar documentación <BookOpen size={15}/></Link></div>
         <div className="hero-proof"><span><CheckCircle2 size={14}/> Local-first</span><span><CheckCircle2 size={14}/> SQLite</span><span><CheckCircle2 size={14}/> AI-assisted, human-led</span></div>
       </div>
       <div className="hero-visual" aria-label="Vista conceptual del centro de operaciones Técnico Pro">
-        <div className="visual-top"><span>TP / COMMAND CENTER</span><span className="visual-live"><i/> LOCAL SYSTEM</span></div>
+        <div className="visual-top"><span>TP / COMMAND CENTER · CONCEPT UI</span><span className="visual-live"><i/> LOCAL SYSTEM</span></div>
         <div className="visual-heading"><div><small>OPERATIONAL OVERVIEW</small><strong>Control room<span>.</span></strong></div><span className="visual-date">SYSTEM / 01</span></div>
         <div className="visual-metrics"><div><small>OPEN TICKETS</small><b>024</b><i className="metric-line line-wine"/></div><div><small>IN RESOLUTION</small><b>008</b><i className="metric-line line-blue"/></div><div><small>ACTIVE ASSETS</small><b>136</b><i className="metric-line line-green"/></div></div>
         <div className="visual-grid">
           <div className="visual-chart"><div className="chart-title">SERVICE ACTIVITY <span>LAST 7 DAYS</span></div><div className="chart-bars">{[36,54,44,78,58,92,68,84,48,72,98,62,76,88,58,72].map((n,i)=><i key={i} style={{height:n+"%"}}/>)}</div><div className="chart-days"><span>MON</span><span>WED</span><span>FRI</span><span>SUN</span></div></div>
           <div className="visual-feed"><div className="chart-title">LIVE QUEUE <span>03 EVENTS</span></div><div className="feed-row"><i className="feed-dot dot-red"/><span><b>INC-1048</b><small>Critical incident</small></span><em>NOW</em></div><div className="feed-row"><i className="feed-dot dot-blue"/><span><b>AST-0021</b><small>Asset assigned</small></span><em>2M</em></div><div className="feed-row"><i className="feed-dot dot-green"/><span><b>SLA-0092</b><small>Within target</small></span><em>5M</em></div></div>
         </div>
-        <div className="visual-foot"><span>RTO STUDIO / ENGINEERED FOR OPERATIONS</span><span>01 — 04</span></div>
+        <div className="visual-foot"><span>RTO STUDIO / SAMPLE DATA · CONCEPT VISUAL</span><span>01 — 04</span></div>
       </div>
       <div className="hero-index">01 <span>—</span> SYSTEM OVERVIEW</div>
     </section>
