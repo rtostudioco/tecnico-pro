@@ -82,11 +82,11 @@ Open http://127.0.0.1:3000/login.
 8. If this is the first authenticated release, run `.\scripts\create-admin.ps1` in PowerShell to upgrade the passwordless seeded administrator or create the first admin.
 9. Run `npm run typecheck`, `npm run build`, then `npm run dev`.
 
-Do not run schema changes against valuable data without a verified backup. The 1.6 release adds session, login-attempt and audit tables; 1.7 adds user password metadata; 1.8 adds work orders; 2.0 adds knowledge articles.
+Do not run schema changes against valuable data without a verified backup. The 1.6 release adds session, login-attempt and audit tables; 1.7 adds user password metadata; 1.8 adds work orders.
 
 ## Database backup and restore
 
-Create a verified SQLite backup while the app is running:
+Stop the development server first so no other process can write to SQLite, then create a verified backup:
 
 ```powershell
 npm run db:backup
@@ -108,16 +108,6 @@ npm run db:restore -- "backups/tecnico-pro-2026-11-29T10-00-00-000Z.sqlite" --co
 ```
 
 Restore validates the file and SHA-256 metadata, creates a pre-restore safety copy of the current database, replaces the database and runs an integrity check. Use a backup made by a compatible Técnico Pro schema version. Back up `.env` separately and keep `AUTH_SECRET` private; it is not stored in SQLite.
-
-## Optional Dify AI Assist
-
-To enable the per-ticket AI diagnostic action, set these server-side values in `.env`:
-
-- `DIFY_BASE_URL` (default: `https://api.dify.ai/v1`)
-- `DIFY_DIAGNOSTIC_API_KEY` (the API key for your Dify app)
-- `DIFY_TIMEOUT_SECONDS` (5–120 seconds; default 30)
-
-Restart the application after changing environment values. The key must never be prefixed with `NEXT_PUBLIC_` or exposed in browser code. If Dify is not configured, AI Assist returns a clear unavailable message. Ticket subject, description and basic asset metadata are sent to Dify when a technician explicitly requests an analysis.
 
 ## Authentication and roles
 
