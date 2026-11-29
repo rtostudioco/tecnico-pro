@@ -69,7 +69,12 @@ export default function AuthControls() {
       setUnreadCount((count) => Math.max(0, count - 1));
     }
     setShowNotifications(false);
-    if (item.link?.startsWith("/")) window.location.assign(item.link);
+    if (item.link?.startsWith("/")) {
+      const target = new URL(item.link, window.location.origin);
+      if (target.origin === window.location.origin) {
+        window.location.assign(target.pathname + target.search + target.hash);
+      }
+    }
   }
 
   async function changePassword(event: FormEvent<HTMLFormElement>) {
