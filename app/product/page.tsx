@@ -13,7 +13,7 @@ const modules = [
 const platforms = [
   { icon: Monitor, name: "Windows", state: "Local runtime available", detail: "Ejecuta el workspace con Node.js y SQLite. Instalador nativo en preparación." },
   { icon: Terminal, name: "Linux", state: "Local runtime available", detail: "Compatible con entornos Linux que soporten Node.js. Paquete nativo en preparación." },
-  { icon: Smartphone, name: "Android", state: "PWA installation path", detail: "Instalación como aplicación web desde Chrome cuando se publique bajo HTTPS. APK nativo aún no disponible." },
+  { icon: Smartphone, name: "Android", state: "PWA shell foundation", detail: "Base instalable como web app tras despliegue HTTPS; operaciones completas pendientes de autenticación de producción. APK/AAB aún no disponible." },
 ];
 
 export default function ProductPage() {
