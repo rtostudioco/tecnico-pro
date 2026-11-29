@@ -22,6 +22,7 @@ A platform is marked Available only after a build artifact is produced and verif
 - 1.7 User Management: administrator-only account provisioning, role assignment, account activation/deactivation, admin password resets, self-service password changes with session rotation, and audit trail review.
 - 1.8 Work Orders: create and assign operational tasks; link tickets and IT assets; schedule and track preventive/corrective work through planned, active, on-hold, completed and cancelled states.
 - 1.9 Data Protection: verified SQLite backup and restore commands, WAL checkpointing, SHA-256 metadata, restore confirmation and pre-restore safety copy.
+- 2.0 Knowledge Base: searchable internal technical articles, categories/tags, technician-owned drafts and administrator-controlled publishing/archive lifecycle.
 
 ## Distribution stages
 
