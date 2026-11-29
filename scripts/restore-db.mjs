@@ -1,7 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { copyFile, access, rm, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { assertDatabaseIntegrity, createDatabaseBackup, getDatabaseFile, sha256File } from "./lib/database.mjs";
 
 const sourceArgument = process.argv.slice(2).find((value) => !value.startsWith("--"));
@@ -30,7 +29,11 @@ async function main() {
     }
   }
 
-  const validator = new PrismaClient({ datasources: { db: { url: pathToFileURL(source).href } } });
+  // Prisma resolves SQLite file: paths relative to prisma/schema.prisma.
+  // A relative forward-slash path works consistently on Windows and POSIX.
+  const schemaDirectory = path.resolve("prisma");
+  const relativeSource = path.relative(schemaDirectory, source).split(path.sep).join("/");
+  const validator = new PrismaClient({ datasources: { db: { url: `file:${relativeSource}` } } });
   try { await assertDatabaseIntegrity(validator); }
   finally { await validator.$disconnect(); }
 
