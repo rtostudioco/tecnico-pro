@@ -29,11 +29,10 @@ async function main() {
     }
   }
 
-  // Prisma resolves SQLite file: paths relative to prisma/schema.prisma.
-  // A relative forward-slash path works consistently on Windows and POSIX.
-  const schemaDirectory = path.resolve("prisma");
-  const relativeSource = path.relative(schemaDirectory, source).split(path.sep).join("/");
-  const validator = new PrismaClient({ datasources: { db: { url: `file:${relativeSource}` } } });
+  // Use an absolute SQLite file URL with forward slashes. This avoids
+  // Windows drive-letter and relative-path resolution differences in Prisma.
+  const absoluteSource = path.resolve(source).replace(/\\/g, "/");
+  const validator = new PrismaClient({ datasources: { db: { url: `file:${absoluteSource}` } } });
   try { await assertDatabaseIntegrity(validator); }
   finally { await validator.$disconnect(); }
 
