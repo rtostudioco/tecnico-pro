@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ObservationVisibility } from "@prisma/client";
 import { z } from "zod";
-import { getLocalOperator } from "@/lib/local-operator";
+import { requireApiUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -12,13 +12,11 @@ const observationSchema = z.object({
 });
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  if (process.env.NODE_ENV === "production") {
-    return NextResponse.json({ error: "AUTHENTICATION_REQUIRED" }, { status: 503 });
-  }
-
+  const auth = await requireApiUser(request);
+  if (auth.response) return auth.response;
   const { id } = await context.params;
   const observations = await prisma.observation.findMany({
     where: { ticketId: id },
@@ -32,10 +30,9 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  if (process.env.NODE_ENV === "production") {
-    return NextResponse.json({ error: "AUTHENTICATION_REQUIRED" }, { status: 503 });
-  }
-
+  const auth = await requireApiUser(request, undefined, true);
+  if (auth.response) return auth.response;
+  const actor = auth.user!;
   const { id } = await context.params;
   const parsed = observationSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
@@ -50,13 +47,12 @@ export async function POST(
     return NextResponse.json({ error: "NOT_FOUND", message: "No encontramos ese ticket." }, { status: 404 });
   }
 
-  const author = await getLocalOperator();
   const observation = await prisma.observation.create({
     data: {
       content: parsed.data.content,
       visibility: parsed.data.visibility,
       ticketId: id,
-      authorId: author.id,
+      authorId: actor.id,
     },
     include: { author: { select: { id: true, name: true } } },
   });
