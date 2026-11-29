@@ -13,11 +13,9 @@ try {
 const vulnerabilities = Object.entries(report.vulnerabilities ?? {});
 console.log(`Dependency audit: ${vulnerabilities.length} affected direct/transitive package entries.`);
 for (const [name, item] of vulnerabilities) {
-  const advisories = (item.via ?? []).filter((entry) => typeof entry === "object").map((entry) => ({
-    title: entry.title,
-    url: entry.url,
-    range: entry.range,
-  }));
+  const advisories = (item.via ?? []).map((entry) => typeof entry === "string"
+    ? { dependency: entry }
+    : { title: entry.title, url: entry.url, range: entry.range });
   console.log(JSON.stringify({
     package: name,
     severity: item.severity,
