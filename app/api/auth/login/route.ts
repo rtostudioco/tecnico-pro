@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { AUTH_COOKIE, SESSION_TTL_SECONDS, getClientIp, hashClientIp, hashSessionToken, setSessionCookie, verifyPassword, writeAuditEvent } from "@/lib/auth";
+import { AUTH_COOKIE, SESSION_TTL_SECONDS, getClientIp, hashClientIp, hashSessionToken, setSessionCookie, verifyPassword, writeAuditEvent, assertSameOrigin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,8 @@ const schema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const originError = assertSameOrigin(request);
+  if (originError) return originError;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "INVALID_CREDENTIALS" }, { status: 400 });
 
