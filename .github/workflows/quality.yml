@@ -49,3 +49,7 @@ jobs:
         run: npm run build
       - name: Desktop standalone build preflight
         run: npm run desktop:preflight
+      - name: Electron runtime configuration tests
+        run: npm run test:electron
+      - name: Build unpacked desktop package for runner OS
+        run: npm run desktop:package
