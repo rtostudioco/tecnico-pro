@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { AUTH_COOKIE, SESSION_TTL_SECONDS, getClientIp, hashClientIp, hashSessionToken, setSessionCookie, verifyPassword, writeAuditEvent, assertSameOrigin } from "@/lib/auth";
+import { AUTH_COOKIE, SESSION_TTL_SECONDS, getClientIp, hashClientIp, hashSessionToken, verifyPassword, writeAuditEvent, assertSameOrigin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
