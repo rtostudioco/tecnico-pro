@@ -51,5 +51,7 @@ jobs:
         run: npm run desktop:preflight
       - name: Electron runtime configuration tests
         run: npm run test:electron
+      - name: Desktop bootstrap and rollback tests
+        run: npm run test:desktop-bootstrap
       - name: Build unpacked desktop package for runner OS
         run: npm run desktop:package
