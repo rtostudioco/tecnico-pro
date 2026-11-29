@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { requireApiUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 const schema = z.object({
@@ -13,12 +14,9 @@ const schema = z.object({
   customerId: z.string().nullable().optional(),
   status: z.enum(["ACTIVE", "IN_REPAIR", "RETIRED"]).optional(),
 });
-const blocked = () => process.env.NODE_ENV === "production"
-  ? NextResponse.json({ error: "AUTHENTICATION_REQUIRED", message: "La API requiere autenticación antes de habilitarse en producción." }, { status: 503 })
-  : null;
-
-export async function GET() {
-  const guard = blocked(); if (guard) return guard;
+export async function GET(request: NextRequest) {
+  const auth = await requireApiUser(request);
+  if (auth.response) return auth.response;
   const assets = await prisma.asset.findMany({
     include: { customer: { select: { id: true, name: true, company: true } }, _count: { select: { tickets: true } } },
     orderBy: [{ status: "asc" }, { name: "asc" }],
@@ -27,7 +25,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const guard = blocked(); if (guard) return guard;
+  const auth = await requireApiUser(request, undefined, true);
+  if (auth.response) return auth.response;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
   const data = parsed.data;
