@@ -13,7 +13,7 @@ let serverUrl;
 let quitting = false;
 
 function getAppRoot() {
-  return app.isPackaged ? path.join(process.resourcesPath, "app") : path.join(__dirname, "..", ".next", "standalone");
+  return app.isPackaged ? path.join(process.resourcesPath, "app", "server") : path.join(__dirname, "..", ".next", "standalone");
 }
 
 async function loadOrCreateSecrets() {
