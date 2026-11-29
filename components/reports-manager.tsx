@@ -23,6 +23,7 @@ export default function ReportsManager(){
   const [to,setTo]=useState(localDate(today));
   const [summary,setSummary]=useState<Summary|null>(null);
   const [loading,setLoading]=useState(true);
+  const [exporting,setExporting]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
 
@@ -41,12 +42,28 @@ export default function ReportsManager(){
   const priorityMax=useMemo(()=>Math.max(1,...(summary?.tickets.byPriority.map(x=>x.count)??[])),[summary]);
   const workMax=useMemo(()=>Math.max(1,...(summary?.workOrders.byStatus.map(x=>x.count)??[])),[summary]);
 
-  function exportCsv(){
-    window.location.assign(`/api/reports/export?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+  async function exportCsv(){
+    setExporting(true);setError("");setNotice("");
+    try{
+      const response=await fetch(`/api/reports/export?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,{cache:"no-store"});
+      if(!response.ok){
+        const payload=await response.json().catch(()=>({}));
+        throw new Error(payload.message??payload.error??"No fue posible exportar el reporte.");
+      }
+      const blob=await response.blob();
+      const objectUrl=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=objectUrl;
+      link.download=`tecnico-pro-report-${localDate(new Date())}.csv`;
+      document.body.appendChild(link);link.click();link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+      setNotice("CSV report generated.");
+    }catch(cause){setError(cause instanceof Error?cause.message:"Error al exportar.");}
+    finally{setExporting(false);}
   }
 
   return <div className="min-h-screen bg-[#0b0e13] px-4 py-8 text-white sm:px-8"><div className="mx-auto max-w-6xl">
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><Link href="/" className="mb-4 inline-flex items-center gap-2 text-[10px] text-slate-500 hover:text-white"><ArrowLeft size={13}/>Command Center</Link><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl border border-sky-300/20 bg-sky-300/[.07] text-sky-200"><BarChart3 size={19}/></div><div><div className="text-[9px] tracking-[.2em] text-sky-300">OPERATIONS / INTELLIGENCE</div><h1 className="mt-1 text-[23px] font-semibold tracking-tight">Reports & Analytics</h1></div></div><p className="mt-3 text-[11px] text-slate-500">Operational performance, SLA exposure and service workload.</p></div><button onClick={exportCsv} disabled={!summary||loading} className="flex items-center gap-2 rounded-xl bg-sky-300 px-3 py-2.5 text-[10px] font-semibold text-[#07121a] hover:bg-sky-200 disabled:opacity-40"><Download size={13}/>Export CSV</button></header>
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><Link href="/" className="mb-4 inline-flex items-center gap-2 text-[10px] text-slate-500 hover:text-white"><ArrowLeft size={13}/>Command Center</Link><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl border border-sky-300/20 bg-sky-300/[.07] text-sky-200"><BarChart3 size={19}/></div><div><div className="text-[9px] tracking-[.2em] text-sky-300">OPERATIONS / INTELLIGENCE</div><h1 className="mt-1 text-[23px] font-semibold tracking-tight">Reports & Analytics</h1></div></div><p className="mt-3 text-[11px] text-slate-500">Operational performance, SLA exposure and service workload.</p></div><button onClick={()=>void exportCsv()} disabled={!summary||loading||exporting} className="flex items-center gap-2 rounded-xl bg-sky-300 px-3 py-2.5 text-[10px] font-semibold text-[#07121a] hover:bg-sky-200 disabled:opacity-40">{exporting?<LoaderCircle size={13} className="animate-spin"/>:<Download size={13}/>}Export CSV</button></header>
     <section className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-white/[.07] bg-[#11151c] p-4"><label className="text-[9px] text-slate-400">FROM<input type="date" value={from} max={to} onChange={e=>setFrom(e.target.value)} className="mt-1.5 block rounded-lg border border-white/10 bg-[#171b23] px-3 py-2 text-[10px] text-white outline-none focus:border-sky-300/40"/></label><label className="text-[9px] text-slate-400">TO<input type="date" value={to} min={from} onChange={e=>setTo(e.target.value)} className="mt-1.5 block rounded-lg border border-white/10 bg-[#171b23] px-3 py-2 text-[10px] text-white outline-none focus:border-sky-300/40"/></label><button onClick={()=>void load()} disabled={loading||!from||!to} className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[.04] px-3 py-2.5 text-[10px] text-slate-300 hover:bg-white/[.08] disabled:opacity-40">{loading?<LoaderCircle size={13} className="animate-spin"/>:<RefreshCw size={13}/>}Generate report</button><div className="ml-auto flex items-center gap-2 text-[9px] text-slate-600"><CalendarDays size={12}/>Local calendar dates</div></section>
     {error&&<div role="alert" className="mb-4 rounded-xl border border-rose-400/20 bg-rose-400/[.06] px-4 py-3 text-[10px] text-rose-200">{error}</div>}
     {notice&&<div className="mb-4 rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-4 py-3 text-[10px] text-emerald-200">{notice}</div>}
