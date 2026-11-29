@@ -22,6 +22,8 @@ export async function POST(request: NextRequest) {
     const ipHash = hashClientIp(getClientIp(request));
     const attemptKey = createHash("sha256").update(ipHash + ":" + email).digest("hex");
     const now = new Date();
+    await prisma.authAttempt.deleteMany({ where: { updatedAt: { lt: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000) } } });
+    await prisma.userSession.deleteMany({ where: { expiresAt: { lt: now } } });
     const attempt = await prisma.authAttempt.findUnique({ where: { key: attemptKey } });
     if (attempt?.blockedUntil && attempt.blockedUntil > now) {
       return NextResponse.json({ error: "LOGIN_TEMPORARILY_BLOCKED", message: "Demasiados intentos. Espera 15 minutos e inténtalo de nuevo." }, { status: 429 });
