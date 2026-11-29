@@ -109,6 +109,16 @@ npm run db:restore -- "backups/tecnico-pro-2026-11-29T10-00-00-000Z.sqlite" --co
 
 Restore validates the file and SHA-256 metadata, creates a pre-restore safety copy of the current database, replaces the database and runs an integrity check. Use a backup made by a compatible Técnico Pro schema version. Back up `.env` separately and keep `AUTH_SECRET` private; it is not stored in SQLite.
 
+## Optional Dify AI Assist
+
+To enable the per-ticket AI diagnostic action, set these server-side values in `.env`:
+
+- `DIFY_BASE_URL` (default: `https://api.dify.ai/v1`)
+- `DIFY_DIAGNOSTIC_API_KEY` (the API key for your Dify app)
+- `DIFY_TIMEOUT_SECONDS` (5–120 seconds; default 30)
+
+Restart the application after changing environment values. The key must never be prefixed with `NEXT_PUBLIC_` or exposed in browser code. If Dify is not configured, AI Assist returns a clear unavailable message. Ticket subject, description and basic asset metadata are sent to Dify when a technician explicitly requests an analysis.
+
 ## Authentication and roles
 
 - Passwords are stored as scrypt hashes; plaintext passwords are never written to SQLite.
