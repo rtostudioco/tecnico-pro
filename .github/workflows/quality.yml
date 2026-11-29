@@ -35,7 +35,11 @@ jobs:
         run: npx prisma db push
       - name: SQLite backup and restore smoke test
         run: node --env-file-if-exists=.env scripts/ci-db-smoke.mjs
+      - name: Desktop runtime preflight unit tests
+        run: npm run test:desktop-preflight
       - name: Type check
         run: npm run typecheck
       - name: Production build
         run: npm run build
+      - name: Desktop standalone build preflight
+        run: npm run desktop:preflight
