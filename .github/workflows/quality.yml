@@ -33,6 +33,12 @@ jobs:
         run: npx prisma generate
       - name: Push CI database schema
         run: npx prisma db push
+      - name: Adopt and verify versioned Prisma baseline
+        run: npm run db:migrate
+      - name: Verify migration schema matches Prisma models
+        run: npm run db:migrate:verify
+      - name: Test migration baseline drift guards
+        run: npm run test:db-migrations
       - name: SQLite backup and restore smoke test
         run: node --env-file-if-exists=.env scripts/ci-db-smoke.mjs
       - name: Desktop runtime preflight unit tests
