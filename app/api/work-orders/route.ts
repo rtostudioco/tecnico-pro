@@ -22,7 +22,7 @@ const createSchema = z.object({
 const updateSchema = z.object({
   id: z.string().min(1),
   status: z.nativeEnum(WorkOrderStatus).optional(),
-  assigneeId: z.string().nullable().optional(),
+  assigneeId: z.string().min(1).nullable().optional(),
   scheduledAt: z.string().datetime().nullable().optional(),
   dueAt: z.string().datetime().nullable().optional(),
 }).refine((value) => Object.keys(value).some((key) => key !== "id"), {
