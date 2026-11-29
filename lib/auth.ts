@@ -12,7 +12,7 @@ export type AuthUser = Pick<User, "id" | "name" | "email" | "role" | "active">;
 
 function secret() {
   const value = process.env.AUTH_SECRET;
-  if (!value || value.length < 32) throw new Error("AUTH_SECRET must contain at least 32 characters.");
+  if (!value || value.length < 32 || value.startsWith("REPLACE_")) throw new Error("AUTH_SECRET must be a unique random secret of at least 32 characters.");
   return value;
 }
 
