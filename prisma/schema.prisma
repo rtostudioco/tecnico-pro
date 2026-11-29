@@ -67,6 +67,20 @@ model Asset {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   tickets      Ticket[]
+  maintenanceRecords MaintenanceRecord[]
+}
+
+model MaintenanceRecord {
+  id          String   @id @default(cuid())
+  assetId     String
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  performedAt DateTime @default(now())
+  nextDueAt   DateTime?
+  performedBy String?
+  cost        Float?
+  createdAt   DateTime @default(now())
 }
 
 model Ticket {

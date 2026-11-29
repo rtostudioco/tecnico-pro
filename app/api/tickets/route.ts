@@ -57,6 +57,7 @@ export async function GET(request: NextRequest) {
     },
     include: {
       customer: { select: { id: true, name: true, company: true } },
+      asset: { select: { id: true, name: true, assetTag: true, category: true } },
       assignee: { select: { id: true, name: true, email: true } },
       _count: { select: { observations: true } },
     },
@@ -83,10 +84,12 @@ export async function POST(request: NextRequest) {
   if (customerId && !(await prisma.customer.findUnique({ where: { id: customerId }, select: { id: true } }))) {
     return NextResponse.json({ error: "INVALID_CUSTOMER", message: "El cliente seleccionado no existe." }, { status: 400 });
   }
+  let linkedCustomerId = customerId;
   if (assetId) {
     const asset = await prisma.asset.findUnique({ where: { id: assetId }, select: { id: true, customerId: true } });
     if (!asset) return NextResponse.json({ error: "INVALID_ASSET", message: "El activo seleccionado no existe." }, { status: 400 });
     if (customerId && asset.customerId && asset.customerId !== customerId) return NextResponse.json({ error: "ASSET_CUSTOMER_MISMATCH", message: "El activo pertenece a otro cliente." }, { status: 400 });
+    if (!linkedCustomerId && asset.customerId) linkedCustomerId = asset.customerId;
   }
   const code = `TP-${Date.now().toString().slice(-8)}-${randomUUID().slice(0, 4).toUpperCase()}`;
   const createdAt = new Date();
@@ -100,11 +103,12 @@ export async function POST(request: NextRequest) {
       priority,
       createdAt,
       ...slaDeadlines,
-      ...(customerId ? { customer: { connect: { id: customerId } } } : customerName ? { customer: { create: { name: customerName, company: customerName } } } : {}),
+      ...(linkedCustomerId ? { customer: { connect: { id: linkedCustomerId } } } : customerName ? { customer: { create: { name: customerName, company: customerName } } } : {}),
       ...(assetId ? { asset: { connect: { id: assetId } } } : {}),
     },
     include: {
       customer: { select: { id: true, name: true, company: true } },
+      asset: { select: { id: true, name: true, assetTag: true, category: true } },
       assignee: { select: { id: true, name: true, email: true } },
       _count: { select: { observations: true } },
     },

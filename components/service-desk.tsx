@@ -7,6 +7,8 @@ import Link from "next/link";
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
 type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 type Technician = { id: string; name: string; email: string; role: string };
+type CustomerOption = { id: string; name: string; company: string | null; active: boolean };
+type AssetOption = { id: string; name: string; assetTag: string; category: string; customerId: string | null; status: string };
 type Observation = { id: string; content: string; visibility: "INTERNAL" | "CUSTOMER"; createdAt: string; author: { id: string; name: string } };
 type Ticket = {
   id: string; code: string; subject: string; description: string; status: TicketStatus; priority: TicketPriority;
@@ -14,6 +16,7 @@ type Ticket = {
   firstResponseAt: string | null; resolvedAt: string | null;
   responseDueAt: string | null; resolutionDueAt: string | null;
   customer: { id: string; name: string; company: string | null } | null;
+  asset: { id: string; name: string; assetTag: string; category: string } | null;
   assignee: { id: string; name: string; email: string } | null;
   _count: { observations: number };
 };
@@ -62,6 +65,8 @@ async function responseError(response: Response) {
 export default function ServiceDesk() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [technicians, setTechnicians] = useState<Technician[]>([]);
+  const [customers, setCustomers] = useState<CustomerOption[]>([]);
+  const [assets, setAssets] = useState<AssetOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -73,7 +78,7 @@ export default function ServiceDesk() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [observations, setObservations] = useState<Record<string, Observation[]>>({});
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
-  const [form, setForm] = useState({ subject: "", description: "", customerName: "", priority: "MEDIUM" as TicketPriority });
+  const [form, setForm] = useState({ subject: "", description: "", customerName: "", customerId: "", assetId: "", priority: "MEDIUM" as TicketPriority });
 
   const loadTickets = useCallback(async () => {
     setLoading(true);
@@ -97,6 +102,16 @@ export default function ServiceDesk() {
   useEffect(() => { void loadTickets(); }, [loadTickets]);
   useEffect(() => { if (window.location.search.includes("new=1")) setShowCreate(true); }, []);
   useEffect(() => {
+    Promise.all([fetch("/api/customers", { cache: "no-store" }), fetch("/api/assets", { cache: "no-store" })])
+      .then(async ([customerResponse, assetResponse]) => {
+        if (!customerResponse.ok || !assetResponse.ok) throw new Error("No fue posible cargar clientes y activos.");
+        const [customerPayload, assetPayload] = await Promise.all([customerResponse.json(), assetResponse.json()]);
+        setCustomers((customerPayload.customers ?? []).filter((item: CustomerOption) => item.active));
+        setAssets((assetPayload.assets ?? []).filter((item: AssetOption) => item.status === "ACTIVE"));
+      })
+      .catch((cause) => setError(cause instanceof Error ? cause.message : "No fue posible cargar el inventario."));
+  }, []);
+  useEffect(() => {
     fetch("/api/technicians", { cache: "no-store" })
       .then(async (response) => { if (!response.ok) throw new Error(await responseError(response)); return response.json(); })
       .then((payload) => setTechnicians(payload.technicians ?? []))
@@ -113,9 +128,9 @@ export default function ServiceDesk() {
   async function createTicket(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError("");
     try {
-      const response = await fetch("/api/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const response = await fetch("/api/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, customerId: form.customerId || undefined, assetId: form.assetId || undefined }) });
       if (!response.ok) throw new Error(await responseError(response));
-      setForm({ subject: "", description: "", customerName: "", priority: "MEDIUM" });
+      setForm({ subject: "", description: "", customerName: "", customerId: "", assetId: "", priority: "MEDIUM" });
       setShowCreate(false); setNotice("Ticket creado y guardado en la base de datos local.");
       await loadTickets();
     } catch (cause) {
@@ -173,14 +188,14 @@ export default function ServiceDesk() {
           <div className="navlabel">WORKSPACE</div>
           <Link href="/" className="navitem"><ArrowLeft size={16} /><span>Command Center</span></Link>
           <div className="navitem active"><TicketIcon size={16} /><span>Service Desk</span><small className="rounded bg-white/[.07] px-1.5 py-0.5 text-[9px]">{tickets.length}</small></div>
-          {["Work Orders", "IT Assets", "Maintenance", "Customers", "Technicians"].map((item) => <div className="navitem opacity-50" key={item}><span>{item}</span></div>)}
+          <Link href="/assets" className="navitem">IT Assets</Link><Link href="/maintenance" className="navitem">Maintenance</Link><Link href="/customers" className="navitem">Customers</Link><div className="navitem opacity-50"><span>Work Orders</span></div><div className="navitem opacity-50"><span>Technicians</span></div>
           <div className="navlabel">INTELLIGENCE</div>
           {["AI Intelligence", "Knowledge Base", "Reports & Analytics", "Administration"].map((item) => <div className="navitem opacity-50" key={item}><span>{item}</span></div>)}
         </nav>
         <div className="sidefoot mt-auto rounded-xl border border-white/[.07] bg-white/[.025] p-3">
           <div className="flex items-center gap-2 text-[10px]"><span className="dot" />Local workspace</div>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full w-[28%] rounded-full bg-emerald-500" /></div>
-          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 1.2</span><span>Local</span></div>
+          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 1.5</span><span>Local</span></div>
         </div>
       </aside>
 
@@ -195,7 +210,7 @@ export default function ServiceDesk() {
 
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[.045] px-4 py-3 text-[10px] text-emerald-100">
           <Check size={14} className="text-emerald-300" />Persistencia local activa · SQLite · Los cambios se guardan en tu equipo.
-          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 1.2</span>
+          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 1.5</span>
         </div>
         {notice && <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-4 py-3 text-[11px] text-emerald-100">{notice}<button aria-label="Cerrar aviso" onClick={() => setNotice("")}><X size={14} /></button></div>}
         {error && <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[.06] px-4 py-3 text-[11px] text-rose-200"><AlertCircle size={14} />{error}<button className="ml-auto" onClick={() => setError("")}>Cerrar</button></div>}
@@ -215,7 +230,9 @@ export default function ServiceDesk() {
             <form onSubmit={createTicket} className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <label className="text-[10px] text-slate-400 md:col-span-2">Asunto<input required minLength={4} maxLength={160} value={form.subject} onChange={(event) => setForm({ ...form, subject: event.target.value })} placeholder="Ej. Equipo no inicia después de actualización" className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50" /></label>
               <label className="text-[10px] text-slate-400 md:col-span-2">Descripción<textarea required minLength={8} maxLength={5000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Describe el incidente, el impacto y los pasos que ya se intentaron..." className="mt-1.5 w-full resize-y rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50" /></label>
-              <label className="text-[10px] text-slate-400">Cliente / Empresa<input maxLength={120} value={form.customerName} onChange={(event) => setForm({ ...form, customerName: event.target.value })} placeholder="Nombre del cliente (opcional)" className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50" /></label>
+              <label className="text-[10px] text-slate-400">Cliente registrado<select value={form.customerId} onChange={(event) => setForm({ ...form, customerId: event.target.value, assetId: "" })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#171a20] px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50"><option value="">Sin cliente vinculado</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}{customer.company ? " · " + customer.company : ""}</option>)}</select></label>
+              <label className="text-[10px] text-slate-400">Activo relacionado<select value={form.assetId} onChange={(event) => setForm({ ...form, assetId: event.target.value })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#171a20] px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50"><option value="">Sin activo vinculado</option>{assets.filter((asset) => !form.customerId || !asset.customerId || asset.customerId === form.customerId).map((asset) => <option key={asset.id} value={asset.id}>{asset.assetTag} · {asset.name}</option>)}</select></label>
+              <label className="text-[10px] text-slate-400">Cliente nuevo (opcional)<input maxLength={120} value={form.customerName} onChange={(event) => setForm({ ...form, customerName: event.target.value, customerId: "", assetId: "" })} placeholder="Crear cliente desde este ticket" className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50" /></label>
               <label className="text-[10px] text-slate-400">Prioridad<select value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value as TicketPriority })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#171a20] px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50">{Object.entries(priorityLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <div className="flex justify-end gap-2 md:col-span-2"><button type="button" className="action" onClick={() => setShowCreate(false)}>Cancelar</button><button disabled={saving} type="submit" className="primary flex items-center gap-2 disabled:opacity-50">{saving ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}Crear ticket</button></div>
             </form>
@@ -242,7 +259,7 @@ export default function ServiceDesk() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><span className="text-[9px] font-semibold tracking-wide text-rose-200">{ticket.code}</span><span className={"rounded-md border px-2 py-0.5 text-[9px] " + priorityStyles[ticket.priority]}>{priorityLabels[ticket.priority]}</span></div>
                     <h3 className="mt-1 text-[12px] font-medium text-slate-100">{ticket.subject}</h3><p className="mt-1 line-clamp-2 text-[10px] leading-5 text-slate-400">{ticket.description}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-500"><span>{ticket.customer?.name ?? "Sin cliente asociado"}</span><span>·</span><span>{formatDate(ticket.createdAt)}</span><span>·</span><span className={getSlaTone(ticket)}>{getSlaLabel(ticket)}</span></div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-500"><span>{ticket.customer?.name ?? "Sin cliente asociado"}</span>{ticket.asset && <><span>·</span><span className="text-sky-300">{ticket.asset.assetTag} · {ticket.asset.name}</span></>}<span>·</span><span>{formatDate(ticket.createdAt)}</span><span>·</span><span className={getSlaTone(ticket)}>{getSlaLabel(ticket)}</span></div>
                   </div>
                   <button className="action flex items-center gap-1.5" onClick={() => void toggleActivity(ticket.id)}><MessageSquare size={12} />Actividad ({ticket._count.observations})<ChevronDown size={11} className={expandedId === ticket.id ? "rotate-180" : ""} /></button>
                 </div>
