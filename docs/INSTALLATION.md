@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 20.9 or newer (Node 22 LTS recommended).
+- Node.js 22.9 or newer (Node 22 or 24 LTS recommended).
 - npm 10 or newer.
 - Git.
 - Windows PowerShell, Linux shell, or macOS terminal.
