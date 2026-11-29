@@ -33,6 +33,7 @@ Técnico Pro is a local-first IT operations workspace in active development by *
 |---|---|
 | Command Center | Operational overview and activity visualization |
 | Service Desk | Ticket intake, queue, status, priority, assignment and internal observations |
+| Work Orders | Schedule, assign and track preventive/corrective field work linked to tickets and assets |
 | Customers | Customer directory and contact records |
 | IT Assets | Equipment registry, customer assignment and lifecycle status |
 | SLA | Response and resolution targets based on elapsed time |
@@ -40,7 +41,7 @@ Técnico Pro is a local-first IT operations workspace in active development by *
 | Maintenance | Preventive/corrective history linked to IT assets |
 | Security & Identity | Sign-in, database-backed sessions, ADMIN/TECHNICIAN access and audit events |
 | User Management | Admin provisioning, role assignment, account status and password reset with session revocation |
-| Work Orders, Knowledge Base, Reports | Product roadmap / implementation in progress |
+| Knowledge Base, Reports | Product roadmap / implementation in progress |
 
 ## Local development
 

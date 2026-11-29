@@ -20,6 +20,7 @@ A platform is marked Available only after a build artifact is produced and verif
 - 1.5 Ticket-to-asset workflow and maintenance ledger.
 - 1.6 Security & Identity foundation: scrypt password hashes, one-time admin bootstrap, database-backed revocable sessions, eight-hour expiry, login throttling, same-origin mutation checks, role-gated customer/asset writes and security audit events.
 - 1.7 User Management: administrator-only account provisioning, role assignment, account activation/deactivation, admin password resets, self-service password changes with session rotation, and audit trail review.
+- 1.8 Work Orders: create and assign operational tasks; link tickets and IT assets; schedule and track preventive/corrective work through planned, active, on-hold, completed and cancelled states.
 
 ## Distribution stages
 

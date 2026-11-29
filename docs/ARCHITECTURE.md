@@ -33,7 +33,7 @@ Técnico Pro is a local-first IT operations and service management workspace by 
 `AuditLog` stores login success/failure, logout, ticket creation/update/observations, customer and asset changes, and maintenance creation. IP addresses are not stored in clear text; a keyed HMAC digest is retained for security correlation.
 
 ## Data ownership
-SQLite is the local source of truth. Customers own assets; tickets may reference a customer and asset; assets own maintenance records. The service worker must not cache API responses, ticket data, customer records, asset records, credentials or database content.
+SQLite is the local source of truth. Customers own assets; tickets may reference a customer and asset; assets own maintenance records and work orders. Work orders may link a ticket, an asset, an assignee and the creating user. The service worker must not cache API responses, ticket data, customer records, asset records, credentials or database content.
 
 ## AI boundary
 Dify calls are server-side only. API keys must never use a `NEXT_PUBLIC_` prefix. AI outputs are advisory and require human review.
