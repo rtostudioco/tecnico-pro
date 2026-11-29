@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireApiUser } from "@/lib/auth";
+import { requireApiUser, writeAuditEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 const schema = z.object({
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiUser(request, undefined, true);
+  const auth = await requireApiUser(request, ["ADMIN"], true);
   if (auth.response) return auth.response;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
     email: parsed.data.email || null,
     phone: parsed.data.phone || null,
   }});
+  await writeAuditEvent({ actorId: auth.user!.id, action: "CUSTOMER_CREATED", targetType: "Customer", targetId: customer.id });
   return NextResponse.json({ customer }, { status: 201 });
 }
 
@@ -50,5 +51,6 @@ export async function PATCH(request: NextRequest) {
     ...(data.phone !== undefined ? { phone: data.phone || null } : {}),
     ...(data.active !== undefined ? { active: data.active } : {}),
   }});
+  await writeAuditEvent({ actorId: auth.user!.id, action: "CUSTOMER_UPDATED", targetType: "Customer", targetId: id });
   return NextResponse.json({ customer });
 }
