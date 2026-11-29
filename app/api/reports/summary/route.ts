@@ -4,15 +4,23 @@ import { requireApiUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
+function parseDate(value: string | null, endOfDay = false) {
+  if (!value) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
+  }
+  return new Date(value);
+}
+
 function dateRange(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const now = new Date();
   const fromValue = params.get("from");
   const toValue = params.get("to");
-  const from = fromValue ? new Date(fromValue) : new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-  const to = toValue ? new Date(toValue) : now;
+  const from = parseDate(fromValue) ?? new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const to = parseDate(toValue, true) ?? now;
   if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime()) || from > to) return null;
-  if (toValue && /^\d{4}-\d{2}-\d{2}$/.test(toValue)) to.setHours(23, 59, 59, 999);
   return { from, to, now };
 }
 
@@ -31,7 +39,7 @@ export async function GET(request: NextRequest) {
     prisma.ticket.count({ where: { createdAt } }),
     prisma.ticket.groupBy({ by: ["status"], where: { createdAt }, _count: { _all: true } }),
     prisma.ticket.groupBy({ by: ["priority"], where: { createdAt }, _count: { _all: true } }),
-    prisma.ticket.count({ where: { createdAt, firstResponseAt: null, responseDueAt: { lt: range.now } } }),
+    prisma.ticket.count({ where: { createdAt, firstResponseAt: null, responseDueAt: { lt: range.now }, status: { notIn: ["RESOLVED", "CLOSED"] } } }),
     prisma.ticket.count({ where: { createdAt, resolvedAt: null, resolutionDueAt: { lt: range.now }, status: { notIn: ["RESOLVED", "CLOSED"] } } }),
     prisma.ticket.findMany({ where: { createdAt, resolvedAt: { not: null } }, select: { createdAt: true, resolvedAt: true } }),
     prisma.workOrder.count({ where: { createdAt } }),
