@@ -86,7 +86,7 @@ Do not run schema changes against valuable data without a verified backup. The 1
 
 ## Database backup and restore
 
-Create a verified SQLite backup while the app is running:
+Stop the development server first so no other process can write to SQLite, then create a verified backup:
 
 ```powershell
 npm run db:backup
