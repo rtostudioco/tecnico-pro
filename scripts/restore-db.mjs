@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { copyFile, access, rm } from "node:fs/promises";
+import { copyFile, access, rm, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertDatabaseIntegrity, createDatabaseBackup, getDatabaseFile, sha256File } from "./lib/database.mjs";
@@ -13,18 +13,21 @@ async function main() {
   }
   const source = path.resolve(sourceArgument);
   await access(source);
-  const sourceStats = await (await import("node:fs/promises")).stat(source);
+  const sourceStats = await stat(source);
   if (!sourceStats.isFile() || sourceStats.size === 0) throw new Error("The selected backup file is empty or invalid.");
 
   const sidecar = source + ".json";
   try {
     await access(sidecar);
-    const metadata = JSON.parse(await (await import("node:fs/promises")).readFile(sidecar, "utf8"));
+    const metadata = JSON.parse(await readFile(sidecar, "utf8"));
     const actualHash = await sha256File(source);
     if (metadata.sha256 !== actualHash) throw new Error("Backup SHA-256 does not match its metadata. Restore cancelled.");
   } catch (error) {
-    if (error instanceof Error && error.message.includes("SHA-256")) throw error;
-    // Raw SQLite files without a Técnico Pro sidecar are still accepted after integrity validation.
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+      // Raw SQLite files without a Técnico Pro sidecar are accepted after integrity validation.
+    } else {
+      throw error;
+    }
   }
 
   const validator = new PrismaClient({ datasources: { db: { url: pathToFileURL(source).href } } });
