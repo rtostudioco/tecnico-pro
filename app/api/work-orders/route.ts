@@ -4,6 +4,7 @@ import { WorkOrderStatus, WorkOrderType } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiUser, writeAuditEvent } from "@/lib/auth";
+import { createNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -100,6 +101,16 @@ export async function POST(request: NextRequest) {
     include: includeDetails,
   });
   await writeAuditEvent({ actorId: auth.user!.id, action: "WORK_ORDER_CREATED", targetType: "WorkOrder", targetId: workOrder.id, metadata: { code, type: workOrder.type } });
+  if (workOrder.assigneeId) {
+    await createNotification({
+      userId: workOrder.assigneeId,
+      type: "WORK_ORDER_ASSIGNED",
+      title: "New work order assigned",
+      message: `${workOrder.code} · ${workOrder.title}`,
+      link: "/work-orders",
+      dedupeKey: `work-order:${workOrder.id}:assigned:${workOrder.assigneeId}`,
+    }).catch(() => null);
+  }
   return NextResponse.json({ workOrder }, { status: 201 });
 }
 
@@ -109,7 +120,7 @@ export async function PATCH(request: NextRequest) {
   const parsed = updateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
   const { id, ...changes } = parsed.data;
-  const existing = await prisma.workOrder.findUnique({ where: { id }, select: { id: true, status: true } });
+  const existing = await prisma.workOrder.findUnique({ where: { id }, select: { id: true, status: true, assigneeId: true } });
   if (!existing) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
   if (changes.assigneeId) {
     const assignee = await prisma.user.findFirst({ where: { id: changes.assigneeId, active: true, role: { in: ["ADMIN", "TECHNICIAN"] } }, select: { id: true } });
@@ -128,5 +139,15 @@ export async function PATCH(request: NextRequest) {
     include: includeDetails,
   });
   await writeAuditEvent({ actorId: auth.user!.id, action: "WORK_ORDER_UPDATED", targetType: "WorkOrder", targetId: id, metadata: { status: workOrder.status } });
+  if (changes.assigneeId && changes.assigneeId !== existing.assigneeId) {
+    await createNotification({
+      userId: changes.assigneeId,
+      type: "WORK_ORDER_ASSIGNED",
+      title: "Work order assigned to you",
+      message: `${workOrder.code} · ${workOrder.title}`,
+      link: "/work-orders",
+      dedupeKey: `work-order:${workOrder.id}:assigned:${changes.assigneeId}:${workOrder.updatedAt.getTime()}`,
+    }).catch(() => null);
+  }
   return NextResponse.json({ workOrder });
 }
