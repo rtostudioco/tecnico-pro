@@ -2,36 +2,44 @@
 
 **RTO Studio · IT Operations & Intelligence**
 
-Técnico Pro is a local-first IT operations workspace. The current application remains a development build; product pages and source compatibility do not imply production readiness.
+Técnico Pro is a local-first IT operations workspace in active development. It is not yet a production-certified release.
+
+## Sign-in and access
+
+- Open `/login` and sign in with the administrator or technician account created by the workspace administrator.
+- Sessions are stored server-side and represented in the browser by an HttpOnly cookie. The session expires after eight hours; use the identity control in the top-right corner to sign out.
+- There is no public sign-up or password-reset flow. Do not share credentials. Ask the workspace administrator to provision access through the documented secure process.
+- **ADMIN:** full workspace access, including customer and asset registry changes.
+- **TECHNICIAN:** access to operational data, ticket handling and maintenance records. Customer and asset registry writes are restricted to administrators.
 
 ## Workspace areas
 
-- **Command Center:** operational overview and dashboard metrics. Review release notes before relying on individual indicators.
+- **Command Center:** operational overview and dashboard metrics.
 - **Service Desk:** create and track incidents/requests, search and filter the queue, assign technicians, update status/priority, and add internal observations.
-- **Customers:** maintain customer records and contact details.
-- **IT Assets:** register equipment, asset tags, category, manufacturer/model/serial, customer assignment and lifecycle status.
+- **Customers:** maintain customer records and contact details (ADMIN writes).
+- **IT Assets:** register equipment, asset tags, category, manufacturer/model/serial, customer assignment and lifecycle status (ADMIN writes).
 - **Ticket relationships:** associate a ticket with a registered customer and active IT asset. Asset ownership is checked; when only an asset is selected, its registered customer is linked automatically.
-- **Maintenance:** record preventive/corrective work against an asset, including date, description, technician/provider, optional cost and next due date. The history is retained in the local database.
-- **SLA:** response/resolution targets are based on elapsed minutes. Business calendars, holidays and pause-on-wait rules are not supported yet.
+- **Maintenance:** record preventive/corrective work against an asset, including date, description, technician/provider, optional cost and next due date.
+- **SLA:** response/resolution targets use elapsed minutes. Business calendars, holidays and pause-on-wait rules are not supported yet.
 
 ## Recommended workflow
 
-1. Register a customer.
-2. Register its IT assets and assign ownership.
-3. Create a Service Desk ticket and select the customer and affected asset.
-4. Assign a technician and set priority.
-5. Record internal observations and update status as work progresses.
-6. Add maintenance events to the asset history when service is performed.
-7. Review SLA state and close the ticket after technician confirmation.
+1. An administrator registers a customer.
+2. An administrator registers its IT assets and assigns ownership.
+3. A technician creates a Service Desk ticket and selects the customer and affected asset.
+4. The technician records work, changes status and priority, and adds internal observations.
+5. Record maintenance events against the asset when service is performed.
+6. Review SLA state and close the ticket after technician confirmation.
 
-## Data and privacy
+## Security and data
 
 - Local development persistence uses SQLite through Prisma.
-- Before applying a schema update to an existing database, stop the app and back up the SQLite file.
-- Keep .env, database files and backups private. Never commit production data or secrets.
-- Dify is an optional server-side integration. AI suggestions are advisory and require human review.
-- Do not expose development APIs to the public internet. Production endpoints remain guarded until authentication, authorization, rate limiting and audit controls are implemented.
+- Passwords use scrypt hashing; session tokens are random, stored only as hashes in the database and delivered via an HttpOnly cookie.
+- Failed sign-ins are throttled. Login, logout, ticket, customer, asset and maintenance actions generate audit events.
+- API mutations enforce same-origin checks and authenticated sessions.
+- Keep `.env`, database files and backups private. Never commit production data or secrets.
+- Dify remains optional and server-side only. AI suggestions are advisory and require human review.
 
 ## Current limitations
 
-Authentication and role-based access, complete audit trail, business-hours SLA calendars, automated integration/e2e tests, customer-facing portal, native desktop installers and a native Android package are not release-ready. Consult Release plan (RELEASE-PLAN.md) and GitHub Releases for current status.
+MFA, SSO, password recovery, self-service user provisioning, user-management UI, audit-log review UI, advanced session/device management, business-hours SLA calendars, complete integration/e2e tests, customer portal and native desktop/mobile installers are not release-ready. Consult [Release plan](RELEASE-PLAN.md).
