@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -14,7 +15,7 @@ function findPackageRoot(entry, expectedName) {
   while (true) {
     const manifest = path.join(current, "package.json");
     try {
-      const parsed = JSON.parse(awaitReadFileSync(manifest));
+      const parsed = JSON.parse(readFileSync(manifest, "utf8"));
       if (parsed.name === expectedName) return current;
     } catch {}
     const parent = path.dirname(current);
@@ -26,15 +27,14 @@ function findPackageRoot(entry, expectedName) {
 
 // Package manifests are read synchronously only during the small build-time
 // dependency-closure walk; the actual file staging remains asynchronous.
-import { readFileSync as awaitReadFileSync } from "node:fs";
-
-async function copyCliDependency(name, fromDirectory, visited) {
+async function copyCliDependency(name, fromDirectory, visited, optional = false) {
   if (visited.has(name)) return;
   let entry;
   try {
     entry = createRequire(path.join(fromDirectory, "package.json")).resolve(name);
   } catch {
-    return;
+    if (optional) return;
+    throw new Error("Required Prisma CLI dependency could not be resolved: " + name + ".");
   }
   const source = findPackageRoot(entry, name);
   visited.add(name);
@@ -50,12 +50,11 @@ async function copyCliDependency(name, fromDirectory, visited) {
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.cp(source, target, { recursive: true, dereference: true });
   }
-  const dependencies = {
-    ...(sourceManifest.dependencies ?? {}),
-    ...(sourceManifest.optionalDependencies ?? {}),
-  };
-  for (const dependency of Object.keys(dependencies)) {
-    await copyCliDependency(dependency, source, visited);
+  for (const dependency of Object.keys(sourceManifest.dependencies ?? {})) {
+    await copyCliDependency(dependency, source, visited, false);
+  }
+  for (const dependency of Object.keys(sourceManifest.optionalDependencies ?? {})) {
+    await copyCliDependency(dependency, source, visited, true);
   }
 }
 
