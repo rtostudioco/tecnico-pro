@@ -195,7 +195,7 @@ export default function ServiceDesk() {
         <div className="sidefoot mt-auto rounded-xl border border-white/[.07] bg-white/[.025] p-3">
           <div className="flex items-center gap-2 text-[10px]"><span className="dot" />Local workspace</div>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full w-[28%] rounded-full bg-emerald-500" /></div>
-          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 1.2</span><span>Local</span></div>
+          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 1.5</span><span>Local</span></div>
         </div>
       </aside>
 
@@ -210,7 +210,7 @@ export default function ServiceDesk() {
 
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[.045] px-4 py-3 text-[10px] text-emerald-100">
           <Check size={14} className="text-emerald-300" />Persistencia local activa · SQLite · Los cambios se guardan en tu equipo.
-          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 1.2</span>
+          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 1.5</span>
         </div>
         {notice && <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-4 py-3 text-[11px] text-emerald-100">{notice}<button aria-label="Cerrar aviso" onClick={() => setNotice("")}><X size={14} /></button></div>}
         {error && <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[.06] px-4 py-3 text-[11px] text-rose-200"><AlertCircle size={14} />{error}<button className="ml-auto" onClick={() => setError("")}>Cerrar</button></div>}
@@ -232,7 +232,7 @@ export default function ServiceDesk() {
               <label className="text-[10px] text-slate-400 md:col-span-2">Descripción<textarea required minLength={8} maxLength={5000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Describe el incidente, el impacto y los pasos que ya se intentaron..." className="mt-1.5 w-full resize-y rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50" /></label>
               <label className="text-[10px] text-slate-400">Cliente registrado<select value={form.customerId} onChange={(event) => setForm({ ...form, customerId: event.target.value, assetId: "" })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#171a20] px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50"><option value="">Sin cliente vinculado</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}{customer.company ? " · " + customer.company : ""}</option>)}</select></label>
               <label className="text-[10px] text-slate-400">Activo relacionado<select value={form.assetId} onChange={(event) => setForm({ ...form, assetId: event.target.value })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#171a20] px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50"><option value="">Sin activo vinculado</option>{assets.filter((asset) => !form.customerId || !asset.customerId || asset.customerId === form.customerId).map((asset) => <option key={asset.id} value={asset.id}>{asset.assetTag} · {asset.name}</option>)}</select></label>
-              <label className="text-[10px] text-slate-400">Cliente nuevo (opcional)<input maxLength={120} value={form.customerName} onChange={(event) => setForm({ ...form, customerName: event.target.value, customerId: "" })} placeholder="Crear cliente desde este ticket" className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50" /></label>
+              <label className="text-[10px] text-slate-400">Cliente nuevo (opcional)<input maxLength={120} value={form.customerName} onChange={(event) => setForm({ ...form, customerName: event.target.value, customerId: "", assetId: "" })} placeholder="Crear cliente desde este ticket" className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50" /></label>
               <label className="text-[10px] text-slate-400">Prioridad<select value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value as TicketPriority })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#171a20] px-3 py-2.5 text-[12px] text-white outline-none focus:border-rose-300/50">{Object.entries(priorityLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <div className="flex justify-end gap-2 md:col-span-2"><button type="button" className="action" onClick={() => setShowCreate(false)}>Cancelar</button><button disabled={saving} type="submit" className="primary flex items-center gap-2 disabled:opacity-50">{saving ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}Crear ticket</button></div>
             </form>
