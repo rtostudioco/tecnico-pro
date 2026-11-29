@@ -25,8 +25,25 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 - **Work Orders:** plan preventive, corrective, installation, configuration and inspection tasks; link tickets/assets, assign technicians, set scheduled/due dates and track status through completion or cancellation. Assignments generate an in-app notification for the selected technician.
 - **Knowledge Base:** capture troubleshooting procedures and repeatable fixes. Technicians can create and edit their own drafts; administrators review, publish and archive articles. Technicians can read published articles and their own drafts.
 - **Reports & Analytics:** review ticket volumes by status/priority, overdue SLA exposure, work-order lifecycle, average elapsed resolution hours and maintenance costs. Choose a local date range and export up to 5,000 tickets and 5,000 work orders to CSV.
-- **Notifications:** receive in-app alerts when a work order is assigned or reassigned to your account. The bell refreshes periodically; items can be marked read individually or in bulk.
+- **Notifications:** receive in-app alerts when a work order or ticket is assigned to your account. SLA warning and overdue notifications are generated when the protected scheduler endpoint is called. The bell refreshes periodically; items can be marked read individually or in bulk.
 - **SLA:** response/resolution targets use elapsed minutes. Business calendars, holidays and pause-on-wait rules are not supported yet.
+
+## SLA notification scheduler
+
+The application does not run a background scheduler by itself. Configure an external scheduler (for example, a secured hosting cron job) to send a POST request to `/api/cron/sla-notifications` every five minutes:
+
+```http
+POST /api/cron/sla-notifications
+Authorization: Bearer <CRON_SECRET>
+```
+
+Set `CRON_SECRET` in the server environment to a separate random value of at least 32 characters. Generate one with:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
+```
+
+The endpoint checks active tickets assigned to a technician and creates one notification when first response or resolution is due within 30 minutes, and another if that deadline becomes overdue. Dedupe keys prevent repeated notifications for the same deadline and phase. The endpoint is capped at 500 matching tickets per run; inspect its `truncated` response field and increase scheduler capacity or add paging before operating at larger scale. Do not expose the endpoint without the bearer secret.
 
 ## Recommended workflow
 
@@ -47,8 +64,12 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 - Failed sign-ins are throttled. Login, logout, ticket, customer, asset and maintenance actions generate audit events.
 - API mutations enforce same-origin checks and authenticated sessions.
 - Keep `.env`, database files and backups private. Store backup copies off-device and encrypted; never commit production data or secrets.
-- Dify remains optional and server-side only. When AI Assist is used, the ticket subject, description and basic asset metadata are sent to the configured Dify endpoint. Do not submit sensitive data unless your organization authorizes that transfer. AI suggestions are advisory and require human review. AI Assist is limited to five requests per user per minute.
+- Dify remains optional and server-side only. When AI Assist is used, the ticket subject, description and basic asset metadata are sent to the configured Dify service. AI output is advisory and requires human review.
 
-## Current limitations
+## Known limitations
 
-MFA, SSO, password recovery, self-service password recovery, advanced session/device management, business-hours SLA calendars, complete integration/e2e tests, customer portal and native desktop/mobile installers are not release-ready. Consult [Release plan](RELEASE-PLAN.md).
+- No MFA, SSO, email delivery, mobile push, public customer portal or multi-tenant isolation.
+- SLA calendars, holidays and pause-on-wait accounting are not implemented.
+- SLA notifications require an external scheduler; the local app does not schedule background jobs automatically.
+- Native Windows/Linux installers and Android APK/AAB are not published. See `docs/RELEASE-PLAN.md`.
+- This is not yet a production-certified release. Complete the release checklist and manual browser/database recovery tests before deployment.

@@ -1,7 +1,6 @@
 # Platform and release plan
 
 ## Release policy
-
 A platform is marked Available only after a build artifact is produced and verified. Source compatibility or a workflow file is not the same as a downloadable release.
 
 | Platform | Current path | Native package status |
@@ -24,6 +23,9 @@ A platform is marked Available only after a build artifact is produced and verif
 - 1.9 Data Protection: verified SQLite backup and restore commands, WAL checkpointing, SHA-256 metadata, restore confirmation and pre-restore safety copy.
 - 2.0 Knowledge Base: searchable internal technical articles, categories/tags, technician-owned drafts and administrator-controlled publishing/archive lifecycle.
 - 2.1 Reports & Analytics: date-filtered ticket/SLA/work-order/maintenance KPIs, average elapsed resolution time and bounded spreadsheet-safe CSV export.
+- 2.2 AI Assist: optional server-side Dify ticket diagnostics with request throttling, audit trail and technician review.
+- 2.3 Notifications: authenticated per-user inbox, read/unread state and work-order assignment alerts.
+- 2.4 Notification Escalations: ticket-assignment alerts plus a bearer-secret-protected SLA scheduler endpoint for 30-minute warnings and overdue notifications. An external scheduler is required; no in-process background worker is assumed.
 
 ## Distribution stages
 
@@ -40,6 +42,7 @@ A platform is marked Available only after a build artifact is produced and verif
 - Authentication, authorization, secure session handling and session revocation.
 - API security, rate limiting, audit events and dependency review.
 - MFA/password recovery strategy and operational user provisioning.
+- Notification ownership, deduplication, scheduler authorization and retry behavior tested.
 - Verified installer signature/notarization where applicable.
 - Android package signed and tested on physical devices before APK/AAB distribution.
 
