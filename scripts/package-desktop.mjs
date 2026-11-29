@@ -1,10 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
+const electronPackageDirectory = path.dirname(require.resolve("electron"));
+// Ensure the Electron runtime binary exists even when the package manager was
+// configured to skip install scripts in the CI or build environment.
+execFileSync(process.execPath, [path.join(electronPackageDirectory, "install.js")], { cwd: root, stdio: "inherit", env: process.env });
 const electronBinaryPath = require("electron");
 const electronDist = path.dirname(electronBinaryPath);
 const stagedServer = path.join(root, "dist", "desktop", "app");
