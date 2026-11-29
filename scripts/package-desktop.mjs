@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
-const electronEntry = require.resolve("electron");
-const electronDist = path.join(path.dirname(electronEntry), "dist");
+const electronBinaryPath = require("electron");
+const electronDist = path.dirname(electronBinaryPath);
 const stagedServer = path.join(root, "dist", "desktop", "app");
 const releaseRoot = path.join(root, "release");
 const platform = process.platform;
@@ -16,11 +16,11 @@ if (platform !== "win32" && platform !== "linux") {
 }
 const outputName = platform === "win32" ? "win-unpacked" : "linux-unpacked";
 const output = path.join(releaseRoot, outputName);
-const electronBinary = platform === "win32" ? "electron.exe" : "electron";
+const electronBinary = path.basename(electronBinaryPath);
 const productBinary = platform === "win32" ? "Tecnico Pro.exe" : "tecnico-pro";
 
 await fs.access(path.join(stagedServer, "server.js"));
-await fs.access(path.join(electronDist, electronBinary));
+await fs.access(electronBinaryPath);
 await fs.rm(output, { recursive: true, force: true });
 await fs.mkdir(output, { recursive: true });
 await fs.cp(electronDist, output, { recursive: true, preserveTimestamps: true });
