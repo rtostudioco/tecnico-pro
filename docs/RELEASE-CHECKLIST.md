@@ -5,7 +5,9 @@ A release must not be published until all applicable items are verified.
 - [ ] Version and changelog updated.
 - [ ] Clean install on Windows and Linux.
 - [ ] Typecheck and production build pass on Windows and Linux CI.
-- [ ] SQLite first-run, upgrade, backup and restore tested.
+- [ ] SQLite first-run and schema upgrade tested.
+- [ ] Backup integrity, SHA-256 metadata, restore validation and pre-restore safety copy tested.
+- [ ] Off-device encrypted backup storage and restore drill documented.
 - [ ] Login uses scrypt password hashes and no default/shared credentials.
 - [ ] Session cookies are HttpOnly, SameSite and Secure in production; logout revokes the database session.
 - [ ] Expired, inactive-user and revoked sessions are rejected by every protected API route.
