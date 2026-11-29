@@ -1,7 +1,6 @@
 import fs from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { assertStandaloneBuild } from "./desktop-preflight.mjs";
 
@@ -9,35 +8,34 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const standalone = path.join(root, ".next", "standalone");
 const output = path.join(root, "dist", "desktop", "app");
 const cliModulesRoot = path.join(output, "prisma-cli", "node_modules");
-const rootRequire = createRequire(path.join(root, "package.json"));
 
-function findPackageRoot(entry, expectedName) {
-  let current = path.dirname(entry);
+function resolvePackageRoot(name, fromDirectory) {
+  let directory = path.resolve(fromDirectory);
   while (true) {
-    const manifest = path.join(current, "package.json");
+    const candidate = path.join(directory, "node_modules", ...name.split("/"));
     try {
-      const parsed = JSON.parse(readFileSync(manifest, "utf8"));
-      if (parsed.name === expectedName) return current;
+      const manifest = JSON.parse(readFileSync(path.join(candidate, "package.json"), "utf8"));
+      if (manifest.name === name) return candidate;
     } catch {}
-    const parent = path.dirname(current);
-    if (parent === current) break;
-    current = parent;
+    const parent = path.dirname(directory);
+    if (parent === directory) break;
+    directory = parent;
   }
-  throw new Error("Could not resolve package root for " + expectedName + ".");
+  throw new Error("Could not locate installed package root for " + name + " from " + fromDirectory + ".");
 }
 
-// Package manifests are read synchronously only during the small build-time
-// dependency-closure walk; the actual file staging remains asynchronous.
+// Copy Prisma CLI and its runtime dependency closure outside Next's traced
+// runtime tree. Resolve package roots from manifests, not package export
+// conditions (which may point at TypeScript declaration files).
 async function copyCliDependency(name, fromDirectory, visited, optional = false) {
   if (visited.has(name)) return;
-  let entry;
+  let source;
   try {
-    entry = createRequire(path.join(fromDirectory, "package.json")).resolve(name);
-  } catch {
+    source = resolvePackageRoot(name, fromDirectory);
+  } catch (error) {
     if (optional) return;
-    throw new Error("Required Prisma CLI dependency could not be resolved: " + name + ".");
+    throw new Error("Required Prisma CLI dependency could not be resolved: " + name + ". " + error.message);
   }
-  const source = findPackageRoot(entry, name);
   visited.add(name);
   const target = path.join(cliModulesRoot, ...name.split("/"));
   const sourceManifest = JSON.parse(await fs.readFile(path.join(source, "package.json"), "utf8"));
@@ -67,10 +65,9 @@ await fs.cp(path.join(root, ".next", "static"), path.join(output, ".next", "stat
 await fs.cp(path.join(root, "public"), path.join(output, "public"), { recursive: true });
 
 // Prisma CLI is a development dependency and is not part of Next.js standalone
-// tracing. Copy its runtime dependency closure so packaged migration execution
-// does not depend on a system Node/npm installation.
-const cliEntry = rootRequire.resolve("prisma");
-const cliRoot = findPackageRoot(cliEntry, "prisma");
+// tracing. Its dependency closure is bundled so migrations do not require a
+// system Node/npm installation.
+const cliRoot = resolvePackageRoot("prisma", root);
 const cliManifest = JSON.parse(await fs.readFile(path.join(cliRoot, "package.json"), "utf8"));
 await copyCliDependency("prisma", root, new Set());
 if (!cliManifest.version) throw new Error("Prisma CLI package version could not be verified.");
