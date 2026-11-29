@@ -10,10 +10,33 @@ const { createRuntimeConfig } = require("./runtime-config.cjs");
 
 let serverProcess;
 let serverUrl;
-let quitting = false;
 
 function getAppRoot() {
   return app.isPackaged ? path.join(process.resourcesPath, "app", "server") : path.join(__dirname, "..", ".next", "standalone");
+}
+
+function platformEnvironment() {
+  const names = process.platform === "win32"
+    ? ["PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA"]
+    : ["PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "XDG_RUNTIME_DIR"];
+  const result = {};
+  for (const name of names) {
+    if (typeof process.env[name] === "string" && process.env[name].length > 0) result[name] = process.env[name];
+  }
+  return result;
+}
+
+function createServerEnvironment(config) {
+  return {
+    ...platformEnvironment(),
+    ELECTRON_RUN_AS_NODE: "1",
+    NODE_ENV: "production",
+    HOSTNAME: config.host,
+    PORT: String(config.port),
+    DATABASE_URL: config.databaseUrl,
+    AUTH_SECRET: config.authSecret,
+    CRON_SECRET: config.cronSecret,
+  };
 }
 
 async function loadOrCreateSecrets() {
@@ -78,21 +101,49 @@ async function waitForServer(url, child, timeoutMs = 30000) {
   throw new Error("The local Técnico Pro server did not become ready within 30 seconds.");
 }
 
+function runDatabaseBootstrap(appRoot, config) {
+  if (!app.isPackaged) return Promise.resolve();
+  const bootstrapFile = path.join(appRoot, "scripts", "desktop-bootstrap.mjs");
+  if (!fs.existsSync(bootstrapFile)) {
+    return Promise.reject(new Error("Packaged database bootstrap script was not found. Refusing to start the desktop server without migration protection."));
+  }
+  const childEnv = {
+    ...platformEnvironment(),
+    ELECTRON_RUN_AS_NODE: "1",
+    NODE_ENV: "production",
+    DATABASE_URL: config.databaseUrl,
+    AUTH_SECRET: config.authSecret,
+    CRON_SECRET: config.cronSecret,
+    TP_USER_DATA: app.getPath("userData"),
+    TP_BACKUP_DIR: path.join(app.getPath("userData"), "backups"),
+  };
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [bootstrapFile], {
+      cwd: appRoot,
+      env: childEnv,
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+    });
+    let stderr = "";
+    child.stdout.on("data", (chunk) => console.log("[Técnico Pro bootstrap]", chunk.toString().trimEnd()));
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+      console.error("[Técnico Pro bootstrap]", chunk.toString().trimEnd());
+    });
+    child.once("error", reject);
+    child.once("close", (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error("Database preparation failed (exit " + String(code) + ", signal " + String(signal) + "). " + stderr.slice(-4000)));
+    });
+  });
+}
+
 function startServer(appRoot, config) {
   const serverFile = path.join(appRoot, "server.js");
   if (!fs.existsSync(serverFile)) throw new Error("Packaged Next.js server.js was not found: " + serverFile);
   return spawn(process.execPath, [serverFile], {
     cwd: appRoot,
-    env: {
-      ...process.env,
-      ELECTRON_RUN_AS_NODE: "1",
-      NODE_ENV: "production",
-      HOSTNAME: config.host,
-      PORT: String(config.port),
-      DATABASE_URL: config.databaseUrl,
-      AUTH_SECRET: config.authSecret,
-      CRON_SECRET: config.cronSecret,
-    },
+    env: createServerEnvironment(config),
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   });
@@ -142,6 +193,7 @@ async function launch() {
     const secrets = await loadOrCreateSecrets();
     const port = await reserveLoopbackPort();
     const config = createRuntimeConfig({ userDataPath: app.getPath("userData"), port, ...secrets });
+    await runDatabaseBootstrap(appRoot, config);
     serverUrl = "http://127.0.0.1:" + config.port;
     serverProcess = startServer(appRoot, config);
     serverProcess.on("error", (error) => console.error("Local server process error:", error));
@@ -166,7 +218,6 @@ else {
   app.whenReady().then(launch);
 }
 app.on("before-quit", () => {
-  quitting = true;
   if (serverProcess && serverProcess.exitCode === null && serverProcess.signalCode === null) serverProcess.kill();
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
