@@ -28,6 +28,7 @@ dist/
 data/
 uploads/
 backups/
+ci-backups/
 
 # Editors / OS
 .vscode/
