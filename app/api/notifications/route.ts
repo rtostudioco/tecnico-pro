@@ -38,12 +38,14 @@ export async function PATCH(request: NextRequest) {
     });
     return NextResponse.json({ updated: result.count });
   }
+  const notificationId = parsed.data.id;
+  if (!notificationId) return NextResponse.json({ error: "VALIDATION_ERROR" }, { status: 400 });
   const result = await prisma.notification.updateMany({
-    where: { id: parsed.data.id, userId: auth.user!.id, readAt: null },
+    where: { id: notificationId, userId: auth.user!.id, readAt: null },
     data: { readAt: new Date() },
   });
   if (result.count === 0) {
-    const existing = await prisma.notification.findFirst({ where: { id: parsed.data.id, userId: auth.user!.id }, select: { id: true } });
+    const existing = await prisma.notification.findFirst({ where: { id: notificationId, userId: auth.user!.id }, select: { id: true } });
     if (!existing) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
   }
   return NextResponse.json({ updated: result.count });
