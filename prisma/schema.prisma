@@ -43,6 +43,12 @@ enum WorkOrderType {
   INSPECTION
 }
 
+enum KnowledgeArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
 model User {
   id              String        @id @default(cuid())
   name            String
@@ -59,6 +65,7 @@ model User {
   auditLogs       AuditLog[]
   assignedWorkOrders WorkOrder[] @relation("AssignedWorkOrders")
   createdWorkOrders WorkOrder[] @relation("CreatedWorkOrders")
+  knowledgeArticles KnowledgeArticle[] @relation("KnowledgeAuthor")
 }
 
 model Customer {
@@ -198,4 +205,23 @@ model WorkOrder {
   @@index([assetId, createdAt])
   @@index([ticketId])
   @@index([assigneeId, status])
+}
+
+
+model KnowledgeArticle {
+  id          String                 @id @default(cuid())
+  slug        String                 @unique
+  title       String
+  summary     String
+  content     String
+  category    String
+  tags        String?
+  status      KnowledgeArticleStatus @default(DRAFT)
+  authorId    String
+  author      User                   @relation("KnowledgeAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  publishedAt DateTime?
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  @@index([status, category])
+  @@index([authorId, updatedAt])
 }
