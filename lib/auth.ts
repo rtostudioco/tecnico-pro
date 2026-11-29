@@ -77,7 +77,12 @@ export function clearSessionCookie(response: NextResponse) {
 
 export function assertSameOrigin(request: NextRequest) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== request.nextUrl.origin) {
+  const forwardedHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const expectedOrigin = forwardedHost
+    ? `${forwardedProto ?? request.nextUrl.protocol.replace(":", "")}://${forwardedHost}`
+    : request.nextUrl.origin;
+  if (origin && origin !== expectedOrigin) {
     return NextResponse.json({ error: "ORIGIN_NOT_ALLOWED" }, { status: 403 });
   }
   if (request.headers.get("sec-fetch-site") === "cross-site") {
