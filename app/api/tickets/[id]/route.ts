@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { calculateSlaDeadlines } from "@/lib/sla";
 import { requireApiUser, writeAuditEvent } from "@/lib/auth";
+import { createNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -32,12 +33,22 @@ export async function PATCH(
     );
   }
 
-  const existing = await prisma.ticket.findUnique({ where: { id }, select: { id: true, status: true, priority: true, assigneeId: true, createdAt: true, firstResponseAt: true, resolvedAt: true } });
+  const existing = await prisma.ticket.findUnique({ where: { id }, select: { id: true, code: true, subject: true, status: true, priority: true, assigneeId: true, createdAt: true, firstResponseAt: true, resolvedAt: true } });
   if (!existing) {
     return NextResponse.json({ error: "NOT_FOUND", message: "No encontramos ese ticket." }, { status: 404 });
   }
 
   const { assigneeId, ...fields } = parsed.data;
+  if (assigneeId) {
+    const validAssignee = await prisma.user.findFirst({
+      where: { id: assigneeId, active: true, role: { in: ["ADMIN", "TECHNICIAN"] } },
+      select: { id: true },
+    });
+    if (!validAssignee) {
+      return NextResponse.json({ error: "INVALID_ASSIGNEE", message: "El técnico seleccionado no está activo." }, { status: 400 });
+    }
+  }
+
   const activity: string[] = [];
   const now = new Date();
   const nextStatus = fields.status ?? existing.status;
@@ -91,5 +102,17 @@ export async function PATCH(
   });
 
   if (activity.length > 0) await writeAuditEvent({ actorId: actor.id, action: "TICKET_UPDATED", targetType: "Ticket", targetId: id, metadata: { changes: activity } });
+
+  if (assigneeId && assigneeId !== existing.assigneeId) {
+    await createNotification({
+      userId: assigneeId,
+      type: "SYSTEM",
+      title: "Ticket assigned to you",
+      message: `${existing.code} · ${existing.subject}`,
+      link: "/tickets",
+      dedupeKey: `ticket:${id}:assigned:${assigneeId}:${ticket.updatedAt.toISOString()}`,
+    }).catch(() => null);
+  }
+
   return NextResponse.json({ ticket });
 }
