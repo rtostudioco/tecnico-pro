@@ -38,11 +38,11 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 
 ## Security and data
 
-- Local development persistence uses SQLite through Prisma.
+- Local development persistence uses SQLite through Prisma. Administrators can create verified backups with `npm run db:backup` and restore only after stopping the server with `npm run db:restore -- <backup-file> --confirm`.
 - Passwords use scrypt hashing; session tokens are random, stored only as hashes in the database and delivered via an HttpOnly cookie.
 - Failed sign-ins are throttled. Login, logout, ticket, customer, asset and maintenance actions generate audit events.
 - API mutations enforce same-origin checks and authenticated sessions.
-- Keep `.env`, database files and backups private. Never commit production data or secrets.
+- Keep `.env`, database files and backups private. Store backup copies off-device and encrypted; never commit production data or secrets.
 - Dify remains optional and server-side only. AI suggestions are advisory and require human review.
 
 ## Current limitations
