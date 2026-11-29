@@ -82,7 +82,25 @@ Open http://127.0.0.1:3000/login.
 8. If this is the first authenticated release, run `.\scripts\create-admin.ps1` in PowerShell to upgrade the passwordless seeded administrator or create the first admin.
 9. Run `npm run typecheck`, `npm run build`, then `npm run dev`.
 
-Do not run schema changes against valuable data without a verified backup. The 1.6 release adds session, login-attempt and audit tables.
+Do not run schema changes against valuable data without a verified backup. The 1.6 release adds session, login-attempt and audit tables; 1.7 adds user password metadata; 1.8 adds work orders.
+
+## Database backup and restore
+
+Create a verified SQLite backup while the app is running:
+
+```powershell
+npm run db:backup
+```
+
+The command checks SQLite integrity, checkpoints the WAL, creates a timestamped file under `backups/` and writes a SHA-256 metadata sidecar. The backup directory is excluded from Git. Copy backups to a separate encrypted/off-device location; a backup on the same disk is not disaster recovery.
+
+To restore, stop the development server and run:
+
+```powershell
+npm run db:restore -- backups\\tecnico-pro-YYYY-MM-DDTHH-mm-ss-sssZ.sqlite --confirm
+```
+
+Restore validates the file and SHA-256 metadata, creates a pre-restore safety copy of the current database, replaces the database and runs an integrity check. Use a backup made by a compatible Técnico Pro schema version. Back up `.env` separately and keep `AUTH_SECRET` private; it is not stored in SQLite.
 
 ## Authentication and roles
 
