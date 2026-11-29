@@ -19,7 +19,10 @@
     "db:restore": "node --env-file-if-exists=.env scripts/restore-db.mjs",
     "db:migrate": "node --env-file-if-exists=.env scripts/prepare-migrations.mjs",
     "db:migrate:verify": "node scripts/verify-prisma-migration.mjs",
-    "test:db-migrations": "node --test scripts/prepare-migrations.test.mjs"
+    "test:db-migrations": "node --test scripts/prepare-migrations.test.mjs",
+    "desktop:stage": "node scripts/stage-desktop.mjs",
+    "desktop:package": "npm run desktop:stage && electron-builder --dir",
+    "test:electron": "node --test electron/*.test.cjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -39,11 +42,50 @@
     "postcss": "^8.5.23",
     "prisma": "^6.19.0",
     "tailwindcss": "^3.4.18",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
   },
   "overrides": {
     "deepmerge-ts": "^8.0.0",
     "effect": "^3.22.1",
     "postcss": "$postcss"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.rtostudio.tecnicopro",
+    "productName": "Tecnico Pro",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/desktop/app",
+        "to": "app",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/*.node",
+      "**/node_modules/.prisma/**"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ]
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "category": "Office"
+    }
   }
 }
