@@ -40,6 +40,7 @@ async function main() {
   const safetyBackup = await createDatabaseBackup(current);
   await rm(target + "-wal", { force: true });
   await rm(target + "-shm", { force: true });
+  await rm(target + "-journal", { force: true });
 
   try {
     await copyFile(source, target);
