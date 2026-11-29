@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import PwaRegister from "@/components/pwa-register";
 import "./globals.css";
 
@@ -7,7 +7,6 @@ export const metadata: Metadata = {
   description: "Plataforma local-first de operaciones tecnológicas e inteligencia de soporte de RTO Studio.",
   applicationName: "Técnico Pro",
   manifest: "/manifest.webmanifest",
-  themeColor: "#0b0e13",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Técnico Pro" },
   icons: {
     icon: [{ url: "/icons/tecnico-pro.svg", type: "image/svg+xml" }],
@@ -25,6 +24,8 @@ export const metadata: Metadata = {
     images: ["/tecnico-pro-cover.svg"]
   }
 };
+
+export const viewport: Viewport = { themeColor: "#0b0e13" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="es"><body><PwaRegister />{children}</body></html>;
