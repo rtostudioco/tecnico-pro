@@ -12,6 +12,8 @@ jobs:
   verify:
     name: Verify on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    env:
+      DATABASE_URL: file:./ci.db
     strategy:
       fail-fast: false
       matrix:
@@ -31,5 +33,3 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
-        env:
-          DATABASE_URL: file:./ci.db
