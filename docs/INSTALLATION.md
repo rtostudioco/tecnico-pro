@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 20.9 or newer (Node 22 LTS recommended).
+- Node.js 22.9 or newer (Node 22 or 24 LTS recommended).
 - npm 10 or newer.
 - Git.
 - Windows PowerShell, Linux shell, or macOS terminal.
@@ -82,7 +82,32 @@ Open http://127.0.0.1:3000/login.
 8. If this is the first authenticated release, run `.\scripts\create-admin.ps1` in PowerShell to upgrade the passwordless seeded administrator or create the first admin.
 9. Run `npm run typecheck`, `npm run build`, then `npm run dev`.
 
-Do not run schema changes against valuable data without a verified backup. The 1.6 release adds session, login-attempt and audit tables.
+Do not run schema changes against valuable data without a verified backup. The 1.6 release adds session, login-attempt and audit tables; 1.7 adds user password metadata; 1.8 adds work orders.
+
+## Database backup and restore
+
+Stop the development server first so no other process can write to SQLite, then create a verified backup:
+
+```powershell
+npm run db:backup
+```
+
+The command checks SQLite integrity, checkpoints the WAL, creates a timestamped file under `backups/` and writes a SHA-256 metadata sidecar. The backup directory is excluded from Git. Copy backups to a separate encrypted/off-device location; a backup on the same disk is not disaster recovery.
+
+To restore, stop the development server and run the command with the exact backup filename:
+
+```powershell
+npm run db:restore -- ".\\backups\\tecnico-pro-2026-11-29T10-00-00-000Z.sqlite" --confirm
+```
+
+The actual timestamp will differ. On Linux/macOS, the same commands work with a POSIX path, for example:
+
+```bash
+npm run db:backup
+npm run db:restore -- "backups/tecnico-pro-2026-11-29T10-00-00-000Z.sqlite" --confirm
+```
+
+Restore validates the file and SHA-256 metadata, creates a pre-restore safety copy of the current database, replaces the database and runs an integrity check. Use a backup made by a compatible Técnico Pro schema version. Back up `.env` separately and keep `AUTH_SECRET` private; it is not stored in SQLite.
 
 ## Authentication and roles
 

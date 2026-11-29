@@ -27,6 +27,8 @@ dist/
 *.sqlite3
 data/
 uploads/
+backups/
+ci-backups/
 
 # Editors / OS
 .vscode/

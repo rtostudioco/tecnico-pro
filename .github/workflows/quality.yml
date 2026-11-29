@@ -27,8 +27,14 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Inventory dependency advisories
+        run: node scripts/dependency-audit.mjs
       - name: Generate Prisma client
         run: npx prisma generate
+      - name: Push CI database schema
+        run: npx prisma db push
+      - name: SQLite backup and restore smoke test
+        run: node --env-file-if-exists=.env scripts/ci-db-smoke.mjs
       - name: Type check
         run: npm run typecheck
       - name: Production build

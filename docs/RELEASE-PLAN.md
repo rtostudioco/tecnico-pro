@@ -21,6 +21,10 @@ A platform is marked Available only after a build artifact is produced and verif
 - 1.6 Security & Identity foundation: scrypt password hashes, one-time admin bootstrap, database-backed revocable sessions, eight-hour expiry, login throttling, same-origin mutation checks, role-gated customer/asset writes and security audit events.
 - 1.7 User Management: administrator-only account provisioning, role assignment, account activation/deactivation, admin password resets, self-service password changes with session rotation, and audit trail review.
 - 1.8 Work Orders: create and assign operational tasks; link tickets and IT assets; schedule and track preventive/corrective work through planned, active, on-hold, completed and cancelled states.
+- 1.9 Data Protection: verified SQLite backup and restore commands, WAL checkpointing, SHA-256 metadata, restore confirmation and pre-restore safety copy.
+- 2.0 Knowledge Base: searchable internal technical articles, categories/tags, technician-owned drafts and administrator-controlled publishing/archive lifecycle.
+- 2.1 Reports & Analytics: date-filtered ITSM/SLA/work-order metrics, average elapsed resolution time and bounded spreadsheet-safe CSV export.
+- 2.2 AI Assist: explicit per-ticket Dify diagnostic action, bounded server-side request, five-per-minute user throttle, internal observation storage and audit events.
 
 ## Distribution stages
 
@@ -32,9 +36,10 @@ A platform is marked Available only after a build artifact is produced and verif
 ## Release acceptance criteria
 
 - Clean install and upgrade test on each supported OS.
-- Database creation, backup and restore verified.
+- Database creation, backup and restore verified; off-device backup policy and restore drills documented.
 - No production secrets embedded in client bundles.
 - Authentication, authorization, secure session handling and session revocation.
+- No unresolved high/critical dependency advisories; reviewed dependency lockfile and reproducible installs.
 - API security, rate limiting, audit events and dependency review.
 - MFA/password recovery strategy and operational user provisioning.
 - Verified installer signature/notarization where applicable.
