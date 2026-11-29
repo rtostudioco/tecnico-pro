@@ -28,7 +28,6 @@ export async function GET(request: NextRequest) {
   if (!Number.isFinite(from.getTime()) || !Number.isFinite(to.getTime()) || from > to) {
     return NextResponse.json({ error: "INVALID_DATE_RANGE" }, { status: 400 });
   }
-  if (toValue && /^\d{4}-\d{2}-\d{2}$/.test(toValue)) to.setHours(23, 59, 59, 999);
   const createdAt = { gte: from, lte: to };
   const [tickets, workOrders] = await Promise.all([
     prisma.ticket.findMany({
