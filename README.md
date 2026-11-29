@@ -46,7 +46,7 @@ Técnico Pro is a local-first IT operations workspace in active development by *
 
 ## Local development
 
-Requirements: Node.js 20.9+ (Node 22 LTS recommended), npm 10+ and Git.
+Requirements: Node.js 22.9+ (Node 22 or 24 LTS recommended), npm 10+ and Git.
 
 ### Windows (PowerShell)
 
