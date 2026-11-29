@@ -52,6 +52,11 @@ const checks = [
   path.join(output, "resources", "app", "server", "server.js"),
   path.join(output, "resources", "app", "server", "node_modules", "@prisma", "client"),
   path.join(output, "resources", "app", "server", "node_modules", ".prisma", "client"),
+  path.join(output, "resources", "app", "server", "node_modules", "prisma", "build", "index.js"),
+  path.join(output, "resources", "app", "server", "prisma", "schema.prisma"),
+  path.join(output, "resources", "app", "server", "prisma", "migrations", "migration_lock.toml"),
+  path.join(output, "resources", "app", "server", "scripts", "desktop-bootstrap.mjs"),
+  path.join(output, "resources", "app", "server", "scripts", "prepare-migrations.mjs"),
 ];
 for (const target of checks) await fs.access(target);
 console.log("Unpacked Electron runtime staged at", output);
