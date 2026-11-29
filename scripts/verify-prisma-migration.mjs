@@ -19,7 +19,7 @@ if (!databaseFile) throw new Error("Could not resolve the active SQLite database
 // actual path reported by SQLite so the diff command checks the same file.
 const absoluteDatabaseUrl = "file:" + databaseFile.replace(/\\/g, "/");
 const require = createRequire(import.meta.url);
-const prismaCli = require.resolve("prisma");
+const prismaCli = require.resolve("prisma/build/index.js");
 const output = execFileSync(process.execPath, [
   prismaCli, "migrate", "diff",
   "--from-url", absoluteDatabaseUrl,
