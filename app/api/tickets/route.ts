@@ -4,6 +4,7 @@ import { TicketPriority, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { calculateSlaDeadlines } from "@/lib/sla";
+import { requireApiUser, writeAuditEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -16,18 +17,9 @@ const createTicketSchema = z.object({
   assetId: z.string().min(1).optional(),
 });
 
-function productionGuard() {
-  return process.env.NODE_ENV === "production"
-    ? NextResponse.json(
-        { error: "AUTHENTICATION_REQUIRED", message: "La API requiere autenticación antes de habilitarse en producción." },
-        { status: 503 },
-      )
-    : null;
-}
-
 export async function GET(request: NextRequest) {
-  const blocked = productionGuard();
-  if (blocked) return blocked;
+  const auth = await requireApiUser(request);
+  if (auth.response) return auth.response;
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim();
@@ -69,8 +61,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const blocked = productionGuard();
-  if (blocked) return blocked;
+  const auth = await requireApiUser(request, undefined, true);
+  if (auth.response) return auth.response;
 
   const parsed = createTicketSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
@@ -114,5 +106,6 @@ export async function POST(request: NextRequest) {
     },
   });
 
+  await writeAuditEvent({ actorId: auth.user!.id, action: "TICKET_CREATED", targetType: "Ticket", targetId: ticket.id, metadata: { code: ticket.code, priority: ticket.priority } });
   return NextResponse.json({ ticket }, { status: 201 });
 }

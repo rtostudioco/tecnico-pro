@@ -38,6 +38,8 @@ model User {
   updatedAt       DateTime      @updatedAt
   assignedTickets Ticket[]      @relation("AssignedTickets")
   observations    Observation[]
+  sessions        UserSession[]
+  auditLogs       AuditLog[]
 }
 
 model Customer {
@@ -114,4 +116,38 @@ model Observation {
   authorId   String
   author     User                   @relation(fields: [authorId], references: [id])
   createdAt  DateTime               @default(now())
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  userAgent String?
+  @@index([userId, expiresAt])
+}
+
+model AuthAttempt {
+  key             String   @id
+  failures        Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  blockedUntil    DateTime?
+  updatedAt       DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String?
+  targetId   String?
+  ipHash     String?
+  metadata   String?
+  createdAt  DateTime @default(now())
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
 }

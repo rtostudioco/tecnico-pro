@@ -37,7 +37,9 @@ Técnico Pro is a local-first IT operations workspace in active development by *
 | IT Assets | Equipment registry, customer assignment and lifecycle status |
 | SLA | Response and resolution targets based on elapsed time |
 | AI Intelligence | Optional Dify diagnostic adapter; technician review required |
-| Work Orders, Maintenance, Knowledge Base, Reports | Product roadmap / implementation in progress |
+| Maintenance | Preventive/corrective history linked to IT assets |
+| Security & Identity | Sign-in, database-backed sessions, ADMIN/TECHNICIAN access and audit events |
+| Work Orders, Knowledge Base, Reports | Product roadmap / implementation in progress |
 
 ## Local development
 
@@ -50,6 +52,8 @@ Copy-Item .env.example .env
 npm install
 npx prisma generate
 npx prisma db push
+# Configure AUTH_SECRET and create the first administrator.
+# See docs/INSTALLATION.md for the secure bootstrap steps.
 npm run dev
 ```
 
@@ -60,6 +64,8 @@ cp .env.example .env
 npm install
 npx prisma generate
 npx prisma db push
+# Configure AUTH_SECRET and bootstrap the administrator.
+# See docs/INSTALLATION.md for the secure bootstrap steps.
 npm run dev
 ```
 
@@ -97,7 +103,7 @@ A GitHub Actions quality workflow checks the type system and production build on
 - AI suggestions must be explainable and reviewed by a technician.
 - Local data stays local by default; offline support must never cache ticket, customer or asset API responses.
 - Keep `.env`, SQLite databases and backups private.
-- Development APIs are not safe to expose publicly. Authentication, authorization, rate limiting, audit logging, backup/restore and production hardening are release blockers.
+- Workspace APIs require authenticated sessions. Passwords use scrypt, sessions are revocable and expire after eight hours, login attempts are throttled, and sensitive changes generate audit events. MFA, SSO, password recovery, user-management UI, audit retention/export tooling, backup/restore drills and production hardening remain release blockers.
 
 ## Documentation
 

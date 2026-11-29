@@ -6,8 +6,13 @@ A release must not be published until all applicable items are verified.
 - [ ] Clean install on Windows and Linux.
 - [ ] Typecheck and production build pass on Windows and Linux CI.
 - [ ] SQLite first-run, upgrade, backup and restore tested.
-- [ ] API endpoints protected by authentication and authorization.
-- [ ] Rate limits, audit logging and error handling verified.
+- [ ] Login uses scrypt password hashes and no default/shared credentials.
+- [ ] Session cookies are HttpOnly, SameSite and Secure in production; logout revokes the database session.
+- [ ] Expired, inactive-user and revoked sessions are rejected by every protected API route.
+- [ ] ADMIN/TECHNICIAN role permissions are verified, including forbidden customer/asset writes by technicians.
+- [ ] Login throttling and same-origin mutation checks are verified.
+- [ ] Audit events cover authentication and sensitive business operations; admin-only audit API is verified.
+- [ ] Rate limits, audit retention, error handling and backup/restore are verified.
 - [ ] Dify secret remains server-only and AI output requires human review.
 - [ ] PWA manifest and offline fallback verified over HTTPS.
 - [ ] PWA does not cache API or private business data.

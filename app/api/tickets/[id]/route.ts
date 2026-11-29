@@ -3,6 +3,7 @@ import { TicketPriority, TicketStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { calculateSlaDeadlines } from "@/lib/sla";
+import { requireApiUser, writeAuditEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +19,9 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  if (process.env.NODE_ENV === "production") {
-    return NextResponse.json(
-      { error: "AUTHENTICATION_REQUIRED", message: "La API requiere autenticación antes de habilitarse en producción." },
-      { status: 503 },
-    );
-  }
-
+  const auth = await requireApiUser(request, undefined, true);
+  if (auth.response) return auth.response;
+  const actor = auth.user!;
   const { id } = await context.params;
   const parsed = updateTicketSchema.safeParse(await request.json().catch(() => null));
 
@@ -81,22 +78,18 @@ export async function PATCH(
     });
 
     if (activity.length > 0) {
-      const author = await tx.user.upsert({
-        where: { email: "workspace.admin@tecnico-pro.local" },
-        update: { name: "Workspace Admin", role: "ADMIN", active: true },
-        create: { id: "demo-tech-admin", name: "Workspace Admin", email: "workspace.admin@tecnico-pro.local", role: "ADMIN", active: true },
-      });
       await tx.observation.create({
         data: {
           content: activity.join(" "),
           visibility: "INTERNAL",
           ticketId: id,
-          authorId: author.id,
+          authorId: actor.id,
         },
       });
     }
     return updated;
   });
 
+  if (activity.length > 0) await writeAuditEvent({ actorId: actor.id, action: "TICKET_UPDATED", targetType: "Ticket", targetId: id, metadata: { changes: activity } });
   return NextResponse.json({ ticket });
 }

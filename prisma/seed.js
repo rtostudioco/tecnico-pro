@@ -6,7 +6,6 @@ async function main() {
   const technicians = [
     { id: "demo-tech-ana", name: "Ana Martínez", email: "ana.demo@tecnico-pro.local", role: "TECHNICIAN" },
     { id: "demo-tech-carlos", name: "Carlos Herrera", email: "carlos.demo@tecnico-pro.local", role: "TECHNICIAN" },
-    { id: "demo-tech-admin", name: "Workspace Admin", email: "workspace.admin@tecnico-pro.local", role: "ADMIN" },
   ];
 
   for (const technician of technicians) {

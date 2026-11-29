@@ -1,15 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireApiUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  if (process.env.NODE_ENV === "production") {
-    return NextResponse.json(
-      { error: "AUTHENTICATION_REQUIRED", message: "La API requiere autenticación antes de habilitarse en producción." },
-      { status: 503 },
-    );
-  }
+export async function GET(request: NextRequest) {
+  const auth = await requireApiUser(request);
+  if (auth.response) return auth.response;
 
   const technicians = await prisma.user.findMany({
     where: { active: true, role: { in: ["ADMIN", "TECHNICIAN"] } },

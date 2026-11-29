@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { requireApiUser, writeAuditEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,15 +15,9 @@ const schema = z.object({
   cost: z.number().finite().min(0).optional().nullable(),
 });
 
-function productionGuard() {
-  return process.env.NODE_ENV === "production"
-    ? NextResponse.json({ error: "AUTHENTICATION_REQUIRED", message: "La API requiere autenticación antes de habilitarse en producción." }, { status: 503 })
-    : null;
-}
-
 export async function GET(request: NextRequest) {
-  const blocked = productionGuard();
-  if (blocked) return blocked;
+  const auth = await requireApiUser(request);
+  if (auth.response) return auth.response;
   const assetId = new URL(request.url).searchParams.get("assetId");
   const records = await prisma.maintenanceRecord.findMany({
     where: assetId ? { assetId } : {},
@@ -34,8 +29,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const blocked = productionGuard();
-  if (blocked) return blocked;
+  const auth = await requireApiUser(request, undefined, true);
+  if (auth.response) return auth.response;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
   const data = parsed.data;
@@ -53,5 +48,6 @@ export async function POST(request: NextRequest) {
     },
     include: { asset: { select: { id: true, name: true, assetTag: true, category: true, customer: { select: { name: true } } } } },
   });
+  await writeAuditEvent({ actorId: auth.user!.id, action: "MAINTENANCE_RECORDED", targetType: "MaintenanceRecord", targetId: record.id, metadata: { assetId: data.assetId } });
   return NextResponse.json({ record }, { status: 201 });
 }

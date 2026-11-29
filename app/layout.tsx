@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import PwaRegister from "@/components/pwa-register";
+import AuthControls from "@/components/auth-controls";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,5 +29,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0b0e13" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="es"><body><PwaRegister />{children}</body></html>;
+  return <html lang="es"><body><PwaRegister /><AuthControls />{children}</body></html>;
 }
