@@ -35,6 +35,9 @@ Técnico Pro is a local-first IT operations and service management workspace by 
 ## Data ownership
 SQLite is the local source of truth. Customers own assets; tickets may reference a customer and asset; assets own maintenance records and work orders. Work orders may link a ticket, an asset, an assignee and the creating user. The service worker must not cache API responses, ticket data, customer records, asset records, credentials or database content.
 
+## Database protection
+Local SQLite backup/restore tooling uses PRAGMA integrity checks, WAL checkpointing, timestamped copies and SHA-256 sidecar metadata. Restore requires an explicit confirmation flag and creates a pre-restore safety copy before replacing the active database. Off-device storage, encryption at rest and scheduled backup automation remain operator responsibilities.
+
 ## AI boundary
 Dify calls are server-side only. API keys must never use a `NEXT_PUBLIC_` prefix. AI outputs are advisory and require human review.
 
