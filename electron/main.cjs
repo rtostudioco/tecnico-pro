@@ -67,7 +67,10 @@ function requestReady(url) {
 
 async function waitForServer(url, child, timeoutMs = 30000) {
   const deadline = Date.now() + timeoutMs;
+  let spawnError;
+  child.once("error", (error) => { spawnError = error; });
   while (Date.now() < deadline) {
+    if (spawnError) throw new Error("Could not launch the local Técnico Pro server: " + spawnError.message);
     if (child.exitCode !== null || child.signalCode !== null) throw new Error("The local Técnico Pro server stopped before becoming ready.");
     if (await requestReady(url)) return;
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -109,7 +112,18 @@ function createWindow(url) {
   window.webContents.setWindowOpenHandler(({ url: target }) => {
     try {
       const parsed = new URL(target);
-      if (parsed.protocol === "https:" || parsed.protocol === "mailto:") shell.openExternal(target).catch(() => undefined);
+      if (parsed.protocol === "https:" || parsed.protocol === "mailto:") {
+        dialog.showMessageBox(window, {
+          type: "question",
+          buttons: ["Open link", "Cancel"],
+          defaultId: 1,
+          cancelId: 1,
+          message: "Open this link outside Técnico Pro?",
+          detail: target,
+        }).then(({ response }) => {
+          if (response === 0) return shell.openExternal(target);
+        }).catch(() => undefined);
+      }
     } catch {}
     return { action: "deny" };
   });
