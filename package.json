@@ -12,9 +12,9 @@
     "db:studio": "prisma studio",
     "db:seed": "node prisma/seed.js",
     "db:sla-backfill": "node prisma/backfill-sla.js",
-    "db:create-admin": "node --env-file=.env scripts/create-admin.mjs",
-    "db:backup": "node --env-file=.env scripts/backup-db.mjs",
-    "db:restore": "node --env-file=.env scripts/restore-db.mjs"
+    "db:create-admin": "node --env-file-if-exists=.env scripts/create-admin.mjs",
+    "db:backup": "node --env-file-if-exists=.env scripts/backup-db.mjs",
+    "db:restore": "node --env-file-if-exists=.env scripts/restore-db.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
