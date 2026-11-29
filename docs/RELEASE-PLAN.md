@@ -21,6 +21,7 @@ A platform is marked Available only after a build artifact is produced and verif
 - 1.6 Security & Identity foundation: scrypt password hashes, one-time admin bootstrap, database-backed revocable sessions, eight-hour expiry, login throttling, same-origin mutation checks, role-gated customer/asset writes and security audit events.
 - 1.7 User Management: administrator-only account provisioning, role assignment, account activation/deactivation, admin password resets, self-service password changes with session rotation, and audit trail review.
 - 1.8 Work Orders: create and assign operational tasks; link tickets and IT assets; schedule and track preventive/corrective work through planned, active, on-hold, completed and cancelled states.
+- 1.9 Data Protection: verified SQLite backup and restore commands, WAL checkpointing, SHA-256 metadata, restore confirmation and pre-restore safety copy.
 
 ## Distribution stages
 
@@ -32,7 +33,7 @@ A platform is marked Available only after a build artifact is produced and verif
 ## Release acceptance criteria
 
 - Clean install and upgrade test on each supported OS.
-- Database creation, backup and restore verified.
+- Database creation, backup and restore verified; off-device backup policy and restore drills documented.
 - No production secrets embedded in client bundles.
 - Authentication, authorization, secure session handling and session revocation.
 - API security, rate limiting, audit events and dependency review.
