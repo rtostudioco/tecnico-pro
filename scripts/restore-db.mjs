@@ -1,7 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { copyFile, access, rm, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { assertDatabaseIntegrity, createDatabaseBackup, getDatabaseFile, sha256File } from "./lib/database.mjs";
 
 const sourceArgument = process.argv.slice(2).find((value) => !value.startsWith("--"));
@@ -30,13 +29,25 @@ async function main() {
     }
   }
 
-  const validator = new PrismaClient({ datasources: { db: { url: pathToFileURL(source).href } } });
+  // Use an absolute SQLite file URL with forward slashes. This avoids
+  // Windows drive-letter and relative-path resolution differences in Prisma.
+  const absoluteSource = path.resolve(source).replace(/\\/g, "/");
+  const validator = new PrismaClient({ datasources: { db: { url: `file:${absoluteSource}` } } });
   try { await assertDatabaseIntegrity(validator); }
   finally { await validator.$disconnect(); }
 
   const current = new PrismaClient();
-  const target = await getDatabaseFile(current);
-  if (source === target) throw new Error("The backup file cannot be the active database.");
+  let target;
+  try {
+    target = await getDatabaseFile(current);
+  } catch (error) {
+    await current.$disconnect();
+    throw error;
+  }
+  if (source === target) {
+    await current.$disconnect();
+    throw new Error("The backup file cannot be the active database.");
+  }
   const safetyBackup = await createDatabaseBackup(current);
   await rm(target + "-wal", { force: true });
   await rm(target + "-shm", { force: true });
