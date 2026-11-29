@@ -19,6 +19,14 @@ export async function POST(
     },
   });
   if (!ticket) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+  const windowStart = new Date(Date.now() - 60 * 1000);
+  const recentRequests = await prisma.auditLog.count({
+    where: { actorId: auth.user!.id, action: "DIFY_DIAGNOSIS_REQUESTED", createdAt: { gte: windowStart } },
+  });
+  if (recentRequests >= 5) {
+    return NextResponse.json({ error: "AI_RATE_LIMITED", message: "Límite de cinco análisis por minuto alcanzado. Inténtalo más tarde." }, { status: 429 });
+  }
+  await writeAuditEvent({ actorId: auth.user!.id, action: "DIFY_DIAGNOSIS_REQUESTED", targetType: "Ticket", targetId: ticket.id, metadata: { provider: "Dify" } });
 
   try {
     const result = await runDifyDiagnostic({
@@ -40,13 +48,14 @@ export async function POST(
     });
     await writeAuditEvent({
       actorId: auth.user!.id,
-      action: "DIFY_DIAGNOSIS_REQUESTED",
+      action: "DIFY_DIAGNOSIS_COMPLETED",
       targetType: "Ticket",
       targetId: ticket.id,
       metadata: { provider: "Dify", messageId: result.message_id ?? null },
     });
     return NextResponse.json({ answer, observation, provider: "Dify", advisory: true });
   } catch (error) {
+    await writeAuditEvent({ actorId: auth.user!.id, action: "DIFY_DIAGNOSIS_FAILED", targetType: "Ticket", targetId: ticket.id });
     const message = error instanceof Error ? error.message : "DIFY_REQUEST_FAILED";
     if (message === "DIFY_NOT_CONFIGURED") {
       return NextResponse.json({ error: message, message: "Dify no está configurado. Añade DIFY_BASE_URL y DIFY_DIAGNOSTIC_API_KEY en el entorno del servidor." }, { status: 503 });
