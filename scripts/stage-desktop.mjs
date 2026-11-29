@@ -8,6 +8,7 @@ import { assertStandaloneBuild } from "./desktop-preflight.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const standalone = path.join(root, ".next", "standalone");
 const output = path.join(root, "dist", "desktop", "app");
+const cliModulesRoot = path.join(output, "prisma-cli", "node_modules");
 const rootRequire = createRequire(path.join(root, "package.json"));
 
 function findPackageRoot(entry, expectedName) {
@@ -38,7 +39,7 @@ async function copyCliDependency(name, fromDirectory, visited, optional = false)
   }
   const source = findPackageRoot(entry, name);
   visited.add(name);
-  const target = path.join(output, "node_modules", ...name.split("/"));
+  const target = path.join(cliModulesRoot, ...name.split("/"));
   const sourceManifest = JSON.parse(await fs.readFile(path.join(source, "package.json"), "utf8"));
   let copyRequired = true;
   try {
@@ -86,7 +87,7 @@ const required = [
   path.join(output, "public"),
   path.join(output, "node_modules", "@prisma", "client"),
   path.join(output, "node_modules", ".prisma", "client"),
-  path.join(output, "node_modules", "prisma", "build", "index.js"),
+  path.join(cliModulesRoot, "prisma", "build", "index.js"),
   path.join(output, "prisma", "schema.prisma"),
   path.join(output, "prisma", "migrations", "migration_lock.toml"),
   path.join(output, "scripts", "desktop-bootstrap.mjs"),
