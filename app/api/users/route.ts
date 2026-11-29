@@ -84,13 +84,16 @@ export async function PATCH(request: NextRequest) {
   if (target.id === auth.user!.id && !nextActive) {
     return NextResponse.json({ error: "CANNOT_DEACTIVATE_SELF", message: "No puedes desactivar tu propia cuenta." }, { status: 400 });
   }
-  if (target.role === "ADMIN" && target.active && (nextRole !== "ADMIN" || !nextActive)) {
-    const activeAdmins = await prisma.user.count({ where: { role: "ADMIN", active: true } });
-    if (activeAdmins <= 1) return NextResponse.json({ error: "LAST_ACTIVE_ADMIN", message: "Debe existir al menos un administrador activo." }, { status: 409 });
-  }
-
   const passwordHashValue = changes.password ? await hashPassword(changes.password) : undefined;
-  const user = await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
+    const currentTarget = await tx.user.findUnique({ where: { id }, select: { id: true, role: true, active: true } });
+    if (!currentTarget) return { error: "NOT_FOUND" as const };
+    const nextRole = changes.role ?? currentTarget.role;
+    const nextActive = changes.active ?? currentTarget.active;
+    if (currentTarget.role === "ADMIN" && currentTarget.active && (nextRole !== "ADMIN" || !nextActive)) {
+      const activeAdmins = await tx.user.count({ where: { role: "ADMIN", active: true } });
+      if (activeAdmins <= 1) return { error: "LAST_ACTIVE_ADMIN" as const };
+    }
     const updated = await tx.user.update({
       where: { id },
       data: {
@@ -103,8 +106,13 @@ export async function PATCH(request: NextRequest) {
     if (changes.active === false || passwordHashValue) {
       await tx.userSession.deleteMany({ where: { userId: id } });
     }
-    return updated;
+    return { user: updated };
   });
+  if ("error" in result) {
+    if (result.error === "LAST_ACTIVE_ADMIN") return NextResponse.json({ error: "LAST_ACTIVE_ADMIN", message: "Debe existir al menos un administrador activo." }, { status: 409 });
+    return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+  }
+  const user = result.user;
   await writeAuditEvent({
     actorId: auth.user!.id,
     action: passwordHashValue ? "USER_PASSWORD_RESET" : changes.active !== undefined ? "USER_STATUS_UPDATED" : "USER_ROLE_UPDATED",
