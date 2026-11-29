@@ -73,7 +73,7 @@ export async function runDesktopBootstrap({ appRoot, config, userDataPath, execu
   }
   const migrationScript = path.join(appRoot, "scripts", "prepare-migrations.mjs");
   const backupDirectory = path.join(userDataPath, "backups");
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ datasources: { db: { url: config.databaseUrl } } });
   let databaseFile;
   let backup;
   try {
@@ -109,7 +109,7 @@ export async function runDesktopBootstrap({ appRoot, config, userDataPath, execu
       const backupHash = await sha256File(backup.backupFile);
       if (backupHash !== backup.metadata.sha256) throw new Error("The pre-migration backup failed SHA-256 verification.");
       await restoreDatabaseFromBackup(backup.backupFile, databaseFile);
-      const verification = new PrismaClient();
+      const verification = new PrismaClient({ datasources: { db: { url: config.databaseUrl } } });
       try {
         await assertDatabaseIntegrity(verification);
       } finally {
