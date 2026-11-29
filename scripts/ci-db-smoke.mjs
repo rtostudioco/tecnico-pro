@@ -17,8 +17,9 @@ async function main() {
       data: { name: "Backup Smoke Test", email, role: "TECHNICIAN", active: true },
       select: { id: true },
     });
-  } finally {
-    // createDatabaseBackup owns the connection lifecycle after this point.
+  } catch (error) {
+    await prisma.$disconnect();
+    throw error;
   }
   const backup = await createDatabaseBackup(prisma, backupDirectory);
   backupFile = backup.backupFile;
