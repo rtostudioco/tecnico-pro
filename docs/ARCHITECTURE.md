@@ -35,6 +35,9 @@ Técnico Pro is a local-first IT operations and service management workspace by 
 ## Data ownership
 SQLite is the local source of truth. Customers own assets; tickets may reference a customer and asset; assets own maintenance records and work orders. Work orders may link a ticket, an asset, an assignee and the creating user. The service worker must not cache API responses, ticket data, customer records, asset records, credentials or database content.
 
+## Reporting and export
+Authenticated report endpoints aggregate ticket status/priority, overdue response/resolution deadlines, elapsed resolution time, work-order lifecycle and maintenance costs over a selected local date range. CSV exports are bounded to 5,000 tickets and 5,000 work orders per request and neutralize spreadsheet formula prefixes.
+
 ## Knowledge management
 Internal knowledge articles are authored by authenticated users and default to DRAFT. Technicians may edit their own drafts; only administrators can publish or archive content. Published articles are visible to all authenticated workspace users. Article create/update/publish actions are audited.
 
