@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "desktop:preflight": "node scripts/desktop-preflight.mjs --build-only",
+    "test:desktop-preflight": "node --test scripts/desktop-preflight.test.mjs",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
