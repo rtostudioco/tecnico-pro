@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, ArrowLeft, Check, ChevronDown, Clock3, Loader2, MessageSquare, Plus, RefreshCw, Search, Send, Ticket as TicketIcon, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Bot, Check, ChevronDown, Clock3, Loader2, MessageSquare, Plus, RefreshCw, Search, Send, Ticket as TicketIcon, X } from "lucide-react";
 import Link from "next/link";
 
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "WAITING" | "RESOLVED" | "CLOSED";
@@ -69,6 +69,7 @@ export default function ServiceDesk() {
   const [assets, setAssets] = useState<AssetOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [aiLoadingId, setAiLoadingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
@@ -159,6 +160,27 @@ export default function ServiceDesk() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No fue posible cargar la actividad."); }
   }
 
+  async function runAiDiagnosis(ticketId: string) {
+    setAiLoadingId(ticketId); setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/tickets/${ticketId}/ai-diagnosis`, { method: "POST" });
+      if (!response.ok) throw new Error(await responseError(response));
+      const payload = await response.json();
+      setExpandedId(ticketId);
+      const activityResponse = await fetch("/api/tickets/" + ticketId + "/observations", { cache: "no-store" });
+      if (activityResponse.ok) {
+        const activityPayload = await activityResponse.json();
+        setObservations((current) => ({ ...current, [ticketId]: activityPayload.observations ?? [] }));
+      }
+      setNotice("Dify generó una recomendación interna. Revísala antes de ejecutar cualquier cambio.");
+      await loadTickets();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No fue posible obtener el análisis de Dify.");
+    } finally {
+      setAiLoadingId(null);
+    }
+  }
+
   async function addObservation(ticketId: string) {
     const content = (noteDrafts[ticketId] ?? "").trim();
     if (!content) return;
@@ -195,13 +217,13 @@ export default function ServiceDesk() {
         <div className="sidefoot mt-auto rounded-xl border border-white/[.07] bg-white/[.025] p-3">
           <div className="flex items-center gap-2 text-[10px]"><span className="dot" />Local workspace</div>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full w-[28%] rounded-full bg-emerald-500" /></div>
-          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 1.5</span><span>Local</span></div>
+          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 2.2</span><span>Local</span></div>
         </div>
       </aside>
 
       <main className="main">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <div><div className="eyebrow mb-1">TÉCNICO PRO / WORKSPACE / SERVICE DESK</div><h1 className="text-[23px] font-semibold tracking-tight">Service Desk</h1><p className="mt-1 text-[11px] text-slate-500">Gestión de incidentes, solicitudes y actividad técnica.</p></div>
+          <div><div className="eyebrow mb-1">TÉCNICO PRO / WORKSPACE / SERVICE DESK</div><h1 className="text-[23px] font-semibold tracking-tight">Service Desk</h1><p className="mt-1 text-[11px] text-slate-500">Gestión de incidentes, solicitudes y actividad técnica.</p><p className="mt-1 text-[9px] text-slate-600">AI Assist envía la descripción del ticket y el contexto básico del activo al servicio Dify configurado.</p></div>
           <div className="flex items-center gap-2">
             <button className="action flex items-center gap-2" onClick={() => void loadTickets()}><RefreshCw size={13} />Actualizar</button>
             <button className="primary flex items-center gap-2" onClick={() => setShowCreate((value) => !value)}><Plus size={14} />Nuevo ticket</button>
@@ -210,7 +232,7 @@ export default function ServiceDesk() {
 
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[.045] px-4 py-3 text-[10px] text-emerald-100">
           <Check size={14} className="text-emerald-300" />Persistencia local activa · SQLite · Los cambios se guardan en tu equipo.
-          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 1.5</span>
+          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 2.2</span>
         </div>
         {notice && <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-4 py-3 text-[11px] text-emerald-100">{notice}<button aria-label="Cerrar aviso" onClick={() => setNotice("")}><X size={14} /></button></div>}
         {error && <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[.06] px-4 py-3 text-[11px] text-rose-200"><AlertCircle size={14} />{error}<button className="ml-auto" onClick={() => setError("")}>Cerrar</button></div>}
@@ -261,7 +283,7 @@ export default function ServiceDesk() {
                     <h3 className="mt-1 text-[12px] font-medium text-slate-100">{ticket.subject}</h3><p className="mt-1 line-clamp-2 text-[10px] leading-5 text-slate-400">{ticket.description}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-500"><span>{ticket.customer?.name ?? "Sin cliente asociado"}</span>{ticket.asset && <><span>·</span><span className="text-sky-300">{ticket.asset.assetTag} · {ticket.asset.name}</span></>}<span>·</span><span>{formatDate(ticket.createdAt)}</span><span>·</span><span className={getSlaTone(ticket)}>{getSlaLabel(ticket)}</span></div>
                   </div>
-                  <button className="action flex items-center gap-1.5" onClick={() => void toggleActivity(ticket.id)}><MessageSquare size={12} />Actividad ({ticket._count.observations})<ChevronDown size={11} className={expandedId === ticket.id ? "rotate-180" : ""} /></button>
+                  <button title="Envía el asunto, la descripción y el contexto básico del activo al Dify configurado." disabled={aiLoadingId !== null} className="action flex items-center gap-1.5 disabled:opacity-50" onClick={() => void runAiDiagnosis(ticket.id)}>{aiLoadingId === ticket.id ? <Loader2 size={12} className="animate-spin" /> : <Bot size={12} />}AI Assist</button><button className="action flex items-center gap-1.5" onClick={() => void toggleActivity(ticket.id)}><MessageSquare size={12} />Actividad ({ticket._count.observations})<ChevronDown size={11} className={expandedId === ticket.id ? "rotate-180" : ""} /></button>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-2 border-t border-white/[.06] pt-3 sm:grid-cols-3">
                   <label className="text-[9px] text-slate-500">Estado<select value={ticket.status} onChange={(event) => void updateTicket(ticket.id, { status: event.target.value as TicketStatus })} className="mt-1 w-full rounded-lg border border-white/10 bg-[#171a20] px-2.5 py-2 text-[10px] text-slate-200 outline-none focus:border-rose-300/40">{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>

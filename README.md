@@ -37,7 +37,7 @@ Técnico Pro is a local-first IT operations workspace in active development by *
 | Customers | Customer directory and contact records |
 | IT Assets | Equipment registry, customer assignment and lifecycle status |
 | SLA | Response and resolution targets based on elapsed time |
-| AI Intelligence | Optional Dify diagnostic adapter; technician review required |
+| AI Intelligence | Optional per-ticket Dify diagnostic assistance; server-side only and technician review required |
 | Maintenance | Preventive/corrective history linked to IT assets |
 | Security & Identity | Sign-in, database-backed sessions, ADMIN/TECHNICIAN access and audit events |
 | User Management | Admin provisioning, role assignment, account status and password reset with session revocation |

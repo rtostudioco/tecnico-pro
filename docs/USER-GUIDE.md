@@ -17,7 +17,7 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 ## Workspace areas
 
 - **Command Center:** operational overview and dashboard metrics.
-- **Service Desk:** create and track incidents/requests, search and filter the queue, assign technicians, update status/priority, and add internal observations.
+- **Service Desk:** create and track incidents/requests, search and filter the queue, assign technicians, update status/priority, add internal observations and request an optional Dify AI diagnostic suggestion. AI output is saved as an internal note and must be reviewed before action.
 - **Customers:** maintain customer records and contact details (ADMIN writes).
 - **IT Assets:** register equipment, asset tags, category, manufacturer/model/serial, customer assignment and lifecycle status (ADMIN writes).
 - **Ticket relationships:** associate a ticket with a registered customer and active IT asset. Asset ownership is checked; when only an asset is selected, its registered customer is linked automatically.
@@ -46,7 +46,7 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 - Failed sign-ins are throttled. Login, logout, ticket, customer, asset and maintenance actions generate audit events.
 - API mutations enforce same-origin checks and authenticated sessions.
 - Keep `.env`, database files and backups private. Store backup copies off-device and encrypted; never commit production data or secrets.
-- Dify remains optional and server-side only. AI suggestions are advisory and require human review.
+- Dify remains optional and server-side only. When AI Assist is used, the ticket subject, description and basic asset metadata are sent to the configured Dify endpoint. Do not submit sensitive data unless your organization authorizes that transfer. AI suggestions are advisory and require human review. AI Assist is limited to five requests per user per minute.
 
 ## Current limitations
 
