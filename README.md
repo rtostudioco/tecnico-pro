@@ -42,7 +42,8 @@ Técnico Pro is a local-first IT operations workspace in active development by *
 | Security & Identity | Sign-in, database-backed sessions, ADMIN/TECHNICIAN access and audit events |
 | User Management | Admin provisioning, role assignment, account status and password reset with session revocation |
 | Data Protection | SQLite integrity-checked backup and confirmed restore with SHA-256 metadata |
-| Knowledge Base, Reports | Product roadmap / implementation in progress |
+| Knowledge Base | Searchable technical procedures, technician drafts and administrator publishing control |
+| Reports & Analytics | Product roadmap / implementation in progress |
 
 ## Local development
 
