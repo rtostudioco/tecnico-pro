@@ -14,7 +14,7 @@ export function createDesktopChildEnvironment(source = process.env, config = {})
   for (const key of PLATFORM_ENV) {
     if (typeof source[key] === "string" && source[key].length > 0) result[key] = source[key];
   }
-  for (const key of ["NODE_ENV", "HOSTNAME", "PORT", "DATABASE_URL", "AUTH_SECRET", "CRON_SECRET", "TP_BACKUP_DIR", "TP_USER_DATA"]) {
+  for (const key of ["NODE_ENV", "HOSTNAME", "PORT", "DATABASE_URL", "AUTH_SECRET", "CRON_SECRET", "TP_BACKUP_DIR", "TP_USER_DATA", "TP_DESKTOP_BOOTSTRAP"]) {
     if (typeof config[key] === "string") result[key] = config[key];
   }
   result.ELECTRON_RUN_AS_NODE = "1";
@@ -93,6 +93,7 @@ export async function runDesktopBootstrap({ appRoot, config, userDataPath, execu
     CRON_SECRET: config.cronSecret,
     TP_BACKUP_DIR: backupDirectory,
     TP_USER_DATA: userDataPath,
+    TP_DESKTOP_BOOTSTRAP: "1",
   });
 
   try {
