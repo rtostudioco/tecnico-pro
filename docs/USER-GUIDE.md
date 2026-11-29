@@ -24,6 +24,7 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 - **Maintenance:** record preventive/corrective work against an asset, including date, description, technician/provider, optional cost and next due date.
 - **Work Orders:** plan preventive, corrective, installation, configuration and inspection tasks; link tickets/assets, assign technicians, set scheduled/due dates and track status through completion or cancellation.
 - **Knowledge Base:** capture troubleshooting procedures and repeatable fixes. Technicians can create and edit their own drafts; administrators review, publish and archive articles. Technicians can read published articles and their own drafts.
+- **Reports & Analytics:** review ticket volumes by status/priority, overdue SLA exposure, work-order lifecycle, average elapsed resolution hours and maintenance costs. Choose a local date range and export up to 5,000 tickets and 5,000 work orders to CSV.
 - **SLA:** response/resolution targets use elapsed minutes. Business calendars, holidays and pause-on-wait rules are not supported yet.
 
 ## Recommended workflow
