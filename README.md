@@ -41,6 +41,7 @@ Técnico Pro is a local-first IT operations workspace in active development by *
 | Maintenance | Preventive/corrective history linked to IT assets |
 | Security & Identity | Sign-in, database-backed sessions, ADMIN/TECHNICIAN access and audit events |
 | User Management | Admin provisioning, role assignment, account status and password reset with session revocation |
+| Data Protection | SQLite integrity-checked backup and confirmed restore with SHA-256 metadata |
 | Knowledge Base, Reports | Product roadmap / implementation in progress |
 
 ## Local development
@@ -104,6 +105,7 @@ A GitHub Actions quality workflow checks the type system and production build on
 - Human approval for consequential actions.
 - AI suggestions must be explainable and reviewed by a technician.
 - Local data stays local by default; offline support must never cache ticket, customer or asset API responses.
+- Use `npm run db:backup` regularly and store encrypted copies off-device. Restore only with the documented confirmation and safety-copy workflow.
 - Keep `.env`, SQLite databases and backups private.
 - Workspace APIs require authenticated sessions. Passwords use scrypt, sessions are revocable and expire after eight hours, login attempts are throttled, and sensitive changes generate audit events. MFA, SSO, self-service password recovery, audit retention/export tooling, backup/restore drills and production hardening remain release blockers.
 
