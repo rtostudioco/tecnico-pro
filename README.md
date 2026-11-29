@@ -64,6 +64,8 @@ cp .env.example .env
 npm install
 npx prisma generate
 npx prisma db push
+# Add AUTH_SECRET to .env and bootstrap the first administrator:
+.\\scripts\\create-admin.ps1
 npm run dev
 ```
 
