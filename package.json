@@ -22,7 +22,8 @@
     "test:db-migrations": "node --test scripts/prepare-migrations.test.mjs",
     "desktop:stage": "node scripts/stage-desktop.mjs",
     "desktop:package": "npm run desktop:stage && node scripts/package-desktop.mjs",
-    "test:electron": "node --test electron/runtime-config.test.cjs"
+    "test:electron": "node --test electron/runtime-config.test.cjs",
+    "test:desktop-bootstrap": "node --test scripts/desktop-bootstrap.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
