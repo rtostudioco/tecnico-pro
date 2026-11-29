@@ -52,8 +52,8 @@ Copy-Item .env.example .env
 npm install
 npx prisma generate
 npx prisma db push
-# Configure AUTH_SECRET in .env, then create the first admin:
-.\\scripts\\create-admin.ps1
+# Configure AUTH_SECRET and create the first administrator.
+# See docs/INSTALLATION.md for the secure bootstrap steps.
 npm run dev
 ```
 
@@ -64,8 +64,8 @@ cp .env.example .env
 npm install
 npx prisma generate
 npx prisma db push
-# Add AUTH_SECRET to .env and bootstrap the first administrator:
-.\\scripts\\create-admin.ps1
+# Configure AUTH_SECRET and bootstrap the administrator.
+# See docs/INSTALLATION.md for the secure bootstrap steps.
 npm run dev
 ```
 
@@ -103,7 +103,7 @@ A GitHub Actions quality workflow checks the type system and production build on
 - AI suggestions must be explainable and reviewed by a technician.
 - Local data stays local by default; offline support must never cache ticket, customer or asset API responses.
 - Keep `.env`, SQLite databases and backups private.
-- Workspace APIs require authenticated sessions. Passwords use scrypt, sessions are revocable and expire after eight hours, login attempts are throttled, and sensitive changes generate audit events. MFA, SSO, password recovery, user-management UI, audit review UI, backup/restore drills and production hardening remain release blockers.
+- Workspace APIs require authenticated sessions. Passwords use scrypt, sessions are revocable and expire after eight hours, login attempts are throttled, and sensitive changes generate audit events. MFA, SSO, password recovery, user-management UI, audit retention/export tooling, backup/restore drills and production hardening remain release blockers.
 
 ## Documentation
 
