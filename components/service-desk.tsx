@@ -217,13 +217,13 @@ export default function ServiceDesk() {
         <div className="sidefoot mt-auto rounded-xl border border-white/[.07] bg-white/[.025] p-3">
           <div className="flex items-center gap-2 text-[10px]"><span className="dot" />Local workspace</div>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full w-[28%] rounded-full bg-emerald-500" /></div>
-          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 1.5</span><span>Local</span></div>
+          <div className="mt-1.5 flex justify-between text-[9px] text-slate-500"><span>Service Desk 2.2</span><span>Local</span></div>
         </div>
       </aside>
 
       <main className="main">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <div><div className="eyebrow mb-1">TÉCNICO PRO / WORKSPACE / SERVICE DESK</div><h1 className="text-[23px] font-semibold tracking-tight">Service Desk</h1><p className="mt-1 text-[11px] text-slate-500">Gestión de incidentes, solicitudes y actividad técnica.</p></div>
+          <div><div className="eyebrow mb-1">TÉCNICO PRO / WORKSPACE / SERVICE DESK</div><h1 className="text-[23px] font-semibold tracking-tight">Service Desk</h1><p className="mt-1 text-[11px] text-slate-500">Gestión de incidentes, solicitudes y actividad técnica.</p><p className="mt-1 text-[9px] text-slate-600">AI Assist envía la descripción del ticket y el contexto básico del activo al servicio Dify configurado.</p></div>
           <div className="flex items-center gap-2">
             <button className="action flex items-center gap-2" onClick={() => void loadTickets()}><RefreshCw size={13} />Actualizar</button>
             <button className="primary flex items-center gap-2" onClick={() => setShowCreate((value) => !value)}><Plus size={14} />Nuevo ticket</button>
@@ -232,7 +232,7 @@ export default function ServiceDesk() {
 
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[.045] px-4 py-3 text-[10px] text-emerald-100">
           <Check size={14} className="text-emerald-300" />Persistencia local activa · SQLite · Los cambios se guardan en tu equipo.
-          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 1.5</span>
+          <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 2.2</span>
         </div>
         {notice && <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-4 py-3 text-[11px] text-emerald-100">{notice}<button aria-label="Cerrar aviso" onClick={() => setNotice("")}><X size={14} /></button></div>}
         {error && <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[.06] px-4 py-3 text-[11px] text-rose-200"><AlertCircle size={14} />{error}<button className="ml-auto" onClick={() => setError("")}>Cerrar</button></div>}
