@@ -82,11 +82,11 @@ Open http://127.0.0.1:3000/login.
 8. If this is the first authenticated release, run `.\scripts\create-admin.ps1` in PowerShell to upgrade the passwordless seeded administrator or create the first admin.
 9. Run `npm run typecheck`, `npm run build`, then `npm run dev`.
 
-Do not run schema changes against valuable data without a verified backup. The 1.6 release adds session, login-attempt and audit tables; 1.7 adds user password metadata; 1.8 adds work orders; 2.0 adds knowledge articles.
+Do not run schema changes against valuable data without a verified backup. The 1.6 release adds session, login-attempt and audit tables; 1.7 adds user password metadata; 1.8 adds work orders.
 
 ## Database backup and restore
 
-Create a verified SQLite backup while the app is running:
+Stop the development server first so no other process can write to SQLite, then create a verified backup:
 
 ```powershell
 npm run db:backup
