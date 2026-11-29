@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
       where: { createdAt },
       include: { ticket: { select: { code: true } }, asset: { select: { assetTag: true, name: true } }, assignee: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
-      take: 5000,
+      take: 5001,
     }),
   ]);
   if (tickets.length > 5000 || workOrders.length > 5000) {
