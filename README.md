@@ -44,6 +44,7 @@ Técnico Pro is a local-first IT operations workspace in active development by *
 | Data Protection | SQLite integrity-checked backup and confirmed restore with SHA-256 metadata |
 | Knowledge Base | Searchable technical procedures, technician drafts and administrator publishing control |
 | Reports & Analytics | Date-filtered ITSM/SLA/work-order metrics and spreadsheet-safe CSV export |
+| Notifications | User-scoped inbox, unread counts and work-order assignment alerts |
 
 
 ## Local development

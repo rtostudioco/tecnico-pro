@@ -22,9 +22,10 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 - **IT Assets:** register equipment, asset tags, category, manufacturer/model/serial, customer assignment and lifecycle status (ADMIN writes).
 - **Ticket relationships:** associate a ticket with a registered customer and active IT asset. Asset ownership is checked; when only an asset is selected, its registered customer is linked automatically.
 - **Maintenance:** record preventive/corrective work against an asset, including date, description, technician/provider, optional cost and next due date.
-- **Work Orders:** plan preventive, corrective, installation, configuration and inspection tasks; link tickets/assets, assign technicians, set scheduled/due dates and track status through completion or cancellation.
+- **Work Orders:** plan preventive, corrective, installation, configuration and inspection tasks; link tickets/assets, assign technicians, set scheduled/due dates and track status through completion or cancellation. Assignments generate an in-app notification for the selected technician.
 - **Knowledge Base:** capture troubleshooting procedures and repeatable fixes. Technicians can create and edit their own drafts; administrators review, publish and archive articles. Technicians can read published articles and their own drafts.
 - **Reports & Analytics:** review ticket volumes by status/priority, overdue SLA exposure, work-order lifecycle, average elapsed resolution hours and maintenance costs. Choose a local date range and export up to 5,000 tickets and 5,000 work orders to CSV.
+- **Notifications:** receive in-app alerts when a work order is assigned or reassigned to your account. The bell refreshes periodically; items can be marked read individually or in bulk.
 - **SLA:** response/resolution targets use elapsed minutes. Business calendars, holidays and pause-on-wait rules are not supported yet.
 
 ## Recommended workflow
