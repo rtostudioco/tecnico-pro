@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { assertDatabaseIntegrity, createDatabaseBackup } from "./lib/database.mjs";
@@ -60,8 +61,9 @@ async function inspectDatabase(prisma) {
 }
 
 function runPrisma(args) {
-  const command = process.platform === "win32" ? "npx.cmd" : "npx";
-  execFileSync(command, ["prisma", ...args], { cwd: PROJECT_ROOT, stdio: "inherit", env: process.env });
+  const require = createRequire(import.meta.url);
+  const prismaCli = require.resolve("prisma");
+  execFileSync(process.execPath, [prismaCli, ...args], { cwd: PROJECT_ROOT, stdio: "inherit", env: process.env });
 }
 
 async function main() {
