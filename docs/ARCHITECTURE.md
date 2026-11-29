@@ -45,7 +45,7 @@ Internal knowledge articles are authored by authenticated users and default to D
 Local SQLite backup/restore tooling uses PRAGMA integrity checks, WAL checkpointing, timestamped copies and SHA-256 sidecar metadata. Restore requires an explicit confirmation flag and creates a pre-restore safety copy before replacing the active database. Off-device storage, encryption at rest and scheduled backup automation remain operator responsibilities.
 
 ## AI boundary
-Dify calls are server-side only. API keys must never use a `NEXT_PUBLIC_` prefix. AI outputs are advisory and require human review.
+Dify calls are server-side only through the ticket AI diagnosis endpoint. The server sends ticket subject, description and basic asset metadata to the configured Dify endpoint with a bounded timeout. API keys must never use a `NEXT_PUBLIC_` prefix. AI outputs are saved as internal observations, are advisory and require human review. Do not send sensitive data to an external Dify service without organizational authorization.
 
 ## Security limitations and release blockers
 MFA, SSO, self-service password recovery, audit retention/export tooling, advanced session/device management, automated security integration tests, deployment secret rotation, production HTTPS/proxy hardening and backup/restore drills remain outstanding. This branch is a security foundation, not a production security certification.
