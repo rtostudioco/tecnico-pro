@@ -65,9 +65,9 @@ export async function POST(request: NextRequest) {
         userId: ticket.assigneeId,
         type: "SLA_ALERT",
         title: overdue ? "SLA deadline exceeded" : "SLA deadline approaching",
-        message: \`\${ticket.code} · \${check.label} \${overdue ? "is overdue" : "is due within 30 minutes"}: \${ticket.subject}\`,
+        message: ticket.code + " · " + check.label + (overdue ? " is overdue: " : " is due within 30 minutes: ") + ticket.subject,
         link: "/tickets",
-        dedupeKey: \`sla:\${ticket.id}:\${check.kind}:\${check.dueAt.toISOString()}:\${phase}\`,
+        dedupeKey: "sla:" + ticket.id + ":" + check.kind + ":" + check.dueAt.toISOString() + ":" + phase,
       });
       if (notification) created += 1;
       else duplicates += 1;
