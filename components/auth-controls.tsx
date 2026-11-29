@@ -9,7 +9,13 @@ export default function AuthControls() {
   const [user, setUser] = useState<SessionUser | null>(null);
   useEffect(() => {
     fetch("/api/auth/session", { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : null)
+      .then((response) => {
+        if (response.status === 401 && !["/login", "/product", "/documentation"].includes(window.location.pathname)) {
+          window.location.assign("/login");
+          return null;
+        }
+        return response.ok ? response.json() : null;
+      })
       .then((payload) => setUser(payload?.user ?? null))
       .catch(() => setUser(null));
   }, []);
