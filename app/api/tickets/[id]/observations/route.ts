@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ObservationVisibility } from "@prisma/client";
 import { z } from "zod";
-import { requireApiUser } from "@/lib/auth";
+import { requireApiUser, writeAuditEvent } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -57,5 +57,6 @@ export async function POST(
     include: { author: { select: { id: true, name: true } } },
   });
 
+  await writeAuditEvent({ actorId: actor.id, action: "TICKET_OBSERVATION_ADDED", targetType: "Ticket", targetId: id, metadata: { visibility: observation.visibility } });
   return NextResponse.json({ observation }, { status: 201 });
 }
