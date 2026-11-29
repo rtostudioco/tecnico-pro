@@ -76,12 +76,7 @@ export async function PATCH(request: NextRequest) {
   const parsed = updateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
   const { id, ...changes } = parsed.data;
-  const target = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, active: true } });
-  if (!target) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
-
-  const nextRole = changes.role ?? target.role;
-  const nextActive = changes.active ?? target.active;
-  if (target.id === auth.user!.id && !nextActive) {
+  if (id === auth.user!.id && changes.active === false) {
     return NextResponse.json({ error: "CANNOT_DEACTIVATE_SELF", message: "No puedes desactivar tu propia cuenta." }, { status: 400 });
   }
   const passwordHashValue = changes.password ? await hashPassword(changes.password) : undefined;
