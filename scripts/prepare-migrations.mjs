@@ -62,7 +62,7 @@ async function inspectDatabase(prisma) {
 
 function runPrisma(args) {
   const require = createRequire(import.meta.url);
-  const prismaCli = require.resolve("prisma");
+  const prismaCli = require.resolve("prisma/build/index.js");
   execFileSync(process.execPath, [prismaCli, ...args], { cwd: PROJECT_ROOT, stdio: "inherit", env: process.env });
 }
 
