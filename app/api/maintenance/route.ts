@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireApiUser } from "@/lib/auth";
+import { requireApiUser, writeAuditEvent } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -48,5 +48,6 @@ export async function POST(request: NextRequest) {
     },
     include: { asset: { select: { id: true, name: true, assetTag: true, category: true, customer: { select: { name: true } } } } },
   });
+  await writeAuditEvent({ actorId: auth.user!.id, action: "MAINTENANCE_RECORDED", targetType: "MaintenanceRecord", targetId: record.id, metadata: { assetId: data.assetId } });
   return NextResponse.json({ record }, { status: 201 });
 }
