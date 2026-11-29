@@ -16,7 +16,10 @@
     "db:sla-backfill": "node prisma/backfill-sla.js",
     "db:create-admin": "node --env-file-if-exists=.env scripts/create-admin.mjs",
     "db:backup": "node --env-file-if-exists=.env scripts/backup-db.mjs",
-    "db:restore": "node --env-file-if-exists=.env scripts/restore-db.mjs"
+    "db:restore": "node --env-file-if-exists=.env scripts/restore-db.mjs",
+    "db:migrate": "node --env-file-if-exists=.env scripts/prepare-migrations.mjs",
+    "db:migrate:verify": "node scripts/verify-prisma-migration.mjs",
+    "test:db-migrations": "node --test scripts/prepare-migrations.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
