@@ -1,26 +1,49 @@
-# Técnico Pro
+<div align="center">
 
-**IT Operations & Intelligence Platform by RTO Studio.**
+![Técnico Pro — RTO Studio](public/tecnico-pro-cover.svg)
 
-Técnico Pro is a local-first IT service management platform for support teams and MSPs. It combines service operations, asset management, technical observations and AI-assisted diagnostics through Dify.
+# TÉCNICO PRO
 
-## Foundation 0.1.0
+### IT Operations & Intelligence Platform
 
-- Next.js 15 + React 19 + TypeScript
-- Tailwind CSS, Lucide icons and Anime.js motion
-- Prisma + SQLite data model
-- Server-side Dify adapter; API keys never reach the browser
-- Spanish-first interface
-- Wine / emerald / graphite / blue visual identity
+**Service management · Asset intelligence · Operational control**
 
-## Requirements
+[Product overview](https://github.com/rtostudioco/tecnico-pro/tree/feature/itsm-ticket-asset-link-maintenance-1.4/app/product) · [Documentation](docs/USER-GUIDE.md) · [Installation](docs/INSTALLATION.md) · [Releases](https://github.com/rtostudioco/tecnico-pro/releases)
 
-- Node.js 20.9+
-- npm 10+
+</div>
 
-## Windows quick start
+---
 
-Open PowerShell in the repository root:
+Técnico Pro is a local-first IT operations workspace in active development by **RTO Studio**. It is designed to connect service desk workflows, customer records, IT assets and technician activity, with optional AI-assisted diagnostics.
+
+> **Development status:** this repository contains a working development foundation, not a production-certified release. The landing page's dashboard artwork uses illustrative sample values. Check the release plan for platform availability.
+
+## Product foundation
+
+- Next.js 15, React 19 and TypeScript.
+- Tailwind CSS, Lucide icons and Anime.js dependency for motion work.
+- Prisma ORM with SQLite for local development persistence.
+- Server-side Dify adapter; API keys never reach the browser.
+- Spanish-first workspace with a wine / emerald / graphite / blue visual identity.
+- Product overview at `/product`; documentation hub at `/documentation`.
+
+## Workspace modules
+
+| Area | Current development scope |
+|---|---|
+| Command Center | Operational overview and activity visualization |
+| Service Desk | Ticket intake, queue, status, priority, assignment and internal observations |
+| Customers | Customer directory and contact records |
+| IT Assets | Equipment registry, customer assignment and lifecycle status |
+| SLA | Response and resolution targets based on elapsed time |
+| AI Intelligence | Optional Dify diagnostic adapter; technician review required |
+| Work Orders, Maintenance, Knowledge Base, Reports | Product roadmap / implementation in progress |
+
+## Local development
+
+Requirements: Node.js 20.9+ (Node 22 LTS recommended), npm 10+ and Git.
+
+### Windows (PowerShell)
 
 ```powershell
 Copy-Item .env.example .env
@@ -30,43 +53,60 @@ npx prisma db push
 npm run dev
 ```
 
-Open http://localhost:3000. Health endpoint: http://localhost:3000/api/health.
+### Linux
 
-## Dify configuration
-
-Set `DIFY_BASE_URL` and `DIFY_DIAGNOSTIC_API_KEY` in the server-side `.env` file. The endpoint `POST /api/ai/diagnostic` validates input, calls Dify from the server, and marks every response as requiring technician review. Never prefix Dify secrets with `NEXT_PUBLIC_`.
-
-## Service Desk 1.0 (local development)
-
-The first operational module is available at `/service-desk`:
-
-- Create and list tickets in SQLite.
-- Search by ticket code, subject, description or customer; filter by status and priority.
-- Assign seeded demo technicians and update status or priority.
-- Add internal observations and review ticket activity history.
-- Seed clearly labelled demo customers, technicians and tickets with `npm run db:seed`.
-
-After the initial database setup, run:
-
-```powershell
-npm run db:seed
+```bash
+cp .env.example .env
+npm install
+npx prisma generate
+npx prisma db push
 npm run dev
 ```
 
-The ticket and technician APIs are intentionally blocked when `NODE_ENV=production`. Authentication, authorization, rate limiting and production audit controls must be implemented before enabling these endpoints in a deployed environment.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Product overview: [http://127.0.0.1:3000/product](http://127.0.0.1:3000/product).
 
-## Product modules
+See [Local installation](docs/INSTALLATION.md) before changing an existing database. Back up SQLite before schema changes.
 
-Command Center, Service Desk, Work Orders, IT Assets, Maintenance, Customers, Technicians, TP Intelligence Center, Knowledge Base, Reports, Billing and Administration.
+## Platform availability
 
-## Product principles
+| Platform | Current support | Downloadable native installer |
+|---|---|---|
+| Windows | Local Node.js + SQLite runtime; PWA after HTTPS deployment | Not published yet |
+| Linux | Local Node.js + SQLite runtime; PWA after HTTPS deployment | Not published yet |
+| Android | PWA installation path after HTTPS deployment | APK/AAB not published yet |
+
+The [release plan](docs/RELEASE-PLAN.md) defines the acceptance criteria for desktop and Android packages. GitHub Releases is the authoritative location for real downloadable artifacts; no placeholder installers are advertised.
+
+## Dify configuration
+
+Set `DIFY_BASE_URL` and `DIFY_DIAGNOSTIC_API_KEY` in the server-side `.env` file. Never prefix Dify secrets with `NEXT_PUBLIC_`. AI output is advisory and must be reviewed by a technician.
+
+## Quality checks
+
+```bash
+npx prisma generate
+npm run typecheck
+npm run build
+```
+
+A GitHub Actions quality workflow checks the type system and production build on Ubuntu and Windows.
+
+## Security and product principles
 
 - Human approval for consequential actions.
 - AI suggestions must be explainable and reviewed by a technician.
-- Auditability and data minimization.
-- Core workflows remain usable when Dify is offline.
-- Demo dashboard metrics are illustrative, not live operational data.
+- Local data stays local by default; offline support must never cache ticket, customer or asset API responses.
+- Keep `.env`, SQLite databases and backups private.
+- Development APIs are not safe to expose publicly. Authentication, authorization, rate limiting, audit logging, backup/restore and production hardening are release blockers.
 
-## Status
+## Documentation
 
-Foundation 0.1.0 + Service Desk 1.0 — dashboard foundation, SQLite ticket CRUD, technician assignment, internal observations and ticket activity history. The dashboard metrics remain illustrative. Authentication, role-based authorization, automated tests and production hardening remain pending.
+- [User guide](docs/USER-GUIDE.md)
+- [Installation](docs/INSTALLATION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Platform and release plan](docs/RELEASE-PLAN.md)
+- [Release checklist](docs/RELEASE-CHECKLIST.md)
+
+---
+
+**RTO Studio** · IT that Works_Systems that Scale
