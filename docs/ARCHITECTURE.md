@@ -39,4 +39,4 @@ SQLite is the local source of truth. Customers own assets; tickets may reference
 Dify calls are server-side only. API keys must never use a `NEXT_PUBLIC_` prefix. AI outputs are advisory and require human review.
 
 ## Security limitations and release blockers
-MFA, SSO, password recovery, user-management UI, audit review/retention tooling, session/device management, automated security integration tests, deployment secret rotation, production HTTPS/proxy hardening and backup/restore drills remain outstanding. This branch is a security foundation, not a production security certification.
+MFA, SSO, self-service password recovery, audit retention/export tooling, advanced session/device management, automated security integration tests, deployment secret rotation, production HTTPS/proxy hardening and backup/restore drills remain outstanding. This branch is a security foundation, not a production security certification.
