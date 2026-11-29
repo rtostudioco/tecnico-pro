@@ -4,6 +4,7 @@ import AuthControls from "@/components/auth-controls";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000"),
   title: "Técnico Pro | IT Operations & Intelligence",
   description: "Plataforma local-first de operaciones tecnológicas e inteligencia de soporte de RTO Studio.",
   applicationName: "Técnico Pro",
