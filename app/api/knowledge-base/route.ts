@@ -18,7 +18,11 @@ const articleFields = {
 const createSchema = z.object(articleFields);
 const updateSchema = z.object({
   id: z.string().min(1),
-  ...articleFields,
+  title: articleFields.title.optional(),
+  summary: articleFields.summary.optional(),
+  content: articleFields.content.optional(),
+  category: articleFields.category.optional(),
+  tags: articleFields.tags.optional(),
   status: z.nativeEnum(KnowledgeArticleStatus).optional(),
 }).refine((data) => Object.keys(data).some((key) => key !== "id"), {
   message: "Specify at least one article field to update.",
