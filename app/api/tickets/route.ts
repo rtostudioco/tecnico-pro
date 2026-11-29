@@ -57,6 +57,7 @@ export async function GET(request: NextRequest) {
     },
     include: {
       customer: { select: { id: true, name: true, company: true } },
+      asset: { select: { id: true, name: true, assetTag: true, category: true } },
       assignee: { select: { id: true, name: true, email: true } },
       _count: { select: { observations: true } },
     },
@@ -105,6 +106,7 @@ export async function POST(request: NextRequest) {
     },
     include: {
       customer: { select: { id: true, name: true, company: true } },
+      asset: { select: { id: true, name: true, assetTag: true, category: true } },
       assignee: { select: { id: true, name: true, email: true } },
       _count: { select: { observations: true } },
     },
