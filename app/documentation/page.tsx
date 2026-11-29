@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./documentation.css";
 import { ArrowDownToLine, ArrowLeft, ArrowUpRight, BookOpen, Code2, Database, Github, Smartphone, Terminal, Monitor } from "lucide-react";
 
 const guides = [
