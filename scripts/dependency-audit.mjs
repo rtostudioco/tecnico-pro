@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 
-const result = spawnSync("npm", ["audit", "--json"], { encoding: "utf8", windowsHide: true });
+const result = spawnSync("npm", ["audit", "--json"], { encoding: "utf8", windowsHide: true, shell: process.platform === "win32" });
 let report;
 try {
   report = JSON.parse(result.stdout || "{}");
