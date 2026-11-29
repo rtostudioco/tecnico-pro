@@ -7,7 +7,7 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 ## Sign-in and access
 
 - Open `/login` and sign in with the administrator or technician account created by the workspace administrator.
-- Sessions are stored server-side and represented in the browser by an HttpOnly cookie. The session expires after eight hours; use the identity control in the top-right corner to sign out.
+- Sessions are stored server-side and represented in the browser by an HttpOnly cookie. The session expires after eight hours; use the identity control in the top-right corner to sign out or change your password. Changing a password revokes other active sessions.
 - There is no public sign-up. Administrators create accounts and can reset passwords from `/users`; no self-service password recovery is available. Do not share credentials.
 - **ADMIN:** full workspace access, including customer and asset registry changes.
 - **TECHNICIAN:** access to operational data, ticket handling and maintenance records. Customer and asset registry writes, user management and audit review are restricted to administrators.
