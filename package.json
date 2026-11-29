@@ -11,7 +11,8 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "db:seed": "node prisma/seed.js",
-    "db:sla-backfill": "node prisma/backfill-sla.js"
+    "db:sla-backfill": "node prisma/backfill-sla.js",
+    "db:create-admin": "node --env-file=.env scripts/create-admin.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
