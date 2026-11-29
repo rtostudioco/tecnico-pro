@@ -29,7 +29,6 @@ jobs:
         run: npm install
       - name: Inventory dependency advisories
         run: node scripts/dependency-audit.mjs
-        continue-on-error: true
       - name: Generate Prisma client
         run: npx prisma generate
       - name: Push CI database schema
