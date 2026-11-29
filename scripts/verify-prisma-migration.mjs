@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { PrismaClient } from "@prisma/client";
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required to verify the Prisma migration baseline.");
@@ -17,9 +18,10 @@ if (!databaseFile) throw new Error("Could not resolve the active SQLite database
 // Prisma resolves SQLite URLs relative to prisma/schema.prisma; use the
 // actual path reported by SQLite so the diff command checks the same file.
 const absoluteDatabaseUrl = "file:" + databaseFile.replace(/\\/g, "/");
-const command = process.platform === "win32" ? "npx.cmd" : "npx";
-const output = execFileSync(command, [
-  "prisma", "migrate", "diff",
+const require = createRequire(import.meta.url);
+const prismaCli = require.resolve("prisma");
+const output = execFileSync(process.execPath, [
+  prismaCli, "migrate", "diff",
   "--from-url", absoluteDatabaseUrl,
   "--to-schema-datamodel", "prisma/schema.prisma",
   "--script",
