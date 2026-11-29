@@ -14,6 +14,7 @@ A release must not be published until all applicable items are verified.
 - [ ] ADMIN/TECHNICIAN role permissions are verified, including forbidden customer/asset writes by technicians.
 - [ ] Login throttling and same-origin mutation checks are verified.
 - [ ] Audit events cover authentication and sensitive business operations; admin-only audit API is verified.
+- [ ] Notification API returns only the authenticated user’s records; mark-read endpoints reject cross-user IDs and links cannot navigate off-origin.
 - [ ] Rate limits, audit retention, error handling and backup/restore are verified.
 - [ ] Dify secret remains server-only and AI output requires human review.
 - [ ] PWA manifest and offline fallback verified over HTTPS.
