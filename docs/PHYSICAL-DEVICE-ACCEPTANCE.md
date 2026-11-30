@@ -37,7 +37,7 @@ Record the Windows edition/build, installer filename, and the locally calculated
 - [ ] No default/shared administrator password is exposed.
 - [ ] First administrator can be provisioned using a documented supported flow.
 
-**Important current limitation:** the desktop release notes identify first-run administrator onboarding UI as outstanding. If the installed app has no supported way to create the first administrator, record this as a release blocker. Do not guess credentials, edit the SQLite database manually, or ship with a shared default account.
+**First-run check:** this branch now includes a desktop-only one-time administrator setup screen. Verify that a fresh install opens it, that it accepts a valid strong password, that the resulting administrator can sign in, and that a second visit redirects to login. If the screen is missing or the flow fails, record it as a release blocker. Do not guess credentials, edit the SQLite database manually, or ship with a shared default account.
 
 ## Data persistence and restart
 
