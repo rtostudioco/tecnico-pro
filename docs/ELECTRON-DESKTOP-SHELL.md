@@ -7,6 +7,7 @@
 - SQLite lives in Electron's userData directory, never beside the executable.
 - Per-install AUTH_SECRET and CRON_SECRET values are generated once and stored under userData with restrictive POSIX permissions where supported.
 - The renderer uses context isolation, sandboxing, web security, and no Node integration or privileged preload bridge.
+- Electron retries a genuine loopback `EADDRINUSE` server-bind collision up to three total launch attempts, choosing a fresh ephemeral port each time. Database bootstrap runs once before the retry loop; migration or readiness failures are not retried as port collisions.
 - External window navigation is denied; only HTTPS and mailto links are handed to the operating system.
 - Packaged desktop startup now runs a database bootstrap before launching Next.js. It creates and hashes a pre-migration SQLite backup, applies the versioned Prisma migration workflow, and opens the application only when migration execution succeeds.
 - If migration execution fails, the bootstrap verifies the backup SHA-256, restores the previous database, removes SQLite sidecars, and checks SQLite integrity before reporting a recoverable startup failure.
