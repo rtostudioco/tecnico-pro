@@ -1,65 +1,106 @@
 <div align="center">
 
-![Técnico Pro — RTO Studio](public/tecnico-pro-cover.svg)
+<img src="public/tecnico-pro-cover.svg" alt="Técnico Pro — RTO Studio" width="100%" />
 
 # TÉCNICO PRO
 
-### IT Operations & Intelligence Platform
+### IT OPERATIONS, SERVICE MANAGEMENT & INTELLIGENCE
 
-**Service management · Asset intelligence · Operational control**
+**One workspace for service desk operations, assets, field work and technical knowledge.**
 
-[Product overview](https://github.com/rtostudioco/tecnico-pro/tree/feature/itsm-ticket-asset-link-maintenance-1.4/app/product) · [Documentation](docs/USER-GUIDE.md) · [Installation](docs/INSTALLATION.md) · [Releases](https://github.com/rtostudioco/tecnico-pro/releases)
+[Product overview](app/product) · [User guide](docs/USER-GUIDE.md) · [Installation](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Release plan](docs/RELEASE-PLAN.md)
+
+<br />
+
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
+![Electron](https://img.shields.io/badge/Desktop-Electron-47848F?logo=electron&logoColor=white)
+![License](https://img.shields.io/badge/License-Pending-lightgrey)
 
 </div>
 
 ---
 
-Técnico Pro is a local-first IT operations workspace in active development by **RTO Studio**. It is designed to connect service desk workflows, customer records, IT assets and technician activity, with optional AI-assisted diagnostics.
+## The product
 
-> **Development status:** this repository contains a working development foundation, not a production-certified release. The landing page's dashboard artwork uses illustrative sample values. Check the release plan for platform availability.
+**Técnico Pro** is a local-first IT service management workspace developed by **RTO Studio**. It brings day-to-day technical operations into one coherent system: service requests, customers, IT assets, work orders, maintenance, knowledge, security and operational reporting.
 
-## Product foundation
+The goal is practical: give small and growing IT teams a clear operational picture, traceable work and safer workflows — without making a cloud service mandatory for core local use.
 
-- Next.js 15, React 19 and TypeScript.
-- Tailwind CSS, Lucide icons and Anime.js dependency for motion work.
-- Prisma ORM with SQLite for local development persistence.
-- Server-side Dify adapter; API keys never reach the browser.
-- Spanish-first workspace with a wine / emerald / graphite / blue visual identity.
-- Product overview at `/product`; documentation hub at `/documentation`.
+> **Project status:** active development. The repository includes a working application foundation and an evolving Windows/Linux desktop packaging path. CI installer candidates are experimental, unsigned artifacts; no production release is currently published. The product overview contains illustrative sample data where indicated.
 
-## Workspace modules
+## At a glance
 
-| Area | Current development scope |
+| Capability | What it covers |
 |---|---|
-| Command Center | Operational overview and activity visualization |
-| Service Desk | Ticket intake, queue, status, priority, assignment and internal observations |
-| Work Orders | Schedule, assign and track preventive/corrective field work linked to tickets and assets |
-| Customers | Customer directory and contact records |
-| IT Assets | Equipment registry, customer assignment and lifecycle status |
-| SLA | Response and resolution targets based on elapsed time |
-| AI Intelligence | Optional per-ticket Dify diagnostic assistance; server-side only and technician review required |
-| Maintenance | Preventive/corrective history linked to IT assets |
-| Security & Identity | Sign-in, database-backed sessions, ADMIN/TECHNICIAN access and audit events |
-| User Management | Admin provisioning, role assignment, account status and password reset with session revocation |
-| Data Protection | SQLite integrity-checked backup and confirmed restore with SHA-256 metadata |
-| Knowledge Base | Searchable technical procedures, technician drafts and administrator publishing control |
-| Reports & Analytics | Date-filtered ITSM/SLA/work-order metrics and spreadsheet-safe CSV export |
-| Notifications | User-scoped inbox, unread counts and work-order assignment alerts |
+| **Command Center** | Operational overview, workload and recent activity |
+| **Service Desk** | Ticket intake, queues, priorities, assignment, status and internal notes |
+| **Work Orders** | Preventive/corrective field work linked to tickets and assets |
+| **Customers** | Customer directory and contact records |
+| **IT Assets** | Equipment inventory, customer assignment and lifecycle status |
+| **SLA** | Response and resolution targets based on elapsed time |
+| **Maintenance** | Asset maintenance history and service traceability |
+| **Knowledge Base** | Searchable procedures, technician drafts and administrator publishing |
+| **Reports & Analytics** | Date-filtered ITSM/SLA/work-order metrics and spreadsheet-safe CSV export |
+| **Notifications** | User-scoped inbox, unread counts and assignment alerts |
+| **Security & Identity** | Admin/technician roles, database-backed sessions and audit events |
+| **Data Protection** | SQLite integrity checks, backups and confirmed restore workflow |
+| **AI Intelligence** | Optional Dify-assisted ticket diagnostics; suggestions remain subject to technician review |
 
+## Product preview
 
-## Local development
+The repository currently includes a designed product cover and an in-app product overview:
 
-Requirements: Node.js 22.9+ (Node 22 or 24 LTS recommended), npm 10+ and Git.
+- [Open the product overview](app/product)
+- [Browse the product UI and documentation](docs/USER-GUIDE.md)
 
-### Windows (PowerShell)
+**Application screenshots:** real screenshots of the running authenticated workspace will be added after the current desktop validation cycle. The cover artwork is a brand visual, not a screenshot of live application data.
+
+## Technology
+
+| Layer | Stack |
+|---|---|
+| Application | Next.js 15, React 19, TypeScript |
+| UI | Tailwind CSS, Lucide icons, Anime.js |
+| Data | Prisma ORM 6, SQLite |
+| AI integration | Server-side Dify adapter |
+| Desktop runtime | Electron 45, local Next.js server |
+| Installer pipeline | electron-builder, Windows NSIS, Linux AppImage and Debian |
+| Quality | TypeScript checks, application build, Electron tests, SQLite bootstrap and rollback integration tests |
+
+Dify is an optional external service. Técnico Pro does not expose Dify credentials to the browser, and AI output is advisory — a technician remains responsible for decisions and actions.
+
+## Architecture & desktop runtime
+
+The desktop shell supervises a local Next.js server bound to loopback. The packaged application stores its SQLite database and generated runtime secrets in the operating system's application-data directory, rather than beside the executable.
+
+The desktop bootstrap is designed to:
+
+1. Create a pre-migration SQLite backup.
+2. Apply versioned Prisma migrations.
+3. Verify the database and backup integrity.
+4. Restore the pre-migration database if a migration fails.
+5. Start the local server only after a successful bootstrap.
+6. Authenticate the readiness probe with a per-launch token.
+7. Shut down the child server through a bounded graceful/forced lifecycle.
+
+Read the [desktop shell engineering notes](docs/ELECTRON-DESKTOP-SHELL.md) for implementation details and current release blockers.
+
+## Run locally
+
+**Requirements:** Node.js 22.9+ (Node 22 or 24 LTS recommended), npm 10+ and Git.
+
+### Windows — PowerShell
 
 ```powershell
 Copy-Item .env.example .env
 npm install
 npx prisma generate
 npx prisma db push
-# Configure AUTH_SECRET and create the first administrator.
-# See docs/INSTALLATION.md for the secure bootstrap steps.
+# Configure AUTH_SECRET and bootstrap the first administrator.
+# Follow docs/INSTALLATION.md for the secure setup.
 npm run dev
 ```
 
@@ -70,56 +111,61 @@ cp .env.example .env
 npm install
 npx prisma generate
 npx prisma db push
-# Configure AUTH_SECRET and bootstrap the administrator.
-# See docs/INSTALLATION.md for the secure bootstrap steps.
+# Configure AUTH_SECRET and bootstrap the first administrator.
+# Follow docs/INSTALLATION.md for the secure setup.
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Product overview: [http://127.0.0.1:3000/product](http://127.0.0.1:3000/product).
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000).
 
-See [Local installation](docs/INSTALLATION.md) before changing an existing database. Back up SQLite before schema changes.
-
-## Platform availability
-
-| Platform | Current support | Downloadable native installer |
-|---|---|---|
-| Windows | Local Node.js + SQLite runtime; PWA after HTTPS deployment | Not published yet |
-| Linux | Local Node.js + SQLite runtime; PWA after HTTPS deployment | Not published yet |
-| Android | PWA installation path after HTTPS deployment | APK/AAB not published yet |
-
-The [release plan](docs/RELEASE-PLAN.md) defines the acceptance criteria for desktop and Android packages. GitHub Releases is the authoritative location for real downloadable artifacts; no placeholder installers are advertised.
-
-## Dify configuration
-
-Set `DIFY_BASE_URL` and `DIFY_DIAGNOSTIC_API_KEY` in the server-side `.env` file. Never prefix Dify secrets with `NEXT_PUBLIC_`. AI output is advisory and must be reviewed by a technician.
+> Back up an existing SQLite database before schema changes. Do not use `prisma db push` against an existing production database. Follow the documented migration and restore procedures.
 
 ## Quality checks
 
 ```bash
-npx prisma generate
 npm run typecheck
 npm run build
+npm run test:electron
+npm run test:desktop-bootstrap
 ```
 
-A GitHub Actions quality workflow checks the type system and production build on Ubuntu and Windows.
+The GitHub Actions quality gate runs on Windows and Ubuntu. Desktop installer candidates are built and smoke-tested on their respective runner platforms. Passing CI does not replace interactive installation, first-run, upgrade and restart testing on physical target machines.
 
-## Security and product principles
+## Security principles
 
-- Human approval for consequential actions.
-- AI suggestions must be explainable and reviewed by a technician.
-- Local data stays local by default; offline support must never cache ticket, customer or asset API responses.
-- Use `npm run db:backup` regularly and store encrypted copies off-device. Restore only with the documented confirmation and safety-copy workflow.
-- Keep `.env`, SQLite databases and backups private.
-- Workspace APIs require authenticated sessions. Passwords use scrypt, sessions are revocable and expire after eight hours, login attempts are throttled, and sensitive changes generate audit events. MFA, SSO, self-service password recovery, audit retention/export tooling, backup/restore drills and production hardening remain release blockers.
+- Human approval for consequential operations.
+- AI recommendations are advisory and reviewed by a technician.
+- Dify credentials remain server-side; never use a `NEXT_PUBLIC_` variable for secrets.
+- Keep `.env`, SQLite databases, backups and customer information private.
+- Workspace APIs require authenticated sessions; passwords use scrypt, sessions are revocable and expire, login attempts are throttled, and sensitive changes create audit events.
+- Offline support must not cache ticket, customer or asset API responses.
+
+MFA, SSO, self-service password recovery, audit retention/export tooling, production backup drills and final desktop hardening remain release blockers.
 
 ## Documentation
 
+- [Documentation hub](docs/wiki/README.md)
 - [User guide](docs/USER-GUIDE.md)
-- [Installation](docs/INSTALLATION.md)
+- [Installation guide](docs/INSTALLATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Desktop shell](docs/ELECTRON-DESKTOP-SHELL.md)
 - [Platform and release plan](docs/RELEASE-PLAN.md)
 - [Release checklist](docs/RELEASE-CHECKLIST.md)
 
----
+## Roadmap
 
-**RTO Studio** · IT that Works_Systems that Scale
+- [x] Local-first web application foundation
+- [x] Core ITSM modules and operational workflows
+- [x] SQLite backup, integrity and restore safeguards
+- [x] Electron desktop bootstrap and authenticated readiness
+- [x] Windows/Linux CI packaging pipeline
+- [ ] Complete Windows silent install/start/uninstall validation
+- [ ] Physical-device installation, first-run and upgrade testing
+- [ ] Code signing and trusted distribution
+- [ ] First-run administrator onboarding and release hardening
+
+## About
+
+Built by **RTO Studio** — *IT that Works_Systems that Scale*.
+
+Técnico Pro is under active development. Licensing and public distribution terms will be defined before the first production release.
