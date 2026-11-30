@@ -8,6 +8,7 @@
 - Per-install AUTH_SECRET and CRON_SECRET values are generated once and stored under userData with restrictive POSIX permissions where supported.
 - The renderer uses context isolation, sandboxing, web security, and no Node integration or privileged preload bridge.
 - Electron retries a genuine loopback `EADDRINUSE` server-bind collision up to three total launch attempts, choosing a fresh ephemeral port each time. Database bootstrap runs once before the retry loop; migration or readiness failures are not retried as port collisions.
+- On quit, Electron waits up to five seconds for the local server to exit after a graceful termination request, then escalates to forced termination and waits up to two more seconds. Startup is allowed to finish or abort safely before Electron exits, preventing a quit/startup race from leaving a newly spawned server behind.
 - External window navigation is denied; only HTTPS and mailto links are handed to the operating system.
 - Packaged desktop startup now runs a database bootstrap before launching Next.js. It creates and hashes a pre-migration SQLite backup, applies the versioned Prisma migration workflow, and opens the application only when migration execution succeeds.
 - If migration execution fails, the bootstrap verifies the backup SHA-256, restores the previous database, removes SQLite sidecars, and checks SQLite integrity before reporting a recoverable startup failure.
@@ -39,9 +40,9 @@ The package command copies the official Electron runtime and the staged app into
 ## Remaining release blockers
 
 - No installer, code signing, auto-update, first-admin onboarding UI, or Android package is included.
-- Windows ACL hardening for `runtime-secrets.json` is implemented and covered by cross-platform unit tests plus a Windows-only verification of the resulting file ACL; the Windows CI check must remain green before release.
+- Windows ACL hardening for `runtime-secrets.json` is implemented and covered by cross-platform unit tests plus a Windows-only verification of the resulting file ACL. Windows may serialize the local Administrator account SID as the SDDL alias `LA`; the test accounts for that representation. The Windows CI check must remain green before release.
 - CI runs a bootstrap integration test against the staged desktop bundle. It verifies clean bootstrap, versioned migrations, data persistence across a second bootstrap, and recovery from a deliberately failing migration. It does not launch the Electron GUI or a signed installer.
-- A clean-install, upgrade, restart, and rollback test on actual Windows and Linux machines remains mandatory before release.
+- Automated lifecycle tests cover graceful shutdown, forced termination, and an unresponsive child process. A clean-install, upgrade, restart, and rollback test on actual Windows and Linux machines remains mandatory before release.
 - Do not use this as a production desktop release until those checks and a review of the migration path have passed.
 
 
