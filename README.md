@@ -46,6 +46,7 @@ The goal is practical: give small and growing IT teams a clear operational pictu
 | **Reports & Analytics** | Date-filtered ITSM/SLA/work-order metrics and spreadsheet-safe CSV export |
 | **Notifications** | User-scoped inbox, unread counts and assignment alerts |
 | **Security & Identity** | Admin/technician roles, database-backed sessions and audit events |
+| **Desktop First Run** | One-time administrator setup for fresh packaged desktop installations |
 | **Data Protection** | SQLite integrity checks, backups and confirmed restore workflow |
 | **AI Intelligence** | Optional Dify-assisted ticket diagnostics; suggestions remain subject to technician review |
 
@@ -140,7 +141,7 @@ The GitHub Actions quality gate runs on Windows and Ubuntu. Desktop installer ca
 - Workspace APIs require authenticated sessions; passwords use scrypt, sessions are revocable and expire, login attempts are throttled, and sensitive changes create audit events.
 - Offline support must not cache ticket, customer or asset API responses.
 
-MFA, SSO, self-service password recovery, audit retention/export tooling, production backup drills and final desktop hardening remain release blockers.
+MFA, SSO, self-service password recovery, audit retention/export tooling, production backup drills and physical validation of the new desktop first-run flow remain release blockers.
 
 ## Documentation
 
@@ -165,7 +166,8 @@ MFA, SSO, self-service password recovery, audit retention/export tooling, produc
 - [x] Windows CI silent install/start/uninstall validation
 - [ ] Physical-device installation, first-run and upgrade testing
 - [ ] Code signing and trusted distribution
-- [ ] First-run administrator onboarding and release hardening
+- [x] Desktop-only first-run administrator onboarding flow implemented
+- [ ] Physical first-run validation and release hardening
 
 ## About
 
