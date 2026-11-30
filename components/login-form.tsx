@@ -15,10 +15,27 @@ export default function LoginForm() {
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST", headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ email, password }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message ?? "No fue posible iniciar sesión.");
+
+      // Do not navigate into a protected page until Chromium confirms that it
+      // stored and returned the HttpOnly session cookie.
+      const sessionResponse = await fetch("/api/auth/session", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!sessionResponse.ok) {
+        throw new Error("La contraseña fue aceptada, pero el navegador no conservó la sesión. Cierra y vuelve a abrir Técnico Pro; si persiste, contacta soporte.");
+      }
+      const sessionPayload = await sessionResponse.json().catch(() => ({}));
+      if (!sessionPayload.user) {
+        throw new Error("No se pudo verificar la sesión. Inténtalo de nuevo.");
+      }
       const params = new URLSearchParams(window.location.search);
       const next = params.get("next") ?? "/";
       const destination = new URL(next, window.location.origin);
