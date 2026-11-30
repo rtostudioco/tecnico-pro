@@ -40,6 +40,7 @@ await fs.writeFile(
   }, null, 2) + "\n",
   "utf8",
 );
+await fs.rm(output, { recursive: true, force: true });
 await fs.mkdir(output, { recursive: true });
 
 const cli = path.join(root, "node_modules", "electron-builder", "cli.js");
