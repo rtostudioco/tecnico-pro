@@ -35,7 +35,7 @@ npm run desktop:package
 npm run test:desktop-bootstrap
 ```
 
-The package command copies the official Electron runtime and the staged app into a host-OS unpacked bundle, checks the required runtime files, and executes the copied Electron binary with `--version` to verify that the packaged executable starts on the CI host. CI runs it on Windows and Ubuntu. This is a binary smoke test, not an application-window launch, signed installer, or production release.
+The package command copies the official Electron runtime and the staged app into a host-OS unpacked bundle, then launches the packaged application in a bounded CI smoke mode. The app runs its protected database bootstrap, starts the local Next.js server, validates the token-authenticated `/api/health` response, and exits through the normal server-shutdown lifecycle. Linux CI adds `--no-sandbox` only to this headless runner invocation because hosted runners do not configure Electron's setuid sandbox helper; this flag is not part of the user launch configuration. CI runs the smoke test on Windows and Ubuntu. It validates packaged application startup and server readiness, but does not create or inspect the visible application window, signed installer, or production release.
 
 ## Remaining release blockers
 
