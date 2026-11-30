@@ -5,8 +5,8 @@ A platform is marked Available only after a build artifact is produced and verif
 
 | Platform | Current path | Native package status |
 |---|---|---|
-| Windows | Local Node.js + SQLite runtime; PWA after HTTPS deployment | EXE/MSI not published |
-| Linux | Local Node.js + SQLite runtime; PWA after HTTPS deployment | AppImage/DEB/RPM not published |
+| Windows | Local Node.js + SQLite runtime; PWA after HTTPS deployment | NSIS EXE candidate built and install/start/uninstall-smoke-tested in CI; unsigned, not published |
+| Linux | Local Node.js + SQLite runtime; PWA after HTTPS deployment | AppImage and DEB candidates built and launch-smoke-tested in CI; unsigned, not published |
 | Android | PWA after secure HTTPS deployment and authentication | APK/AAB not published |
 
 ## Functional milestones
@@ -29,12 +29,13 @@ A platform is marked Available only after a build artifact is produced and verif
 - 2.5 Desktop Distribution Architecture: Electron selected as the initial desktop shell; loopback-only Next.js server, OS userData database location, hardened renderer, and versioned migration/rollback requirements documented.
 - 2.6 Desktop Runtime Preflight: automated checks for standalone build assets, loopback-only binding, absolute SQLite paths, valid ports, and non-placeholder per-install secrets. This is a safety gate, not an Electron runtime or installer.
 - 2.7 Prisma Migration Baseline: committed SQLite baseline, conservative legacy-schema adoption with a verified pre-adoption backup, drift rejection, and CI verification that deployed migrations match the Prisma data model.
-- 2.8 Electron Desktop Shell: hardened Electron main/preload, supervised loopback Next.js standalone process, per-install secrets, userData SQLite location, and host-OS unpacked package smoke builds. Migration orchestration and installers remain outstanding.
+- 2.8 Electron Desktop Shell: hardened Electron main/preload, supervised loopback Next.js standalone process, per-install secrets, userData SQLite location, and host-OS unpacked package smoke builds.
+- 2.9 Protected Desktop Bootstrap & Installer Candidates: versioned Prisma migration orchestration with pre-migration backup and verified rollback; Windows NSIS and Linux AppImage/DEB candidates; CI install/start/uninstall smoke coverage on Windows and packaged launch checks on Linux. Candidates remain unsigned and unpublished.
 
 ## Distribution stages
 
 1. **Web/PWA:** manifest, install metadata and safe offline fallback. Dynamic APIs and SQLite-backed data are never cached by the service worker.
-2. **Desktop:** Electron is the selected first packaging direction. Follow [DESKTOP-DISTRIBUTION-ARCHITECTURE.md](./DESKTOP-DISTRIBUTION-ARCHITECTURE.md), [DESKTOP-RUNTIME-PREFLIGHT.md](./DESKTOP-RUNTIME-PREFLIGHT.md), and [PRISMA-MIGRATIONS.md](./PRISMA-MIGRATIONS.md). Build and test Windows and Linux artifacts separately. The current Electron shell milestone produces unpacked CI smoke packages only; it is not a signed installer or release.
+2. **Desktop:** Electron is the selected first packaging direction. Follow [DESKTOP-DISTRIBUTION-ARCHITECTURE.md](./DESKTOP-DISTRIBUTION-ARCHITECTURE.md), [DESKTOP-RUNTIME-PREFLIGHT.md](./DESKTOP-RUNTIME-PREFLIGHT.md), and [PRISMA-MIGRATIONS.md](./PRISMA-MIGRATIONS.md). Build and test Windows and Linux artifacts separately. The current desktop pipeline produces unsigned CI installer candidates and validates their automated install/launch/uninstall path as described in [desktop CI validation](./DESKTOP-CI-VALIDATION.md). These candidates are not signed installers or public releases.
 3. **Android:** evaluate a TWA or native wrapper only after a stable HTTPS deployment, authentication model and mobile UX review.
 4. **Release:** publish versioned GitHub Releases with checksums, release notes, supported OS versions, upgrade/backup instructions and verified artifacts.
 
