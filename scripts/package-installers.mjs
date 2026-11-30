@@ -51,7 +51,7 @@ const args = [cli, "--projectDir", root, "--config", config, "--publish", "never
 await new Promise((resolve, reject) => {
   const child = spawn(process.execPath, args, {
     cwd: root,
-    env: { ...process.env, ELECTRON_BUILDER_ALLOW_UNRESOLVED_DEPENDENCIES: "true" },
+    env: process.env,
     stdio: "inherit",
     windowsHide: true,
   });
@@ -73,5 +73,57 @@ for (const extension of expected) {
   }
   console.log("Verified installer artifact:", path.join(output, artifact), "(" + stat.size + " bytes)");
 }
-console.log("Desktop installer build completed for", platform, "using Electron", electronPackage.version, ".");
+
+const packagedDirectory = path.join(output, platform === "win32" ? "win-unpacked" : "linux-unpacked");
+const packagedServer = path.join(packagedDirectory, "resources", "app", "server");
+await fs.access(path.join(packagedServer, "server.js"));
+await fs.access(path.join(packagedServer, "node_modules", "@prisma", "client"));
+const packagedEntries = await fs.readdir(packagedDirectory);
+const packagedBinary = platform === "win32"
+  ? path.join(packagedDirectory, packagedEntries.find((entry) => entry.toLowerCase().endsWith(".exe") && !entry.toLowerCase().includes("uninstall")))
+  : path.join(packagedDirectory, "tecnico-pro");
+await fs.access(packagedBinary);
+
+// Exercise the actual electron-builder app directory, not only the earlier
+// hand-staged bundle. This catches missing server/Prisma files in installer input.
+await new Promise((resolve, reject) => {
+  const command = platform === "linux" ? "xvfb-run" : packagedBinary;
+  const args = platform === "linux" ? ["-a", packagedBinary, "--no-sandbox"] : [];
+  const child = spawn(command, args, {
+    cwd: packagedDirectory,
+    env: { ...process.env, TP_DESKTOP_SMOKE_TEST: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+  });
+  let stdout = "";
+  let stderr = "";
+  let settled = false;
+  const finish = (error) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timeout);
+    if (error) reject(error);
+    else resolve();
+  };
+  child.stdout.on("data", (chunk) => { stdout += chunk.toString(); });
+  child.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
+  child.once("error", (error) => finish(new Error("Installer app bundle could not launch: " + error.message)));
+  child.once("close", (code, signal) => {
+    if (code !== 0) {
+      finish(new Error("Installer app bundle exited with code " + String(code) + " and signal " + String(signal) + ".\\n" + (stdout + "\\n" + stderr).slice(-8000)));
+      return;
+    }
+    if (!stdout.includes("TP_DESKTOP_SMOKE_READY")) {
+      finish(new Error("Installer app bundle exited without authenticated server readiness.\\n" + (stdout + "\\n" + stderr).slice(-8000)));
+      return;
+    }
+    finish();
+  });
+  const timeout = setTimeout(() => {
+    child.kill();
+    finish(new Error("Installer app bundle did not complete its startup smoke test within 45 seconds.\\n" + (stdout + "\\n" + stderr).slice(-8000)));
+  }, 45000);
+});
+console.log("Verified electron-builder app bundle startup, authenticated readiness, and clean exit.");
+\nconsole.log("Desktop installer build completed for", platform, "using Electron", electronPackage.version, ".");
 console.log("Artifacts are unsigned CI candidates; no release was published.");
