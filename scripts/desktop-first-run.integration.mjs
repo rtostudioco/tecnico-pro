@@ -103,7 +103,7 @@ try {
   assert.equal(new URL(loginBeforeSetup.headers.get("location"), base).pathname, "/setup");
   const setupPage = await fetch(base + "/setup");
   assert.equal(setupPage.status, 200, "first-run setup page must render");
-  assert.match(await setupPage.text(), /INITIAL ADMINISTRATOR/);
+  assert.match(await setupPage.text(), /ADMINISTRADOR INICIAL/, "first-run setup must render in Spanish");
 
   const payload = {
     name: "CI First Run Administrator",
@@ -120,6 +120,7 @@ try {
   const bootstrapCookie = created.headers.get("set-cookie") ?? "";
   assert.match(bootstrapCookie, /tp_session=/, "first-run setup must establish an authenticated session");
   assert.match(bootstrapCookie, /HttpOnly/i, "first-run session cookie must be HttpOnly");
+  assert.doesNotMatch(bootstrapCookie, /;\\s*Secure(?:;|$)/i, "desktop loopback session cookie must not require HTTPS");
   const sessionToken = bootstrapCookie.match(/tp_session=([^;]+)/)?.[1];
   assert.ok(sessionToken, "first-run session token must be present in the response cookie");
 
@@ -140,7 +141,10 @@ try {
     body: JSON.stringify({ email: payload.email, password: payload.password }),
   });
   assert.equal(authenticated.status, 200, "the newly created administrator must be able to authenticate");
-  assert.match(authenticated.headers.get("set-cookie") ?? "", /tp_session=/);
+  const loginCookie = authenticated.headers.get("set-cookie") ?? "";
+  assert.match(loginCookie, /tp_session=/);
+  assert.match(loginCookie, /HttpOnly/i, "login session cookie must be HttpOnly");
+  assert.doesNotMatch(loginCookie, /;\\s*Secure(?:;|$)/i, "desktop login cookie must work over the local HTTP loopback origin");
 
   const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
   try {
