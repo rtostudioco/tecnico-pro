@@ -12,7 +12,7 @@ const migrationRoot = path.join(appRoot, "prisma", "migrations");
 const failureMigration = path.join(migrationRoot, "99999999999999_ci_forced_failure");
 const userDataPath = await mkdtemp(path.join(os.tmpdir(), "tecnico-pro-desktop-integration-"));
 const databasePath = path.join(userDataPath, "tecnico-pro.sqlite");
-const databaseUrl = "file:" + databasePath.replace(/\\\\/g, "/");
+const databaseUrl = "file:" + databasePath.split(path.sep).join("/");
 const config = {
   databaseUrl,
   authSecret: "ci-integration-auth-secret-0123456789-abcdef",
