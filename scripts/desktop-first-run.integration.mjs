@@ -100,7 +100,7 @@ try {
   const base = await startServer(true);
   const loginBeforeSetup = await fetch(base + "/login", { redirect: "manual" });
   assert.equal(loginBeforeSetup.status, 307, "fresh packaged desktop login must redirect to setup");
-  assert.equal(loginBeforeSetup.headers.get("location"), "/setup");
+  assert.equal(new URL(loginBeforeSetup.headers.get("location"), base).pathname, "/setup");
   const setupPage = await fetch(base + "/setup");
   assert.equal(setupPage.status, 200, "first-run setup page must render");
   assert.match(await setupPage.text(), /INITIAL ADMINISTRATOR/);
