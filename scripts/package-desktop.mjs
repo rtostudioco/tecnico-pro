@@ -65,8 +65,9 @@ for (const target of checks) await fs.access(target);
 // exits cleanly. Linux CI needs --no-sandbox because hosted runners do not
 // provide Electron's setuid sandbox ownership; this flag is never used by users.
 await new Promise((resolve, reject) => {
-  const args = platform === "linux" ? ["--no-sandbox"] : [];
-  const child = spawn(renamedBinary, args, {
+  const command = platform === "linux" ? "xvfb-run" : renamedBinary;
+  const args = platform === "linux" ? ["-a", renamedBinary, "--no-sandbox"] : [];
+  const child = spawn(command, args, {
     cwd: output,
     env: { ...process.env, TP_DESKTOP_SMOKE_TEST: "1" },
     stdio: ["ignore", "pipe", "pipe"],
