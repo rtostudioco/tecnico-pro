@@ -79,9 +79,11 @@ const packagedServer = path.join(packagedDirectory, "resources", "app", "server"
 await fs.access(path.join(packagedServer, "server.js"));
 await fs.access(path.join(packagedServer, "node_modules", "@prisma", "client"));
 const packagedEntries = await fs.readdir(packagedDirectory);
-const packagedBinary = platform === "win32"
-  ? path.join(packagedDirectory, packagedEntries.find((entry) => entry.toLowerCase().endsWith(".exe") && !entry.toLowerCase().includes("uninstall")))
-  : path.join(packagedDirectory, "tecnico-pro");
+const packagedBinaryName = platform === "win32"
+  ? packagedEntries.find((entry) => entry.toLowerCase().endsWith(".exe") && !entry.toLowerCase().includes("uninstall"))
+  : "tecnico-pro";
+if (!packagedBinaryName) throw new Error("electron-builder output does not contain the application executable.");
+const packagedBinary = path.join(packagedDirectory, packagedBinaryName);
 await fs.access(packagedBinary);
 
 // Exercise the actual electron-builder app directory, not only the earlier
@@ -125,5 +127,6 @@ await new Promise((resolve, reject) => {
   }, 45000);
 });
 console.log("Verified electron-builder app bundle startup, authenticated readiness, and clean exit.");
-\nconsole.log("Desktop installer build completed for", platform, "using Electron", electronPackage.version, ".");
+
+console.log("Desktop installer build completed for", platform, "using Electron", electronPackage.version, ".");
 console.log("Artifacts are unsigned CI candidates; no release was published.");
