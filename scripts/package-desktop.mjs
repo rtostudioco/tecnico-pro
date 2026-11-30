@@ -59,5 +59,20 @@ const checks = [
   path.join(output, "resources", "app", "server", "scripts", "prepare-migrations.mjs"),
 ];
 for (const target of checks) await fs.access(target);
+
+// Verify the copied, renamed Electron executable can actually start on this
+// runner. This is a binary smoke test; it does not launch the application UI.
+const electronManifest = JSON.parse(await fs.readFile(path.join(electronPackageDirectory, "package.json"), "utf8"));
+const reportedVersion = execFileSync(renamedBinary, ["--version"], {
+  cwd: output,
+  encoding: "utf8",
+  timeout: 15000,
+  windowsHide: true,
+}).trim();
+if (reportedVersion !== "v" + electronManifest.version && reportedVersion !== electronManifest.version) {
+  throw new Error("Packaged Electron binary reported version " + reportedVersion +
+    ", expected " + electronManifest.version + ".");
+}
+console.log("Packaged Electron executable smoke test passed:", reportedVersion);
 console.log("Unpacked Electron runtime staged at", output);
 console.log("This is a CI smoke bundle, not an installer or signed release.");
