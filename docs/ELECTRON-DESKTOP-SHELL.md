@@ -7,6 +7,7 @@
 - SQLite lives in Electron's userData directory, never beside the executable.
 - Per-install AUTH_SECRET and CRON_SECRET values are generated once and stored under userData with restrictive POSIX permissions where supported.
 - The renderer uses context isolation, sandboxing, web security, and no Node integration or privileged preload bridge.
+- The authenticated `/api/health` readiness probe performs a real `SELECT 1` through the application Prisma client and returns ready only when SQLite is reachable; it does not expose database error details.
 - Electron retries a genuine loopback `EADDRINUSE` server-bind collision up to three total launch attempts, choosing a fresh ephemeral port each time. Database bootstrap runs once before the retry loop; migration or readiness failures are not retried as port collisions.
 - On quit, Electron waits up to five seconds for the local server to exit after a graceful termination request, then escalates to forced termination and waits up to two more seconds. Startup is allowed to finish or abort safely before Electron exits, preventing a quit/startup race from leaving a newly spawned server behind.
 - External window navigation is denied; only HTTPS and mailto links are handed to the operating system.
