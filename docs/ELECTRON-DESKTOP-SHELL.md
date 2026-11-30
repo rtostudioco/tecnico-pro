@@ -33,14 +33,16 @@ Development mode intentionally skips the packaged bootstrap; developers should c
 npm run build
 npm run desktop:stage
 npm run desktop:package
+npm run desktop:installer
 npm run test:desktop-bootstrap
 ```
 
-The package command copies the official Electron runtime and the staged app into a host-OS unpacked bundle, then launches the packaged application in a bounded CI smoke mode. The app runs its protected database bootstrap, starts the local Next.js server, validates the token-authenticated `/api/health` response, and exits through the normal server-shutdown lifecycle. Linux CI runs the app under `xvfb-run` and adds `--no-sandbox` only to this isolated runner invocation because hosted runners do not configure Electron's setuid sandbox helper; neither the virtual display wrapper nor this flag is part of the user launch configuration. CI runs the smoke test on Windows and Ubuntu. It validates packaged application startup and server readiness, but does not create or inspect the visible application window, signed installer, or production release.
+The package command copies the official Electron runtime and the staged app into a host-OS unpacked bundle, then launches the packaged application in a bounded CI smoke mode. The app runs its protected database bootstrap, starts the local Next.js server, validates the token-authenticated `/api/health` response, and exits through the normal server-shutdown lifecycle. Linux CI runs the app under `xvfb-run` and adds `--no-sandbox` only to this isolated runner invocation because hosted runners do not configure Electron's setuid sandbox helper; neither the virtual display wrapper nor this flag is part of the user launch configuration. CI runs the smoke test on Windows and Ubuntu. It validates packaged application startup and server readiness, but does not create or inspect the visible application window, signed installer, or production release. `npm run desktop:installer` then builds a host-native unsigned Windows NSIS installer, or Linux AppImage and Debian package, from that tested staged app. CI retains these unsigned candidates as short-lived workflow artifacts; it does not publish a GitHub Release.
 
 ## Remaining release blockers
 
-- No installer, code signing, auto-update, first-admin onboarding UI, or Android package is included.
+- Installer candidates are now built in CI (Windows NSIS; Linux AppImage and `.deb`), but they are unsigned and have not yet passed interactive install/uninstall, first-run, upgrade, and restart validation on physical target machines.
+- Code signing, auto-update, first-admin onboarding UI, macOS, and Android packages are not included.
 - Windows ACL hardening for `runtime-secrets.json` is implemented and covered by cross-platform unit tests plus a Windows-only verification of the resulting file ACL. Windows may serialize the local Administrator account SID as the SDDL alias `LA`; the test accounts for that representation. The Windows CI check must remain green before release.
 - CI runs a bootstrap integration test against the staged desktop bundle. It verifies clean bootstrap, versioned migrations, data persistence across a second bootstrap, and recovery from a deliberately failing migration. It does not launch the Electron GUI or a signed installer.
 - Automated lifecycle tests cover graceful shutdown, forced termination, and an unresponsive child process. A clean-install, upgrade, restart, and rollback test on actual Windows and Linux machines remains mandatory before release.
