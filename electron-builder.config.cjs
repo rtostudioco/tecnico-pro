@@ -29,6 +29,9 @@ module.exports = {
   nsis: {
     oneClick: false,
     perMachine: false,
+    // The installer smoke test launches the installed app explicitly after setup.
+    // Avoid an automatic post-install launch that can stall unattended NSIS runs.
+    runAfterFinish: false,
     allowToChangeInstallationDirectory: true,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
