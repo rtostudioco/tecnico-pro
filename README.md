@@ -150,6 +150,7 @@ MFA, SSO, self-service password recovery, audit retention/export tooling, produc
 - [Architecture](docs/ARCHITECTURE.md)
 - [Desktop shell](docs/ELECTRON-DESKTOP-SHELL.md)
 - [Platform and release plan](docs/RELEASE-PLAN.md)
+- [Desktop CI validation report](docs/DESKTOP-CI-VALIDATION.md)
 - [Release checklist](docs/RELEASE-CHECKLIST.md)
 
 ## Roadmap
@@ -159,7 +160,8 @@ MFA, SSO, self-service password recovery, audit retention/export tooling, produc
 - [x] SQLite backup, integrity and restore safeguards
 - [x] Electron desktop bootstrap and authenticated readiness
 - [x] Windows/Linux CI packaging pipeline
-- [ ] Complete Windows silent install/start/uninstall validation
+- [x] Desktop installer CI evidence documented
+- [x] Windows CI silent install/start/uninstall validation
 - [ ] Physical-device installation, first-run and upgrade testing
 - [ ] Code signing and trusted distribution
 - [ ] First-run administrator onboarding and release hardening
