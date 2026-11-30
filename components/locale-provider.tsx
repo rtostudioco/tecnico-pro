@@ -14,6 +14,7 @@ const STORAGE_KEY = "tecnico-pro-locale";
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<AppLocale>("es");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -21,17 +22,20 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
       if (saved === "es" || saved === "en") setLocaleState(saved);
     } catch {
       // The application remains usable if browser storage is unavailable.
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     document.documentElement.lang = locale;
     try {
       window.localStorage.setItem(STORAGE_KEY, locale);
     } catch {
       // Locale selection still works for the current session.
     }
-  }, [locale]);
+  }, [locale, hydrated]);
 
   const value = useMemo(() => ({
     locale,
