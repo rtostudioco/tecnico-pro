@@ -241,12 +241,20 @@ async function launch() {
     });
     serverProcess = launched.child;
     serverUrl = launched.url;
-    if (quitRequested) app.quit();
+    if (process.env.TP_DESKTOP_SMOKE_TEST === "1") {
+      console.log("TP_DESKTOP_SMOKE_READY");
+      app.quit();
+    } else if (quitRequested) app.quit();
     else createWindow(serverUrl);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not start Técnico Pro.";
-    await dialog.showMessageBox({ type: "error", title: "Técnico Pro — Startup error", message });
-    app.quit();
+    if (process.env.TP_DESKTOP_SMOKE_TEST === "1") {
+      console.error("[Técnico Pro smoke test] Startup failed:", message);
+      app.exit(1);
+    } else {
+      await dialog.showMessageBox({ type: "error", title: "Técnico Pro — Startup error", message });
+      app.quit();
+    }
   } finally {
     launchInProgress = false;
     if (quitRequested) app.quit();
