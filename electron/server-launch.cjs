@@ -1,3 +1,5 @@
+const { stopChildProcess } = require("./server-lifecycle.cjs");
+
 function isAddressInUse(error, stderr = "") {
   const errorText = error && (error.message || String(error));
   return Boolean(error && error.code === "EADDRINUSE") ||
@@ -36,12 +38,14 @@ async function startServerWithPortRetry({
       return { child, config, url, attempts: attempt };
     } catch (error) {
       lastError = error;
-      if (!isAddressInUse(error, stderr) || attempt === maxAttempts) {
-        if (child.exitCode === null && child.signalCode === null) child.kill();
+      const shouldRetry = isAddressInUse(error, stderr) && attempt < maxAttempts;
+      try {
+        await stopChildProcess(child, { gracePeriodMs: 1000, forcePeriodMs: 1000 });
+      } catch (shutdownError) {
+        error.message += " Local server cleanup also failed: " + shutdownError.message;
         throw error;
       }
-
-      if (child.exitCode === null && child.signalCode === null) child.kill();
+      if (!shouldRetry) throw error;
       port = await reservePort();
       if (!Number.isInteger(port) || port < 1 || port > 65535) {
         throw new Error("Could not reserve a valid loopback port after an address collision.");
