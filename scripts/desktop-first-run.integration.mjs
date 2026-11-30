@@ -73,7 +73,10 @@ async function startServer(desktopRuntime) {
   child.stdout.on("data", (chunk) => { output += chunk.toString(); });
   child.stderr.on("data", (chunk) => { output += chunk.toString(); });
   const base = "http://127.0.0.1:" + port;
-  await waitForHttp(base + "/login", desktopRuntime ? 307 : 200);
+  // Wait for the HTTP server itself, not an application route whose expected
+  // redirect is the subject of this test. This keeps startup readiness and
+  // first-run behavior as separate assertions and preserves useful failures.
+  await waitForHttp(base + "/api/health", 200);
   return base;
 }
 
@@ -106,11 +109,22 @@ try {
   }
 
   const base = await startServer(true);
-  const loginBeforeSetup = await fetch(base + "/login", { redirect: "manual" });
+  const runtimeProbe = await fetch(base + "/api/auth/bootstrap", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: base },
+    body: JSON.stringify({}),
+  });
+  assert.equal(runtimeProbe.status, 400,
+    "desktop runtime flag must reach the standalone server (bootstrap endpoint returned " + runtimeProbe.status + ")");
+  const loginBeforeSetup = await fetch(base + "/login", {
+    redirect: "manual",
+    headers: { accept: "text/html" },
+  });
+  const loginBeforeSetupBody = await loginBeforeSetup.clone().text();
   assert.equal(
     loginBeforeSetup.status,
     307,
-    "fresh packaged desktop login must redirect to setup (TP_DESKTOP_RUNTIME=" + String(process.env.TP_DESKTOP_RUNTIME) + "; response=" + (await loginBeforeSetup.clone().text()).slice(0, 500) + ")",
+    "fresh packaged desktop login must redirect to setup (runtime probe=" + runtimeProbe.status + "; response=" + loginBeforeSetupBody.slice(0, 1200) + ")",
   );
   assert.equal(new URL(loginBeforeSetup.headers.get("location"), base).pathname, "/setup");
   const setupPage = await fetch(base + "/setup");
