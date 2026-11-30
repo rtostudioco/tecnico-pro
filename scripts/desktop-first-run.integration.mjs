@@ -123,6 +123,14 @@ try {
   const loginAfterSetup = await fetch(base + "/login", { redirect: "manual" });
   assert.equal(loginAfterSetup.status, 200, "login must render after administrator setup");
 
+  const authenticated = await fetch(base + "/api/auth/login", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: base },
+    body: JSON.stringify({ email: payload.email, password: payload.password }),
+  });
+  assert.equal(authenticated.status, 200, "the newly created administrator must be able to authenticate");
+  assert.match(authenticated.headers.get("set-cookie") ?? "", /tp_session=/);
+
   const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
   try {
     const admin = await prisma.user.findUnique({ where: { email: payload.email } });
