@@ -132,5 +132,22 @@ await new Promise((resolve, reject) => {
 });
 console.log("Verified electron-builder app bundle startup, authenticated readiness, and clean exit.");
 
+// Exercise the installer artifacts themselves in isolated temporary directories.
+// Windows performs a silent per-user NSIS install, launches the installed app,
+// then uninstalls it. Linux extracts both native formats and launches each app.
+await new Promise((resolve, reject) => {
+  const child = spawn(process.execPath, [path.join(root, "scripts", "installer-install-smoke.mjs")], {
+    cwd: root,
+    env: process.env,
+    stdio: "inherit",
+    windowsHide: true,
+  });
+  child.once("error", reject);
+  child.once("close", (code, signal) => {
+    if (code === 0) resolve();
+    else reject(new Error("Installer installation smoke test failed with exit code " + String(code) + " and signal " + String(signal) + "."));
+  });
+});
+
 console.log("Desktop installer build completed for", platform, "using Electron", electronPackage.version, ".");
 console.log("Artifacts are unsigned CI candidates; no release was published.");
