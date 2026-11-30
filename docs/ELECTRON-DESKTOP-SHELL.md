@@ -35,7 +35,7 @@ npm run desktop:package
 npm run test:desktop-bootstrap
 ```
 
-The package command copies the official Electron runtime and the staged app into a host-OS unpacked bundle. CI runs it on Windows and Ubuntu. This is not a signed installer or a production release.
+The package command copies the official Electron runtime and the staged app into a host-OS unpacked bundle, checks the required runtime files, and executes the copied Electron binary with `--version` to verify that the packaged executable starts on the CI host. CI runs it on Windows and Ubuntu. This is a binary smoke test, not an application-window launch, signed installer, or production release.
 
 ## Remaining release blockers
 
