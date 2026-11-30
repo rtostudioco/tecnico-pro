@@ -10,6 +10,13 @@ module.exports = {
   asar: false,
   npmRebuild: false,
   files: ["**/*"],
+  // electron-builder excludes nested node_modules by default. The standalone Next.js
+  // server owns its production dependency tree, so stage that tree explicitly.
+  extraResources: [{
+    from: "release/installer-app/server/node_modules",
+    to: "app/server/node_modules",
+    filter: ["**/*"],
+  }],
   artifactName: "${productName}-${version}-${os}-${arch}.${ext}",
   win: {
     target: ["nsis"],
@@ -27,5 +34,7 @@ module.exports = {
     category: "Office",
     executableName: "tecnico-pro",
     maintainer: "RTO Studio",
+    desktopName: "Tecnico Pro",
+    syncDesktopName: true,
   },
 };
