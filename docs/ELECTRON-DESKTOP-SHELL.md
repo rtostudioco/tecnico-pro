@@ -38,8 +38,8 @@ The package command copies the official Electron runtime and the staged app into
 ## Remaining release blockers
 
 - No installer, code signing, auto-update, first-admin onboarding UI, or Android package is included.
-- Windows ACL hardening for `runtime-secrets.json` still requires a dedicated implementation and test.
-- CI validates the bootstrap's environment and rollback primitives and verifies that migration assets are staged. It does not yet launch the packaged Electron executable against a clean installation or exercise an end-to-end migration failure in the packaged app.
+- Windows ACL hardening for `runtime-secrets.json` is implemented and covered by cross-platform unit tests plus a Windows-only verification of the resulting file ACL; the Windows CI check must remain green before release.
+- CI runs a bootstrap integration test against the staged desktop bundle. It verifies clean bootstrap, versioned migrations, data persistence across a second bootstrap, and recovery from a deliberately failing migration. It does not launch the Electron GUI or a signed installer.
 - A clean-install, upgrade, restart, and rollback test on actual Windows and Linux machines remains mandatory before release.
 - Do not use this as a production desktop release until those checks and a review of the migration path have passed.
 
