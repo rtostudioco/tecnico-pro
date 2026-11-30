@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { AUTH_COOKIE, SESSION_TTL_SECONDS, getClientIp, hashClientIp, hashSessionToken, verifyPassword, writeAuditEvent, assertSameOrigin } from "@/lib/auth";
+import { SESSION_TTL_SECONDS, getClientIp, hashClientIp, hashSessionToken, setSessionCookie, verifyPassword, writeAuditEvent, assertSameOrigin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -61,13 +61,7 @@ export async function POST(request: NextRequest) {
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
       expiresAt: expiresAt.toISOString(),
     });
-    response.cookies.set(AUTH_COOKIE, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: SESSION_TTL_SECONDS,
-    });
+    setSessionCookie(response, token);
     return response;
   } catch {
     return NextResponse.json({ error: "AUTH_CONFIGURATION_ERROR", message: "La autenticación no está configurada. Revisa AUTH_SECRET." }, { status: 503 });
