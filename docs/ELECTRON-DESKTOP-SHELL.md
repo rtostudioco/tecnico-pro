@@ -3,7 +3,7 @@
 ## Runtime behavior
 
 - Electron supervises the Next.js standalone server as a child Node process.
-- The server binds only to 127.0.0.1 on an OS-assigned available port.
+- The server binds only to 127.0.0.1 on an OS-assigned available port. Electron verifies readiness through `/api/health` using a per-launch random token passed only to the server child; a generic local HTTP listener cannot satisfy the readiness probe.
 - SQLite lives in Electron's userData directory, never beside the executable.
 - Per-install AUTH_SECRET and CRON_SECRET values are generated once and stored under userData with restrictive POSIX permissions where supported.
 - The renderer uses context isolation, sandboxing, web security, and no Node integration or privileged preload bridge.
