@@ -36,12 +36,25 @@ export default function DesktopAdminBootstrapForm() {
       const response = await fetch("/api/auth/bootstrap", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ name, email, password }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message ?? "No fue posible crear el administrador.");
-      // The bootstrap endpoint now sets the HttpOnly session cookie.
-      // Go straight to the protected workspace without closing/reopening Electron.
+
+      const sessionResponse = await fetch("/api/auth/session", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      if (!sessionResponse.ok) {
+        throw new Error("La cuenta se creó, pero el navegador no conservó la sesión. Cierra y vuelve a abrir Técnico Pro; no elimines los datos de la aplicación.");
+      }
+      const sessionPayload = await sessionResponse.json().catch(() => ({}));
+      if (!sessionPayload.user) throw new Error("No se pudo verificar la sesión del administrador.");
+
+      // Only enter the workspace after the browser proves it retained the HttpOnly cookie.
       window.location.replace("/");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No fue posible completar la configuración.");
