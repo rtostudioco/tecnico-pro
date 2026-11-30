@@ -85,7 +85,17 @@ try {
     const installer = path.join(root, installerEntry.name);
     const installDir = path.join(temp, "installed");
     await fs.mkdir(installDir, { recursive: true });
-    await run(installer, ["/S", "/D=" + installDir], { cwd: path.dirname(installer) }, 120000);
+    const installLog = path.join(temp, "nsis-install.log");
+    console.log("Starting isolated NSIS silent install:", installer);
+    try {
+      // NSIS /D must remain the final argument. The explicit log captures
+      // installer progress if a hosted Windows runner is unusually slow.
+      await run(installer, ["/S", "/LOG=" + installLog, "/D=" + installDir], { cwd: path.dirname(installer) }, 300000);
+    } catch (error) {
+      const installDetails = await fs.readFile(installLog, "utf8").catch(() => "NSIS did not create an installation log.");
+      throw new Error(error.message + "\nNSIS installation log (last 12000 chars):\n" + installDetails.slice(-12000));
+    }
+    console.log("NSIS silent install process completed.");
     const app = await findFile(installDir, (name) => name.toLowerCase() === "técnico pro.exe" || name.toLowerCase() === "tecnico pro.exe");
     if (!app) throw new Error("Installed Técnico Pro executable was not found.");
     await smoke(app, path.dirname(app));
