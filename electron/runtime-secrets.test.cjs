@@ -77,10 +77,14 @@ test("applies and verifies real Windows ACLs on a temporary secret file", {
       windowsHide: true,
     });
     const exportedAcl = await readFile(aclFile, "utf16le");
-    const fileLine = exportedAcl.split(/\r?\n/).find((line) => /runtime-secrets\.json/i.test(line));
-    assert.ok(fileLine, "icacls export did not contain the secret file: " + exportedAcl);
+    const exportLines = exportedAcl.replace(/^\\uFEFF/, "").split(/\\r?\\n/);
+    const fileIndex = exportLines.findIndex((line) => /runtime-secrets\\.json/i.test(line));
+    assert.notEqual(fileIndex, -1, "icacls export did not contain the secret file: " + exportedAcl);
+    // icacls /save writes the relative path and its SDDL DACL on separate lines.
+    const aclLine = exportLines.slice(fileIndex + 1).find((line) => /\\([A-Z];[^()]*\\)/.test(line));
+    assert.ok(aclLine, "icacls export did not contain an SDDL ACL after the secret file path: " + exportedAcl);
 
-    const entries = [...fileLine.matchAll(/\(([^()]*)\)/g)].map((match) => match[1].split(";"));
+    const entries = [...aclLine.matchAll(/\\(([A-Z];[^()]*)\\)/g)].map((match) => match[1].split(";"));
     for (const expectedSid of [sid, "S-1-5-18", "S-1-5-32-544"]) {
       const entry = entries.find((parts) => parts.length === 6 && parts[5] === expectedSid);
       assert.ok(entry, "missing explicit ACL entry for " + expectedSid + " in " + fileLine);
