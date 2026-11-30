@@ -81,6 +81,7 @@ const packagedDirectory = path.join(output, platform === "win32" ? "win-unpacked
 const packagedServer = path.join(packagedDirectory, "resources", "app", "server");
 await fs.access(path.join(packagedServer, "server.js"));
 await fs.access(path.join(packagedServer, "node_modules", "@prisma", "client"));
+await fs.access(path.join(packagedServer, "prisma-cli", "node_modules", "prisma", "build", "index.js"));
 const packagedEntries = await fs.readdir(packagedDirectory);
 const packagedBinaryName = platform === "win32"
   ? packagedEntries.find((entry) => entry.toLowerCase().endsWith(".exe") && !entry.toLowerCase().includes("uninstall"))
