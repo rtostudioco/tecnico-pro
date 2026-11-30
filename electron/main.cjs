@@ -36,6 +36,7 @@ function createServerEnvironment(config) {
     DATABASE_URL: config.databaseUrl,
     AUTH_SECRET: config.authSecret,
     CRON_SECRET: config.cronSecret,
+    TP_DESKTOP_READY_TOKEN: config.readyToken,
   };
 }
 
@@ -77,25 +78,42 @@ function reserveLoopbackPort() {
   });
 }
 
-function requestReady(url) {
+function requestReady(url, readyToken) {
   return new Promise((resolve) => {
-    const request = http.get(url, (response) => {
-      response.resume();
-      resolve(response.statusCode >= 200 && response.statusCode < 500);
+    const request = http.get(url + "/api/health", {
+      headers: { "x-tp-desktop-ready": readyToken },
+    }, (response) => {
+      let body = "";
+      response.setEncoding("utf8");
+      response.on("data", (chunk) => { body += chunk; });
+      response.on("end", () => {
+        try {
+          const payload = JSON.parse(body);
+          resolve(response.statusCode === 200 &&
+            payload.status === "ok" && payload.application === "tecnico-pro");
+        } catch {
+          resolve(false);
+        }
+      });
     });
     request.setTimeout(1200, () => request.destroy());
     request.on("error", () => resolve(false));
   });
 }
 
-async function waitForServer(url, child, timeoutMs = 30000) {
+async function waitForServer(url, child, readyToken, timeoutMs = 30000) {
   const deadline = Date.now() + timeoutMs;
   let spawnError;
   child.once("error", (error) => { spawnError = error; });
   while (Date.now() < deadline) {
     if (spawnError) throw new Error("Could not launch the local Técnico Pro server: " + spawnError.message);
     if (child.exitCode !== null || child.signalCode !== null) throw new Error("The local Técnico Pro server stopped before becoming ready.");
-    if (await requestReady(url)) return;
+    if (await requestReady(url, readyToken)) {
+      if (child.exitCode !== null || child.signalCode !== null) {
+        throw new Error("The local Técnico Pro server exited during its readiness check.");
+      }
+      return;
+    }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
   throw new Error("The local Técnico Pro server did not become ready within 30 seconds.");
@@ -192,14 +210,17 @@ async function launch() {
     const appRoot = getAppRoot();
     const secrets = await loadOrCreateSecrets();
     const port = await reserveLoopbackPort();
-    const config = createRuntimeConfig({ userDataPath: app.getPath("userData"), port, ...secrets });
+    const config = {
+      ...createRuntimeConfig({ userDataPath: app.getPath("userData"), port, ...secrets }),
+      readyToken: crypto.randomBytes(32).toString("hex"),
+    };
     await runDatabaseBootstrap(appRoot, config);
     serverUrl = "http://127.0.0.1:" + config.port;
     serverProcess = startServer(appRoot, config);
     serverProcess.on("error", (error) => console.error("Local server process error:", error));
     serverProcess.stdout.on("data", (chunk) => console.log("[Técnico Pro]", chunk.toString().trimEnd()));
     serverProcess.stderr.on("data", (chunk) => console.error("[Técnico Pro]", chunk.toString().trimEnd()));
-    await waitForServer(serverUrl, serverProcess);
+    await waitForServer(serverUrl, serverProcess, config.readyToken);
     createWindow(serverUrl);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not start Técnico Pro.";
