@@ -23,7 +23,8 @@
     "desktop:stage": "node scripts/stage-desktop.mjs",
     "desktop:package": "npm run desktop:stage && node scripts/package-desktop.mjs",
     "test:electron": "node --test electron/runtime-config.test.cjs electron/runtime-secrets.test.cjs electron/server-launch.test.cjs electron/server-lifecycle.test.cjs",
-    "test:desktop-bootstrap": "node --test scripts/desktop-bootstrap.test.mjs"
+    "test:desktop-bootstrap": "node --test scripts/desktop-bootstrap.test.mjs",
+    "desktop:installer": "node scripts/package-installers.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -44,7 +45,8 @@
     "prisma": "^6.19.0",
     "tailwindcss": "^3.4.18",
     "typescript": "^5.9.3",
-    "electron": "45.5.0"
+    "electron": "45.5.0",
+    "electron-builder": "26.15.7"
   },
   "overrides": {
     "deepmerge-ts": "^8.0.0",
