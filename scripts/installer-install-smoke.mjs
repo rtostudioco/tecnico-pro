@@ -67,7 +67,7 @@ async function smoke(binary, cwd) {
 try {
   if (platform === "win32") {
     const rootEntries = await fs.readdir(root, { withFileTypes: true });
-    const installerEntry = rootEntries.find((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".exe"));
+    const installerEntry = rootEntries.find((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".exe") && !entry.name.toLowerCase().includes(".__uninstaller"));
     if (!installerEntry) throw new Error("NSIS installer executable not found.");
     const installer = path.join(root, installerEntry.name);
     const installDir = path.join(temp, "installed");
@@ -79,7 +79,8 @@ try {
     const uninstaller = await findFile(installDir, (name) => name.toLowerCase().startsWith("uninstall") && name.toLowerCase().endsWith(".exe"));
     if (!uninstaller) throw new Error("NSIS uninstaller was not found in the isolated install directory.");
     await run(uninstaller, ["/S"], { cwd: installDir }, 120000);
-    await fs.access(installDir).catch(() => {});
+    const appStillInstalled = await fs.access(app).then(() => true).catch(() => false);
+    if (appStillInstalled) throw new Error("NSIS silent uninstall completed but the application executable is still present.");
     console.log("NSIS install, authenticated app startup, and silent uninstall smoke test passed.");
   } else if (platform === "linux") {
     const rootEntries = await fs.readdir(root, { withFileTypes: true });
