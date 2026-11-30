@@ -1,0 +1,106 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const root = path.resolve("release", "installers");
+const platform = process.platform;
+const temp = await fs.mkdtemp(path.join(os.tmpdir(), "tecnico-pro-installer-smoke-"));
+
+function run(command, args, options = {}, timeoutMs = 90000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      cwd: options.cwd,
+      env: options.env ?? process.env,
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+    });
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    const timer = setTimeout(() => {
+      child.kill();
+      finish(new Error(command + " timed out.\\n" + (stdout + "\\n" + stderr).slice(-8000)));
+    }, timeoutMs);
+    function finish(error, result) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error) reject(error);
+      else resolve({ ...result, stdout, stderr });
+    }
+    child.stdout.on("data", (chunk) => { stdout += chunk.toString(); });
+    child.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
+    child.once("error", (error) => finish(error));
+    child.once("close", (code, signal) => {
+      if (code === 0) finish(null, { code, signal });
+      else finish(new Error(command + " exited with code " + String(code) + " and signal " + String(signal) + ".\\n" + (stdout + "\\n" + stderr).slice(-8000)));
+    });
+  });
+}
+
+async function findFile(directory, predicate) {
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isFile() && predicate(entry.name)) return full;
+    if (entry.isDirectory()) {
+      const nested = await findFile(full, predicate);
+      if (nested) return nested;
+    }
+  }
+  return null;
+}
+
+async function smoke(binary, cwd) {
+  const command = platform === "linux" ? "xvfb-run" : binary;
+  const args = platform === "linux" ? ["-a", binary, "--no-sandbox"] : [];
+  const result = await run(command, args, {
+    cwd,
+    env: { ...process.env, TP_DESKTOP_SMOKE_TEST: "1" },
+  }, 60000);
+  if (!result.stdout.includes("TP_DESKTOP_SMOKE_READY")) {
+    throw new Error("Installed/extracted app did not confirm authenticated readiness.\\n" +
+      (result.stdout + "\\n" + result.stderr).slice(-8000));
+  }
+}
+
+try {
+  if (platform === "win32") {
+    const installer = await findFile(root, (name) => name.toLowerCase().endsWith(".exe") && !name.toLowerCase().includes("uninstall"));
+    if (!installer) throw new Error("NSIS installer executable not found.");
+    const installDir = path.join(temp, "installed");
+    await fs.mkdir(installDir, { recursive: true });
+    await run(installer, ["/S", "/D=" + installDir], { cwd: path.dirname(installer) }, 120000);
+    const app = await findFile(installDir, (name) => name.toLowerCase() === "técnico pro.exe" || name.toLowerCase() === "tecnico pro.exe");
+    if (!app) throw new Error("Installed Técnico Pro executable was not found.");
+    await smoke(app, path.dirname(app));
+    const uninstaller = await findFile(installDir, (name) => name.toLowerCase().startsWith("uninstall") && name.toLowerCase().endsWith(".exe"));
+    if (!uninstaller) throw new Error("NSIS uninstaller was not found in the isolated install directory.");
+    await run(uninstaller, ["/S"], { cwd: installDir }, 120000);
+    await fs.access(installDir).catch(() => {});
+    console.log("NSIS install, authenticated app startup, and silent uninstall smoke test passed.");
+  } else if (platform === "linux") {
+    const appImage = await findFile(root, (name) => name.endsWith(".AppImage"));
+    const deb = await findFile(root, (name) => name.endsWith(".deb"));
+    if (!appImage || !deb) throw new Error("Expected AppImage and Debian installer artifacts were not found.");
+
+    const appImageDir = path.join(temp, "appimage");
+    await fs.mkdir(appImageDir, { recursive: true });
+    await run(appImage, ["--appimage-extract"], { cwd: appImageDir }, 120000);
+    const appRun = path.join(appImageDir, "squashfs-root", "AppRun");
+    await fs.access(appRun);
+    await smoke(appRun, path.dirname(appRun));
+
+    const debDir = path.join(temp, "deb");
+    await fs.mkdir(debDir, { recursive: true });
+    await run("dpkg-deb", ["-x", deb, debDir], {}, 120000);
+    const debApp = await findFile(debDir, (name) => name === "tecnico-pro");
+    if (!debApp) throw new Error("Técnico Pro executable was not found in the extracted Debian package.");
+    await smoke(debApp, path.dirname(debApp));
+    console.log("AppImage and Debian package extraction plus authenticated app startup smoke tests passed.");
+  } else {
+    throw new Error("Unsupported installer smoke-test platform: " + platform);
+  }
+} finally {
+  await fs.rm(temp, { recursive: true, force: true });
+}
