@@ -53,6 +53,42 @@ test("retries a genuine port collision with a fresh port and keeps the same runt
   assert.equal(children[0].killed, false);
 });
 
+test("waits for a collided server process to exit before reserving another port", async () => {
+  let firstChild;
+  let reserveCalled = false;
+  let starts = 0;
+  const result = await startServerWithPortRetry({
+    initialConfig: { port: 42000, readyToken: "token" },
+    reservePort: async () => {
+      reserveCalled = true;
+      assert.equal(firstChild.signalCode, "SIGTERM");
+      return 42001;
+    },
+    startServer: () => {
+      starts += 1;
+      if (starts === 1) {
+        firstChild = new EventEmitter();
+        firstChild.exitCode = null;
+        firstChild.signalCode = null;
+        firstChild.kill = () => {
+          setTimeout(() => {
+            firstChild.signalCode = "SIGTERM";
+            firstChild.emit("close", null, "SIGTERM");
+          }, 10);
+          return true;
+        };
+        return firstChild;
+      }
+      return childProcess();
+    },
+    waitForServer: async (url) => {
+      if (url.endsWith(":42000")) throw new Error("listen EADDRINUSE");
+    },
+  });
+  assert.equal(reserveCalled, true);
+  assert.equal(result.url, "http://127.0.0.1:42001");
+});
+
 test("does not retry a non-port startup failure", async () => {
   let starts = 0;
   let reservations = 0;
