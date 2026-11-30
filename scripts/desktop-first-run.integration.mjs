@@ -120,7 +120,7 @@ try {
   const bootstrapCookie = created.headers.get("set-cookie") ?? "";
   assert.match(bootstrapCookie, /tp_session=/, "first-run setup must establish an authenticated session");
   assert.match(bootstrapCookie, /HttpOnly/i, "first-run session cookie must be HttpOnly");
-  assert.doesNotMatch(bootstrapCookie, /;\\s*Secure(?:;|$)/i, "desktop loopback session cookie must not require HTTPS");
+  assert.doesNotMatch(bootstrapCookie, /;\s*Secure(?:;|$)/i, "desktop loopback session cookie must not require HTTPS");
   const sessionToken = bootstrapCookie.match(/tp_session=([^;]+)/)?.[1];
   assert.ok(sessionToken, "first-run session token must be present in the response cookie");
 
@@ -144,7 +144,7 @@ try {
   const loginCookie = authenticated.headers.get("set-cookie") ?? "";
   assert.match(loginCookie, /tp_session=/);
   assert.match(loginCookie, /HttpOnly/i, "login session cookie must be HttpOnly");
-  assert.doesNotMatch(loginCookie, /;\\s*Secure(?:;|$)/i, "desktop login cookie must work over the local HTTP loopback origin");
+  assert.doesNotMatch(loginCookie, /;\s*Secure(?:;|$)/i, "desktop login cookie must work over the local HTTP loopback origin");
 
   const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
   try {
