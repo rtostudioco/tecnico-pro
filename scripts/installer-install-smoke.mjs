@@ -66,8 +66,10 @@ async function smoke(binary, cwd) {
 
 try {
   if (platform === "win32") {
-    const installer = await findFile(root, (name) => name.toLowerCase().endsWith(".exe") && !name.toLowerCase().includes("uninstall"));
-    if (!installer) throw new Error("NSIS installer executable not found.");
+    const rootEntries = await fs.readdir(root, { withFileTypes: true });
+    const installerEntry = rootEntries.find((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".exe"));
+    if (!installerEntry) throw new Error("NSIS installer executable not found.");
+    const installer = path.join(root, installerEntry.name);
     const installDir = path.join(temp, "installed");
     await fs.mkdir(installDir, { recursive: true });
     await run(installer, ["/S", "/D=" + installDir], { cwd: path.dirname(installer) }, 120000);
@@ -80,9 +82,12 @@ try {
     await fs.access(installDir).catch(() => {});
     console.log("NSIS install, authenticated app startup, and silent uninstall smoke test passed.");
   } else if (platform === "linux") {
-    const appImage = await findFile(root, (name) => name.endsWith(".AppImage"));
-    const deb = await findFile(root, (name) => name.endsWith(".deb"));
-    if (!appImage || !deb) throw new Error("Expected AppImage and Debian installer artifacts were not found.");
+    const rootEntries = await fs.readdir(root, { withFileTypes: true });
+    const appImageEntry = rootEntries.find((entry) => entry.isFile() && entry.name.endsWith(".AppImage"));
+    const debEntry = rootEntries.find((entry) => entry.isFile() && entry.name.endsWith(".deb"));
+    if (!appImageEntry || !debEntry) throw new Error("Expected AppImage and Debian installer artifacts were not found.");
+    const appImage = path.join(root, appImageEntry.name);
+    const deb = path.join(root, debEntry.name);
 
     const appImageDir = path.join(temp, "appimage");
     await fs.mkdir(appImageDir, { recursive: true });
