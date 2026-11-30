@@ -87,7 +87,7 @@ test("applies and verifies real Windows ACLs on a temporary secret file", {
     const entries = [...aclLine.matchAll(/\(([A-Z];[^()]*)\)/g)].map((match) => match[1].split(";"));
     for (const expectedSid of [sid, "S-1-5-18", "S-1-5-32-544"]) {
       const entry = entries.find((parts) => parts.length === 6 && parts[5] === expectedSid);
-      assert.ok(entry, "missing explicit ACL entry for " + expectedSid + " in " + fileLine);
+      assert.ok(entry, "missing explicit ACL entry for " + expectedSid + " in " + aclLine);
       assert.equal(entry[0], "A", "expected an allow ACE for " + expectedSid);
       assert.equal(entry[1], "", "ACL entry must not inherit permissions for " + expectedSid);
       assert.equal(entry[2], "FA", "expected full control for " + expectedSid);
