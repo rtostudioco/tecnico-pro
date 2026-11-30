@@ -129,7 +129,7 @@ try {
     assert.ok(admin, "first-run administrator must be persisted");
     assert.equal(admin.role, "ADMIN");
     assert.equal(admin.active, true);
-    assert.match(admin.passwordHash ?? "", /^scrypt\\$32768\\$8\\$1\\$/);
+    assert.match(admin.passwordHash ?? "", /^scrypt\$32768\$8\$1\$/);
     const audit = await prisma.auditLog.findFirst({
       where: { action: "INITIAL_ADMIN_BOOTSTRAPPED", targetId: admin.id },
     });
