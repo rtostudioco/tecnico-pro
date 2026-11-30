@@ -34,7 +34,6 @@ module.exports = {
     category: "Office",
     executableName: "tecnico-pro",
     maintainer: "RTO Studio",
-    desktopName: "Tecnico Pro",
     syncDesktopName: true,
   },
 };
