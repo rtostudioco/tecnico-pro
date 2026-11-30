@@ -97,9 +97,21 @@ try {
     executable: process.execPath,
   });
 
+  const preflightPrisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
+  try {
+    const preexistingAdmins = await preflightPrisma.user.count({ where: { role: "ADMIN", passwordHash: { not: null } } });
+    assert.equal(preexistingAdmins, 0, "fresh desktop database must not contain an administrator before first-run setup");
+  } finally {
+    await preflightPrisma.$disconnect();
+  }
+
   const base = await startServer(true);
   const loginBeforeSetup = await fetch(base + "/login", { redirect: "manual" });
-  assert.equal(loginBeforeSetup.status, 307, "fresh packaged desktop login must redirect to setup");
+  assert.equal(
+    loginBeforeSetup.status,
+    307,
+    "fresh packaged desktop login must redirect to setup (TP_DESKTOP_RUNTIME=" + String(process.env.TP_DESKTOP_RUNTIME) + "; response=" + (await loginBeforeSetup.clone().text()).slice(0, 500) + ")",
+  );
   assert.equal(new URL(loginBeforeSetup.headers.get("location"), base).pathname, "/setup");
   const setupPage = await fetch(base + "/setup");
   assert.equal(setupPage.status, 200, "first-run setup page must render");
