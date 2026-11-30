@@ -1,6 +1,7 @@
 function isAddressInUse(error, stderr = "") {
+  const errorText = error && (error.message || String(error));
   return Boolean(error && error.code === "EADDRINUSE") ||
-    /EADDRINUSE|address already in use/i.test(stderr);
+    /EADDRINUSE|address already in use/i.test(String(errorText || "") + "\n" + stderr);
 }
 
 async function startServerWithPortRetry({
