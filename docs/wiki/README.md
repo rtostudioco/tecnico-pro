@@ -12,6 +12,7 @@ This folder is the version-controlled documentation hub for the project. It comp
 - [Release plan](../RELEASE-PLAN.md)
 - [Release checklist](../RELEASE-CHECKLIST.md)
 - [Desktop CI validation report](../DESKTOP-CI-VALIDATION.md)
+- [Physical-device acceptance checklist](../PHYSICAL-DEVICE-ACCEPTANCE.md)
 
 ## Handbook map
 
@@ -25,6 +26,7 @@ This folder is the version-controlled documentation hub for the project. It comp
 | Supported platforms and release gates | [Release plan](../RELEASE-PLAN.md) |
 | Pre-release acceptance criteria | [Release checklist](../RELEASE-CHECKLIST.md) |
 | Automated Windows/Linux desktop packaging evidence | [Desktop CI validation](../DESKTOP-CI-VALIDATION.md) |
+| Real-device Windows install, persistence and uninstall testing | [Physical-device acceptance](../PHYSICAL-DEVICE-ACCEPTANCE.md) |
 
 ## Documentation policy
 
