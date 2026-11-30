@@ -8,6 +8,7 @@ const http = require("node:http");
 const crypto = require("node:crypto");
 const { createRuntimeConfig } = require("./runtime-config.cjs");
 const { secureWindowsSecretFile } = require("./runtime-secrets.cjs");
+const { startServerWithPortRetry } = require("./server-launch.cjs");
 
 let serverProcess;
 let serverUrl;
@@ -217,13 +218,22 @@ async function launch() {
       ...createRuntimeConfig({ userDataPath: app.getPath("userData"), port, ...secrets }),
       readyToken: crypto.randomBytes(32).toString("hex"),
     };
+    // Database bootstrap runs once; port retries only relaunch the local HTTP server.
     await runDatabaseBootstrap(appRoot, config);
-    serverUrl = "http://127.0.0.1:" + config.port;
-    serverProcess = startServer(appRoot, config);
-    serverProcess.on("error", (error) => console.error("Local server process error:", error));
-    serverProcess.stdout.on("data", (chunk) => console.log("[Técnico Pro]", chunk.toString().trimEnd()));
-    serverProcess.stderr.on("data", (chunk) => console.error("[Técnico Pro]", chunk.toString().trimEnd()));
-    await waitForServer(serverUrl, serverProcess, config.readyToken);
+    const launched = await startServerWithPortRetry({
+      initialConfig: config,
+      reservePort: reserveLoopbackPort,
+      startServer: (attemptConfig) => startServer(appRoot, attemptConfig),
+      waitForServer,
+      maxAttempts: 3,
+      onOutput: (stream, chunk) => {
+        const message = chunk.toString().trimEnd();
+        if (stream === "stdout") console.log("[Técnico Pro]", message);
+        else console.error("[Técnico Pro]", message);
+      },
+    });
+    serverProcess = launched.child;
+    serverUrl = launched.url;
     createWindow(serverUrl);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not start Técnico Pro.";
