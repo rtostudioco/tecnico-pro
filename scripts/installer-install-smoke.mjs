@@ -108,5 +108,13 @@ try {
     throw new Error("Unsupported installer smoke-test platform: " + platform);
   }
 } finally {
-  await fs.rm(temp, { recursive: true, force: true });
+  try {
+    await fs.rm(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+  } catch (error) {
+    // Windows can briefly retain a handle to the just-uninstalled directory.
+    // The runner is ephemeral; do not turn a successful install/start/uninstall
+    // assertion into a false failure solely because temp cleanup is delayed.
+    if (platform !== "win32" || !["EBUSY", "EPERM", "ENOTEMPTY"].includes(error?.code)) throw error;
+    console.warn("Temporary installer smoke directory remains locked after uninstall; hosted runner cleanup will reclaim it:", temp);
+  }
 }
