@@ -9,6 +9,9 @@ module.exports = {
   // Keep the staged app unpacked so its real filesystem path remains executable.
   asar: false,
   npmRebuild: false,
+  // Copy the isolated Prisma CLI after electron-builder has applied its
+  // default node_modules exclusions, but before NSIS/AppImage/deb are built.
+  afterPack: "scripts/electron-builder-after-pack.cjs",
   files: ["**/*"],
   // electron-builder excludes nested node_modules by default. The standalone Next.js
   // server and the isolated Prisma CLI each own a dependency tree; stage both explicitly.
@@ -16,11 +19,6 @@ module.exports = {
     {
       from: "release/installer-app/server/node_modules",
       to: "app/server/node_modules",
-      filter: ["**/*"],
-    },
-    {
-      from: "release/installer-app/server/prisma-cli",
-      to: "app/server/prisma-cli",
       filter: ["**/*"],
     },
   ],
