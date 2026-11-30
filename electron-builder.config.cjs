@@ -11,12 +11,19 @@ module.exports = {
   npmRebuild: false,
   files: ["**/*"],
   // electron-builder excludes nested node_modules by default. The standalone Next.js
-  // server owns its production dependency tree, so stage that tree explicitly.
-  extraResources: [{
-    from: "release/installer-app/server/node_modules",
-    to: "app/server/node_modules",
-    filter: ["**/*"],
-  }],
+  // server and the isolated Prisma CLI each own a dependency tree; stage both explicitly.
+  extraResources: [
+    {
+      from: "release/installer-app/server/node_modules",
+      to: "app/server/node_modules",
+      filter: ["**/*"],
+    },
+    {
+      from: "release/installer-app/server/prisma-cli",
+      to: "app/server/prisma-cli",
+      filter: ["**/*"],
+    },
+  ],
   artifactName: "${productName}-${version}-${os}-${arch}.${ext}",
   win: {
     target: ["nsis"],
