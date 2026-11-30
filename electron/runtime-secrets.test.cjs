@@ -72,11 +72,11 @@ test("applies and verifies real Windows ACLs on a temporary secret file", {
     secureWindowsSecretFile(file);
     const sid = resolveCurrentUserSid();
 
-    execFileSync("icacls.exe", [directory, "/save", aclFile, "/c"], {
+    execFileSync("icacls.exe", [directory, "/save", aclFile, "/t", "/c"], {
       encoding: "utf8",
       windowsHide: true,
     });
-    const exportedAcl = await readFile(aclFile, "utf8");
+    const exportedAcl = await readFile(aclFile, "utf16le");
     const fileLine = exportedAcl.split(/\r?\n/).find((line) => /runtime-secrets\.json/i.test(line));
     assert.ok(fileLine, "icacls export did not contain the secret file: " + exportedAcl);
 
