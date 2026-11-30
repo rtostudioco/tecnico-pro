@@ -51,5 +51,24 @@ jobs:
         run: npm run desktop:preflight
       - name: Electron runtime configuration tests
         run: npm run test:electron
+      - name: Desktop bootstrap and rollback unit tests
+        run: npm run test:desktop-bootstrap
       - name: Build unpacked desktop package for runner OS
         run: npm run desktop:package
+      - name: Desktop bootstrap end-to-end database integration
+        run: node scripts/desktop-bootstrap.integration.mjs
+      - name: Desktop first-run administrator integration
+        run: node scripts/desktop-first-run.integration.mjs
+      - name: Build native desktop installer candidates
+        run: npm run desktop:installer
+      - name: Upload unsigned desktop installer candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: tecnico-pro-installers-${{ runner.os }}
+          path: |
+            release/installers/*.exe
+            release/installers/*.exe.blockmap
+            release/installers/*.AppImage
+            release/installers/*.deb
+          if-no-files-found: error
+          retention-days: 7

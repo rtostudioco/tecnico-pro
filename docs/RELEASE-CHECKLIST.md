@@ -3,9 +3,13 @@
 A release must not be published until all applicable items are verified.
 
 - [ ] Version and changelog updated.
-- [ ] Clean install on Windows and Linux.
-- [ ] Typecheck and production build pass on Windows and Linux CI.
-- [ ] SQLite first-run and schema upgrade tested.
+- [ ] Interactive clean install and first-run validation on physical Windows and Linux devices.
+- [x] Automated Windows NSIS silent install/start/uninstall smoke test in CI.
+- [x] Automated Linux AppImage/DEB extraction and packaged-launch smoke tests in CI.
+- [x] Typecheck and production build pass on Windows and Linux CI (Quality Gate #603; desktop documentation follow-up #608 also passed).
+- [ ] Desktop first-administrator setup tested on a clean physical installation.
+- [ ] SQLite first-run and schema upgrade tested on physical target machines.
+- [ ] Complete [physical-device acceptance checklist](./PHYSICAL-DEVICE-ACCEPTANCE.md) for each supported OS.
 - [ ] Backup integrity, SHA-256 metadata, restore validation and pre-restore safety copy tested.
 - [ ] Off-device encrypted backup storage and restore drill documented.
 - [ ] Login uses scrypt password hashes and no default/shared credentials.

@@ -70,6 +70,12 @@ npm run dev
 
 Open http://127.0.0.1:3000/login.
 
+## Packaged desktop first run
+
+On a fresh Windows/Linux desktop installation, Técnico Pro opens a dedicated first-run screen when no administrator with credentials exists. Enter the administrator name, email and a strong password (12+ characters with lowercase, uppercase, number and symbol). The password is stored as a scrypt hash. The setup endpoint is enabled only in the packaged Electron runtime, can be used once, writes an audit event, and then sends you to the normal sign-in screen. No default/shared administrator credentials are included.
+
+This first-run screen is not enabled for ordinary web deployments or the development server. For those environments, use the documented one-time administrator bootstrap script below/above and keep the database and environment secrets private.
+
 ## Updating an existing workspace
 
 1. Stop the development server.
