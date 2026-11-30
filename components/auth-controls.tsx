@@ -8,6 +8,8 @@ type SessionUser = { id: string; name: string; email: string; role: string };
 type UserNotification = { id: string; type: string; title: string; message: string; link: string | null; readAt: string | null; createdAt: string };
 
 export default function AuthControls() {
+  const { locale, setLocale } = useLocale();
+  const es = locale === "es";
   const [user, setUser] = useState<SessionUser | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
