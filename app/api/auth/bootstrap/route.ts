@@ -7,6 +7,7 @@ import {
   hashPassword,
   hashSessionToken,
   SESSION_TTL_SECONDS,
+  setSessionCookie,
 } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -125,13 +126,7 @@ export async function POST(request: NextRequest) {
       message: "Administrador creado. Tu sesión está iniciada.",
       user: result.user,
     }, { status: 201 });
-    response.cookies.set("tp_session", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: SESSION_TTL_SECONDS,
-    });
+    setSessionCookie(response, token);
     return response;
   } catch (error) {
     if (error && typeof error === "object" && "code" in error &&
