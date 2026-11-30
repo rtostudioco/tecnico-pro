@@ -14,6 +14,8 @@ const { stopChildProcess } = require("./server-lifecycle.cjs");
 let serverProcess;
 let serverUrl;
 let quitInProgress = false;
+let quitRequested = false;
+let launchInProgress = false;
 let shutdownPromise;
 
 function getAppRoot() {
@@ -213,6 +215,7 @@ function createWindow(url) {
 }
 
 async function launch() {
+  launchInProgress = true;
   try {
     const appRoot = getAppRoot();
     const secrets = await loadOrCreateSecrets();
@@ -223,6 +226,7 @@ async function launch() {
     };
     // Database bootstrap runs once; port retries only relaunch the local HTTP server.
     await runDatabaseBootstrap(appRoot, config);
+    if (quitRequested) return;
     const launched = await startServerWithPortRetry({
       initialConfig: config,
       reservePort: reserveLoopbackPort,
@@ -237,11 +241,15 @@ async function launch() {
     });
     serverProcess = launched.child;
     serverUrl = launched.url;
-    createWindow(serverUrl);
+    if (quitRequested) app.quit();
+    else createWindow(serverUrl);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not start Técnico Pro.";
     await dialog.showMessageBox({ type: "error", title: "Técnico Pro — Startup error", message });
     app.quit();
+  } finally {
+    launchInProgress = false;
+    if (quitRequested) app.quit();
   }
 }
 
@@ -256,6 +264,11 @@ else {
 }
 app.on("before-quit", (event) => {
   if (quitInProgress) return;
+  if (launchInProgress) {
+    quitRequested = true;
+    event.preventDefault();
+    return;
+  }
   if (!serverProcess || serverProcess.exitCode !== null || serverProcess.signalCode !== null) {
     quitInProgress = true;
     return;
