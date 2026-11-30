@@ -117,11 +117,22 @@ try {
   });
   const created = await submit();
   assert.equal(created.status, 201, "first administrator setup must succeed");
+  const bootstrapCookie = created.headers.get("set-cookie") ?? "";
+  assert.match(bootstrapCookie, /tp_session=/, "first-run setup must establish an authenticated session");
+  assert.match(bootstrapCookie, /HttpOnly/i, "first-run session cookie must be HttpOnly");
+  const sessionToken = bootstrapCookie.match(/tp_session=([^;]+)/)?.[1];
+  assert.ok(sessionToken, "first-run session token must be present in the response cookie");
+
+  const firstSession = await fetch(base + "/api/auth/session", {
+    headers: { cookie: "tp_session=" + sessionToken },
+  });
+  assert.equal(firstSession.status, 200, "administrator must be authenticated immediately after setup");
+  assert.equal((await firstSession.json()).user.email, payload.email);
   const repeated = await submit();
   assert.equal(repeated.status, 409, "administrator setup must reject repeated submissions");
 
   const loginAfterSetup = await fetch(base + "/login", { redirect: "manual" });
-  assert.equal(loginAfterSetup.status, 200, "login must render after administrator setup");
+  assert.equal(loginAfterSetup.status, 200, "login must remain available after administrator setup");
 
   const authenticated = await fetch(base + "/api/auth/login", {
     method: "POST",
@@ -151,6 +162,14 @@ try {
   }
   await stopServer();
 
+  const restartedBase = await startServer(true);
+  const persistedSession = await fetch(restartedBase + "/api/auth/session", {
+    headers: { cookie: "tp_session=" + sessionToken },
+  });
+  assert.equal(persistedSession.status, 200, "first-run session must survive an application restart");
+  assert.equal((await persistedSession.json()).user.email, payload.email);
+  await stopServer();
+
   const webBase = await startServer(false);
   const disabled = await fetch(webBase + "/api/auth/bootstrap", {
     method: "POST",
@@ -161,7 +180,7 @@ try {
   const webSetup = await fetch(webBase + "/setup", { redirect: "manual" });
   assert.equal(webSetup.status, 307, "setup page must redirect outside packaged desktop runtime");
 
-  console.log("Desktop first-run integration passed: fresh setup, persisted admin, audit event, one-time rejection, and web-runtime denial.");
+  console.log("Desktop first-run integration passed: fresh setup, automatic HttpOnly admin session, session persistence after restart, persisted admin, audit event, one-time rejection, and web-runtime denial.");
 } finally {
   await stopServer();
   await rm(userDataPath, { recursive: true, force: true });
