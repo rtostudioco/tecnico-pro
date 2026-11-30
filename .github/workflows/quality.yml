@@ -57,3 +57,12 @@ jobs:
         run: npm run desktop:package
       - name: Desktop bootstrap end-to-end database integration
         run: node scripts/desktop-bootstrap.integration.mjs
+      - name: Build native desktop installer candidates
+        run: npm run desktop:installer
+      - name: Upload unsigned desktop installer candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: tecnico-pro-installers-${{ runner.os }}
+          path: release/installers/*
+          if-no-files-found: error
+          retention-days: 7
