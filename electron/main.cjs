@@ -9,9 +9,12 @@ const crypto = require("node:crypto");
 const { createRuntimeConfig } = require("./runtime-config.cjs");
 const { secureWindowsSecretFile } = require("./runtime-secrets.cjs");
 const { startServerWithPortRetry } = require("./server-launch.cjs");
+const { stopChildProcess } = require("./server-lifecycle.cjs");
 
 let serverProcess;
 let serverUrl;
+let quitInProgress = false;
+let shutdownPromise;
 
 function getAppRoot() {
   return app.isPackaged ? path.join(process.resourcesPath, "app", "server") : path.join(__dirname, "..", ".next", "standalone");
@@ -251,8 +254,26 @@ else {
   });
   app.whenReady().then(launch);
 }
-app.on("before-quit", () => {
-  if (serverProcess && serverProcess.exitCode === null && serverProcess.signalCode === null) serverProcess.kill();
+app.on("before-quit", (event) => {
+  if (quitInProgress) return;
+  if (!serverProcess || serverProcess.exitCode !== null || serverProcess.signalCode !== null) {
+    quitInProgress = true;
+    return;
+  }
+
+  event.preventDefault();
+  if (shutdownPromise) return;
+  shutdownPromise = stopChildProcess(serverProcess, {
+    gracePeriodMs: 5000,
+    forcePeriodMs: 2000,
+  }).then((result) => {
+    if (result.forced) console.warn("[Técnico Pro] Local server required forced shutdown.");
+  }).catch((error) => {
+    console.error("[Técnico Pro] Local server shutdown failed:", error);
+  }).finally(() => {
+    quitInProgress = true;
+    app.quit();
+  });
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
 app.on("activate", () => {
