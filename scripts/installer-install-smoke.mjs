@@ -51,6 +51,19 @@ async function findFile(directory, predicate) {
   return null;
 }
 
+async function waitForPathAbsent(filePath, timeoutMs = 15000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const exists = await fs.access(filePath).then(() => true).catch(() => false);
+    if (!exists) return;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  const stillExists = await fs.access(filePath).then(() => true).catch(() => false);
+  if (stillExists) {
+    throw new Error("Application executable is still present after the NSIS uninstaller completed and the cleanup grace period elapsed.");
+  }
+}
+
 async function smoke(binary, cwd) {
   const command = platform === "linux" ? "xvfb-run" : binary;
   const args = platform === "linux" ? ["-a", binary, "--no-sandbox"] : [];
@@ -79,8 +92,9 @@ try {
     const uninstaller = await findFile(installDir, (name) => name.toLowerCase().startsWith("uninstall") && name.toLowerCase().endsWith(".exe"));
     if (!uninstaller) throw new Error("NSIS uninstaller was not found in the isolated install directory.");
     await run(uninstaller, ["/S"], { cwd: installDir }, 120000);
-    const appStillInstalled = await fs.access(app).then(() => true).catch(() => false);
-    if (appStillInstalled) throw new Error("NSIS silent uninstall completed but the application executable is still present.");
+    // NSIS can return before Windows releases/deletes every installed file.
+    // Wait briefly for filesystem cleanup, but still fail if the executable remains.
+    await waitForPathAbsent(app);
     console.log("NSIS install, authenticated app startup, and silent uninstall smoke test passed.");
   } else if (platform === "linux") {
     const rootEntries = await fs.readdir(root, { withFileTypes: true });
