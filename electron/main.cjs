@@ -7,6 +7,7 @@ const net = require("node:net");
 const http = require("node:http");
 const crypto = require("node:crypto");
 const { createRuntimeConfig } = require("./runtime-config.cjs");
+const { secureWindowsSecretFile } = require("./runtime-secrets.cjs");
 
 let serverProcess;
 let serverUrl;
@@ -43,6 +44,7 @@ function createServerEnvironment(config) {
 async function loadOrCreateSecrets() {
   const secretsFile = path.join(app.getPath("userData"), "runtime-secrets.json");
   await fsp.mkdir(path.dirname(secretsFile), { recursive: true });
+  if (fs.existsSync(secretsFile)) secureWindowsSecretFile(secretsFile);
   try {
     const parsed = JSON.parse(await fsp.readFile(secretsFile, "utf8"));
     if (typeof parsed.authSecret === "string" && parsed.authSecret.length >= 32 &&
@@ -63,6 +65,7 @@ async function loadOrCreateSecrets() {
     await handle.close();
   }
   if (process.platform !== "win32") await fsp.chmod(secretsFile, 0o600);
+  else secureWindowsSecretFile(secretsFile);
   return secrets;
 }
 
