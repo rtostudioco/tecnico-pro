@@ -44,6 +44,7 @@ function createServerEnvironment(config) {
     AUTH_SECRET: config.authSecret,
     CRON_SECRET: config.cronSecret,
     TP_DESKTOP_READY_TOKEN: config.readyToken,
+    ...(app.isPackaged ? { TP_DESKTOP_RUNTIME: "1" } : {}),
   };
 }
 
