@@ -1,0 +1,160 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { PrismaClient } from "@prisma/client";
+import { runDesktopBootstrap } from "../dist/desktop/app/scripts/desktop-bootstrap.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const appRoot = path.join(root, "dist", "desktop", "app");
+const userDataPath = await mkdtemp(path.join(os.tmpdir(), "tecnico-pro-first-run-"));
+const databasePath = path.join(userDataPath, "tecnico-pro.sqlite");
+const databaseUrl = "file:" + databasePath.split(path.sep).join("/");
+const authSecret = "ci-first-run-auth-secret-0123456789-abcdef";
+const cronSecret = "ci-first-run-cron-secret-0123456789-abcdef";
+let child;
+let output = "";
+let port;
+
+function reservePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const selected = address && typeof address === "object" ? address.port : 0;
+      server.close((error) => error ? reject(error) : resolve(selected));
+    });
+  });
+}
+
+async function waitForHttp(url, expectedStatus, timeoutMs = 30000) {
+  const deadline = Date.now() + timeoutMs;
+  let lastError;
+  while (Date.now() < deadline) {
+    if (child?.exitCode !== null && child?.exitCode !== undefined) {
+      throw new Error("Standalone server exited early (" + child.exitCode + "). " + output.slice(-6000));
+    }
+    try {
+      const response = await fetch(url, { redirect: "manual" });
+      if (response.status === expectedStatus) return response;
+      lastError = new Error("Expected HTTP " + expectedStatus + " but received " + response.status);
+      if (response.status >= 400) throw lastError;
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error("Timed out waiting for " + url + ". " + String(lastError ?? "") + "\n" + output.slice(-6000));
+}
+
+async function startServer(desktopRuntime) {
+  port = await reservePort();
+  const env = {
+    ...process.env,
+    NODE_ENV: "production",
+    HOSTNAME: "127.0.0.1",
+    PORT: String(port),
+    DATABASE_URL: databaseUrl,
+    AUTH_SECRET: authSecret,
+    CRON_SECRET: cronSecret,
+  };
+  delete env.TP_DESKTOP_RUNTIME;
+  if (desktopRuntime) env.TP_DESKTOP_RUNTIME = "1";
+  child = spawn(process.execPath, [path.join(appRoot, "server.js")], {
+    cwd: appRoot,
+    env,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  child.stdout.on("data", (chunk) => { output += chunk.toString(); });
+  child.stderr.on("data", (chunk) => { output += chunk.toString(); });
+  const base = "http://127.0.0.1:" + port;
+  await waitForHttp(base + "/login", desktopRuntime ? 307 : 200);
+  return base;
+}
+
+async function stopServer() {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+  const current = child;
+  current.kill();
+  await Promise.race([
+    new Promise((resolve) => current.once("close", resolve)),
+    new Promise((resolve) => setTimeout(resolve, 5000)),
+  ]);
+  if (current.exitCode === null && current.signalCode === null) current.kill("SIGKILL");
+  child = undefined;
+}
+
+try {
+  await runDesktopBootstrap({
+    appRoot,
+    config: { databaseUrl, authSecret, cronSecret },
+    userDataPath,
+    executable: process.execPath,
+  });
+
+  const base = await startServer(true);
+  const loginBeforeSetup = await fetch(base + "/login", { redirect: "manual" });
+  assert.equal(loginBeforeSetup.status, 307, "fresh packaged desktop login must redirect to setup");
+  assert.equal(loginBeforeSetup.headers.get("location"), "/setup");
+  const setupPage = await fetch(base + "/setup");
+  assert.equal(setupPage.status, 200, "first-run setup page must render");
+  assert.match(await setupPage.text(), /INITIAL ADMINISTRATOR/);
+
+  const payload = {
+    name: "CI First Run Administrator",
+    email: "first-run-admin@example.invalid",
+    password: "CI-First-Run-Password!2026",
+  };
+  const submit = () => fetch(base + "/api/auth/bootstrap", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: base },
+    body: JSON.stringify(payload),
+  });
+  const created = await submit();
+  assert.equal(created.status, 201, "first administrator setup must succeed");
+  const repeated = await submit();
+  assert.equal(repeated.status, 409, "administrator setup must reject repeated submissions");
+
+  const loginAfterSetup = await fetch(base + "/login", { redirect: "manual" });
+  assert.equal(loginAfterSetup.status, 200, "login must render after administrator setup");
+
+  const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
+  try {
+    const admin = await prisma.user.findUnique({ where: { email: payload.email } });
+    assert.ok(admin, "first-run administrator must be persisted");
+    assert.equal(admin.role, "ADMIN");
+    assert.equal(admin.active, true);
+    assert.match(admin.passwordHash ?? "", /^scrypt\\$32768\\$8\\$1\\$/);
+    const audit = await prisma.auditLog.findFirst({
+      where: { action: "INITIAL_ADMIN_BOOTSTRAPPED", targetId: admin.id },
+    });
+    assert.ok(audit, "first-run administrator creation must be audited");
+    const claim = await prisma.authAttempt.findUnique({
+      where: { key: "system:desktop-initial-admin-bootstrap" },
+    });
+    assert.ok(claim, "one-time bootstrap claim must persist");
+  } finally {
+    await prisma.$disconnect();
+  }
+  await stopServer();
+
+  const webBase = await startServer(false);
+  const disabled = await fetch(webBase + "/api/auth/bootstrap", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: webBase },
+    body: JSON.stringify(payload),
+  });
+  assert.equal(disabled.status, 404, "first-run API must be disabled outside packaged desktop runtime");
+  const webSetup = await fetch(webBase + "/setup", { redirect: "manual" });
+  assert.equal(webSetup.status, 307, "setup page must redirect outside packaged desktop runtime");
+
+  console.log("Desktop first-run integration passed: fresh setup, persisted admin, audit event, one-time rejection, and web-runtime denial.");
+} finally {
+  await stopServer();
+  await rm(userDataPath, { recursive: true, force: true });
+}
