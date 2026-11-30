@@ -57,6 +57,8 @@ jobs:
         run: npm run desktop:package
       - name: Desktop bootstrap end-to-end database integration
         run: node scripts/desktop-bootstrap.integration.mjs
+      - name: Desktop first-run administrator integration
+        run: node scripts/desktop-first-run.integration.mjs
       - name: Build native desktop installer candidates
         run: npm run desktop:installer
       - name: Upload unsigned desktop installer candidates
