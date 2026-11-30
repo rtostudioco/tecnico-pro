@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/product", "/documentation", "/offline.html"];
+const PUBLIC_PATHS = ["/login", "/setup", "/product", "/documentation", "/offline.html"];
 
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
