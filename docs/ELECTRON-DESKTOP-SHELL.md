@@ -42,3 +42,8 @@ The package command copies the official Electron runtime and the staged app into
 - CI validates the bootstrap's environment and rollback primitives and verifies that migration assets are staged. It does not yet launch the packaged Electron executable against a clean installation or exercise an end-to-end migration failure in the packaged app.
 - A clean-install, upgrade, restart, and rollback test on actual Windows and Linux machines remains mandatory before release.
 - Do not use this as a production desktop release until those checks and a review of the migration path have passed.
+
+
+### Runtime secret permissions
+
+On Windows, Electron uses `whoami` to resolve the current account SID and `icacls` to remove inherited file permissions, granting Full Control only to that account, Local SYSTEM, and built-in Administrators. Failure to resolve the SID or apply the ACL aborts startup. On Unix, the secrets file is restricted to mode `0600`.
