@@ -85,7 +85,10 @@ test("applies and verifies real Windows ACLs on a temporary secret file", {
     assert.ok(aclLine, "icacls export did not contain an SDDL ACL after the secret file path: " + exportedAcl);
 
     const entries = [...aclLine.matchAll(/\(([A-Z];[^()]*)\)/g)].map((match) => match[1].split(";"));
-    for (const expectedSid of [sid, "S-1-5-18", "S-1-5-32-544"]) {
+    // Windows may serialize the built-in local Administrator account (RID 500)
+    // using the SDDL alias "LA" instead of its machine-specific SID.
+    const currentUserAclSid = /-500$/.test(sid) ? "LA" : sid;
+    for (const expectedSid of [currentUserAclSid, "SY", "BA"]) {
       const entry = entries.find((parts) => parts.length === 6 && parts[5] === expectedSid);
       assert.ok(entry, "missing explicit ACL entry for " + expectedSid + " in " + aclLine);
       assert.equal(entry[0], "A", "expected an allow ACE for " + expectedSid);
