@@ -151,6 +151,7 @@ MFA, SSO, self-service password recovery, audit retention/export tooling, produc
 - [Desktop shell](docs/ELECTRON-DESKTOP-SHELL.md)
 - [Platform and release plan](docs/RELEASE-PLAN.md)
 - [Desktop CI validation report](docs/DESKTOP-CI-VALIDATION.md)
+- [Physical-device acceptance checklist](docs/PHYSICAL-DEVICE-ACCEPTANCE.md)
 - [Release checklist](docs/RELEASE-CHECKLIST.md)
 
 ## Roadmap
