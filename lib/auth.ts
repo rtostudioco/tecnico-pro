@@ -55,10 +55,16 @@ export async function verifyPassword(password: string, stored: string | null | u
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
+function secureCookieForCurrentRuntime() {
+  // Packaged desktop uses a private HTTP loopback origin (127.0.0.1).
+  // Secure cookies are reserved for HTTPS web deployments.
+  return process.env.NODE_ENV === "production" && process.env.TP_DESKTOP_RUNTIME !== "1";
+}
+
 export function setSessionCookie(response: NextResponse, token: string) {
   response.cookies.set(AUTH_COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: secureCookieForCurrentRuntime(),
     sameSite: "lax",
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
@@ -68,7 +74,7 @@ export function setSessionCookie(response: NextResponse, token: string) {
 export function clearSessionCookie(response: NextResponse) {
   response.cookies.set(AUTH_COOKIE, "", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: secureCookieForCurrentRuntime(),
     sameSite: "lax",
     path: "/",
     maxAge: 0,
