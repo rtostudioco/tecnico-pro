@@ -1,7 +1,13 @@
+import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { assertSameOrigin, hashPassword } from "@/lib/auth";
+import {
+  assertSameOrigin,
+  hashPassword,
+  hashSessionToken,
+  SESSION_TTL_SECONDS,
+} from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -100,10 +106,33 @@ export async function POST(request: NextRequest) {
       }, { status: 409 });
     }
 
-    return NextResponse.json({
+    // Establish the administrator's first session immediately. The raw token
+    // is only sent in the HttpOnly cookie; SQLite stores its SHA-256 digest.
+    const token = randomBytes(32).toString("base64url");
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + SESSION_TTL_SECONDS * 1000);
+    await prisma.userSession.create({
+      data: {
+        tokenHash: hashSessionToken(token),
+        userId: result.user.id,
+        expiresAt,
+        userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
+      },
+    });
+
+    const response = NextResponse.json({
       success: true,
-      message: "Administrador creado. Ya puedes iniciar sesión.",
+      message: "Administrador creado. Tu sesión está iniciada.",
+      user: result.user,
     }, { status: 201 });
+    response.cookies.set("tp_session", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: SESSION_TTL_SECONDS,
+    });
+    return response;
   } catch (error) {
     if (error && typeof error === "object" && "code" in error &&
       (error.code === "P2002" || error.code === "P2034")) {
