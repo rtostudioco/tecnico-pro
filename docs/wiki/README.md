@@ -11,6 +11,7 @@ This folder is the version-controlled documentation hub for the project. It comp
 - [Desktop shell and runtime](../ELECTRON-DESKTOP-SHELL.md)
 - [Release plan](../RELEASE-PLAN.md)
 - [Release checklist](../RELEASE-CHECKLIST.md)
+- [Desktop CI validation report](../DESKTOP-CI-VALIDATION.md)
 
 ## Handbook map
 
@@ -23,6 +24,7 @@ This folder is the version-controlled documentation hub for the project. It comp
 | Electron startup, database bootstrap and shutdown | [Desktop shell](../ELECTRON-DESKTOP-SHELL.md) |
 | Supported platforms and release gates | [Release plan](../RELEASE-PLAN.md) |
 | Pre-release acceptance criteria | [Release checklist](../RELEASE-CHECKLIST.md) |
+| Automated Windows/Linux desktop packaging evidence | [Desktop CI validation](../DESKTOP-CI-VALIDATION.md) |
 
 ## Documentation policy
 
