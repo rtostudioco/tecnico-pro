@@ -6,6 +6,7 @@ Técnico Pro is a local-first IT operations workspace in active development. It 
 
 ## Sign-in and access
 
+- On a fresh packaged Windows/Linux desktop install, the app redirects to a one-time administrator setup screen if no administrator with credentials exists. Create the initial administrator there, then sign in at `/login`. This screen is desktop-only; web and development deployments use the administrator bootstrap procedure in the installation guide.
 - Open `/login` and sign in with the administrator or technician account created by the workspace administrator.
 - Sessions are stored server-side and represented in the browser by an HttpOnly cookie. The session expires after eight hours; use the identity control in the top-right corner to sign out or change your password. Changing a password revokes other active sessions.
 - There is no public sign-up. Administrators create accounts and can reset passwords from `/users`; no self-service password recovery is available. Do not share credentials.
