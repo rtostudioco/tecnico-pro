@@ -31,6 +31,7 @@ A platform is marked Available only after a build artifact is produced and verif
 - 2.7 Prisma Migration Baseline: committed SQLite baseline, conservative legacy-schema adoption with a verified pre-adoption backup, drift rejection, and CI verification that deployed migrations match the Prisma data model.
 - 2.8 Electron Desktop Shell: hardened Electron main/preload, supervised loopback Next.js standalone process, per-install secrets, userData SQLite location, and host-OS unpacked package smoke builds.
 - 2.9 Protected Desktop Bootstrap & Installer Candidates: versioned Prisma migration orchestration with pre-migration backup and verified rollback; Windows NSIS and Linux AppImage/DEB candidates; CI install/start/uninstall smoke coverage on Windows and packaged launch checks on Linux. Candidates remain unsigned and unpublished.
+- 2.10 Desktop First-Run Administrator Setup: packaged-runtime-only onboarding screen and one-time scrypt-protected administrator creation, audit event and concurrent-claim guard. Physical first-run validation remains pending.
 
 ## Distribution stages
 
