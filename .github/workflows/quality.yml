@@ -65,6 +65,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tecnico-pro-installers-${{ runner.os }}
-          path: release/installers/*
+          path: |
+            release/installers/*.exe
+            release/installers/*.exe.blockmap
+            release/installers/*.AppImage
+            release/installers/*.deb
           if-no-files-found: error
           retention-days: 7
