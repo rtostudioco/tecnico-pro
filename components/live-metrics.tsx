@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, Gauge, Headphones, RefreshCw } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
 
 type Metrics = {
   openTickets: number;
@@ -26,6 +27,8 @@ const initialMetrics: Metrics = {
 };
 
 export default function LiveMetrics() {
+  const { locale } = useLocale();
+  const es = locale === "es";
   const [metrics, setMetrics] = useState<Metrics>(initialMetrics);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -35,11 +38,11 @@ export default function LiveMetrics() {
     setError("");
     try {
       const response = await fetch("/api/dashboard/metrics", { cache: "no-store" });
-      if (!response.ok) throw new Error("No se pudieron cargar las métricas.");
+      if (!response.ok) throw new Error(es ? "No se pudieron cargar las métricas." : "Unable to load metrics.");
       const payload = await response.json();
       setMetrics(payload.metrics);
     } catch {
-      setError("Métricas temporalmente no disponibles");
+      setError(es ? "Métricas temporalmente no disponibles" : "Metrics temporarily unavailable");
     } finally {
       setLoading(false);
     }
@@ -50,10 +53,10 @@ export default function LiveMetrics() {
   }, []);
 
   const cards = [
-    { label: "Tickets abiertos", value: String(metrics.openTickets), detail: "Pendientes de atención", icon: Headphones, glow: "rgba(139,49,82,.17)" },
-    { label: "En resolución", value: String(metrics.inProgressTickets), detail: "Trabajo en curso", icon: Activity, glow: "rgba(36,117,185,.16)" },
-    { label: "Tickets críticos", value: String(metrics.criticalTickets), detail: metrics.overdueTickets + " fuera de SLA", icon: AlertTriangle, glow: "rgba(190,55,70,.17)" },
-    { label: "Cumplimiento SLA", value: metrics.slaCompliance === null ? "—" : metrics.slaCompliance + "%", detail: metrics.resolvedTickets + " tickets resueltos evaluados", icon: Gauge, glow: "rgba(22,134,90,.15)" },
+    { label: es ? "Tickets abiertos" : "Open tickets", value: String(metrics.openTickets), detail: es ? "Pendientes de atención" : "Awaiting attention", icon: Headphones, glow: "rgba(139,49,82,.17)" },
+    { label: es ? "En resolución" : "In progress", value: String(metrics.inProgressTickets), detail: es ? "Trabajo en curso" : "Active work", icon: Activity, glow: "rgba(36,117,185,.16)" },
+    { label: es ? "Tickets críticos" : "Critical tickets", value: String(metrics.criticalTickets), detail: metrics.overdueTickets + (es ? " fuera de SLA" : " overdue against SLA"), icon: AlertTriangle, glow: "rgba(190,55,70,.17)" },
+    { label: es ? "Cumplimiento SLA" : "SLA compliance", value: metrics.slaCompliance === null ? "—" : metrics.slaCompliance + "%", detail: metrics.resolvedTickets + (es ? " tickets resueltos evaluados" : " resolved tickets evaluated"), icon: Gauge, glow: "rgba(22,134,90,.15)" },
   ];
 
   return (
@@ -62,7 +65,7 @@ export default function LiveMetrics() {
         <span className="eyebrow">LIVE OPERATIONS · SQLITE</span>
         <button className="action flex items-center gap-2" onClick={() => void loadMetrics()} disabled={loading}>
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
-          Actualizar
+          {es ? "Actualizar" : "Refresh"}
         </button>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite">
@@ -73,12 +76,12 @@ export default function LiveMetrics() {
               <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/[.07] bg-white/[.035]"><Icon size={15} /></span>
             </div>
             <div className="relative z-10 mt-4 text-[27px] font-semibold tracking-tight">{loading ? "…" : value}</div>
-            <div className="relative z-10 mt-1 text-[10px] text-slate-500">{loading ? "Consultando base de datos" : detail}</div>
+            <div className="relative z-10 mt-1 text-[10px] text-slate-500">{loading ? (es ? "Consultando base de datos" : "Querying database") : detail}</div>
           </div>
         ))}
       </div>
       {error && <p className="mt-2 text-[10px] text-rose-300">{error}</p>}
-      <p className="mt-2 text-[9px] text-slate-600">Datos operativos en vivo. El SLA actual usa minutos corridos, no horario laboral.</p>
+      <p className="mt-2 text-[9px] text-slate-600">{es ? "Datos operativos en vivo. El SLA actual usa minutos corridos, no horario laboral." : "Live operational data. Current SLA calculations use elapsed minutes, not business hours."}</p>
     </section>
   );
 }
