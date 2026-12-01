@@ -31,5 +31,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0b0e13" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="es"><body><LocaleProvider><PwaRegister /><AuthControls />{children}</LocaleProvider></body></html>;
+  return <html lang="en-US"><body><LocaleProvider><PwaRegister /><AuthControls />{children}</LocaleProvider></body></html>;
 }
