@@ -15,6 +15,14 @@ function runAudit(args) {
   return { result, report, vulnerabilities: Object.entries(report.vulnerabilities ?? {}) };
 }
 
+const dependencyTree = spawnSync("npm", ["ls", "minimatch", "@electron/asar", "@electron/universal", "tar", "--all", "--json"], {
+  encoding: "utf8",
+  windowsHide: true,
+  shell: process.platform === "win32",
+});
+console.log("Relevant build-tool dependency tree:");
+console.log((dependencyTree.stdout || dependencyTree.stderr || "npm ls returned no dependency tree").slice(0, 12000));
+
 const full = runAudit(["audit", "--json"]);
 const production = runAudit(["audit", "--omit=dev", "--json"]);
 const vulnerabilities = full.vulnerabilities;
