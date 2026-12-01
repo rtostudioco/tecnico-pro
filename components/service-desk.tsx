@@ -62,7 +62,7 @@ function getSlaTone(ticket: Ticket, es: boolean) {
 
 async function responseError(response: Response) {
   const payload = await response.json().catch(() => null);
-  return payload?.message || payload?.error || "No fue posible completar la operación.";
+  return payload?.message || payload?.error || (es ? "No fue posible completar la operación." : "The operation could not be completed.");
 }
 
 export default function ServiceDesk() {
