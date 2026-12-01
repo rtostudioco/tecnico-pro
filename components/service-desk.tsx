@@ -60,7 +60,7 @@ function getSlaTone(ticket: Ticket, es: boolean) {
   return "text-sky-300";
 }
 
-async function responseError(response: Response) {
+async function responseError(response: Response, es: boolean) {
   const payload = await response.json().catch(() => null);
   return payload?.message || payload?.error || (es ? "No fue posible completar la operación." : "The operation could not be completed.");
 }
@@ -97,7 +97,7 @@ export default function ServiceDesk() {
       if (statusFilter !== "ALL") params.set("status", statusFilter);
       if (priorityFilter !== "ALL") params.set("priority", priorityFilter);
       const response = await fetch("/api/tickets?" + params.toString(), { cache: "no-store" });
-      if (!response.ok) throw new Error(await responseError(response));
+      if (!response.ok) throw new Error(await responseError(response, es));
       const payload = await response.json();
       setTickets(payload.tickets ?? []);
     } catch (cause) {
@@ -121,7 +121,7 @@ export default function ServiceDesk() {
   }, []);
   useEffect(() => {
     fetch("/api/technicians", { cache: "no-store" })
-      .then(async (response) => { if (!response.ok) throw new Error(await responseError(response)); return response.json(); })
+      .then(async (response) => { if (!response.ok) throw new Error(await responseError(response, es)); return response.json(); })
       .then((payload) => setTechnicians(payload.technicians ?? []))
       .catch((cause) => setError(cause instanceof Error ? cause.message : (es ? "No fue posible cargar los técnicos." : "Could not load technicians.")));
   }, []);
@@ -137,7 +137,7 @@ export default function ServiceDesk() {
     event.preventDefault(); setSaving(true); setError("");
     try {
       const response = await fetch("/api/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, customerId: form.customerId || undefined, assetId: form.assetId || undefined }) });
-      if (!response.ok) throw new Error(await responseError(response));
+      if (!response.ok) throw new Error(await responseError(response, es));
       setForm({ subject: "", description: "", customerName: "", customerId: "", assetId: "", priority: "MEDIUM" });
       setShowCreate(false); setNotice((es ? "Ticket creado y guardado en la base de datos local." : "Ticket created and saved to the local database."));
       await loadTickets();
@@ -150,7 +150,7 @@ export default function ServiceDesk() {
     setError("");
     try {
       const response = await fetch("/api/tickets/" + id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(changes) });
-      if (!response.ok) throw new Error(await responseError(response));
+      if (!response.ok) throw new Error(await responseError(response, es));
       setNotice((es ? "Ticket actualizado correctamente." : "Ticket updated successfully.")); await loadTickets();
     } catch (cause) { setError(cause instanceof Error ? cause.message : (es ? "No fue posible actualizar el ticket." : "Could not update the ticket.")); }
   }
@@ -161,7 +161,7 @@ export default function ServiceDesk() {
     if (observations[ticketId]) return;
     try {
       const response = await fetch("/api/tickets/" + ticketId + "/observations", { cache: "no-store" });
-      if (!response.ok) throw new Error(await responseError(response));
+      if (!response.ok) throw new Error(await responseError(response, es));
       const payload = await response.json();
       setObservations((current) => ({ ...current, [ticketId]: payload.observations ?? [] }));
     } catch (cause) { setError(cause instanceof Error ? cause.message : (es ? "No fue posible cargar la actividad." : "Could not load ticket activity.")); }
@@ -171,7 +171,7 @@ export default function ServiceDesk() {
     setAiLoadingId(ticketId); setError(""); setNotice("");
     try {
       const response = await fetch(`/api/tickets/${ticketId}/ai-diagnosis`, { method: "POST" });
-      if (!response.ok) throw new Error(await responseError(response));
+      if (!response.ok) throw new Error(await responseError(response, es));
       const payload = await response.json();
       setExpandedId(ticketId);
       const activityResponse = await fetch("/api/tickets/" + ticketId + "/observations", { cache: "no-store" });
@@ -197,7 +197,7 @@ export default function ServiceDesk() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content, visibility: "INTERNAL" })
       });
-      if (!response.ok) throw new Error(await responseError(response));
+      if (!response.ok) throw new Error(await responseError(response, es));
       const payload = await response.json();
       setObservations((current) => ({ ...current, [ticketId]: [...(current[ticketId] ?? []), payload.observation] }));
       setNoteDrafts((current) => ({ ...current, [ticketId]: "" }));
