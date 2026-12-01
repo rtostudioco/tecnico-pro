@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, AlertCircle, ArrowUpRight, Bell, BookOpen, Bot, CheckCircle2, ChevronDown, ChevronRight, Command, Cpu, HardDrive, Headphones, LayoutDashboard, LifeBuoy, Monitor, MoreHorizontal, Plus, Search, Settings2, ShieldCheck, Sparkles, Users, Wrench } from "lucide-react";
+import { Activity, AlertCircle, Bell, BookOpen, Bot, CheckCircle2, ChevronDown, ChevronRight, Command, Cpu, HardDrive, Headphones, LayoutDashboard, LifeBuoy, Monitor, MoreHorizontal, Plus, Search, Settings2, ShieldCheck, Sparkles, Users, Wrench } from "lucide-react";
 import { animate, stagger } from "animejs";
 import { useLocale } from "@/components/locale-provider";
 import LiveMetrics from "@/components/live-metrics";
@@ -67,7 +67,6 @@ export default function CommandCenter() {
     setNotice(es ? "Esta sección está prevista para una próxima actualización." : "This section is planned for a future update.");
   }
 
-  const workspaceNav = [...nav, ...extra];
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand mb-8 flex items-center gap-3 px-2">
