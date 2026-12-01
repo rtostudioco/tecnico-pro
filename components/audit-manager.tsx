@@ -23,7 +23,7 @@ export default function AuditManager() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(response.status === 403 ? (es ? "Esta sección está disponible solo para administradores." : "This section is available to administrators only.") : payload.message ?? (es ? "No fue posible consultar la auditoría." : "Could not load the audit trail."));
       setEvents(payload.events ?? []);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Error de conexión."); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : (es ? "Error de conexión." : "Connection error.")); }
     finally { setLoading(false); }
   }
   useEffect(() => { void load(); }, []);
