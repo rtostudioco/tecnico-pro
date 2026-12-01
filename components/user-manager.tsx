@@ -33,7 +33,7 @@ export default function UserManager() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(response.status === 403 ? (es ? "Solo los administradores pueden gestionar usuarios." : "Only administrators can manage users.") : payload.message ?? (es ? "No fue posible cargar los usuarios." : "Could not load users."));
       setUsers(payload.users ?? []); setCurrentUserId(payload.currentUserId ?? "");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Error de conexión."); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : (es ? "Error de conexión." : "Connection error.")); }
     finally { setLoading(false); }
   }
   useEffect(() => { void load(); }, []);
@@ -47,7 +47,7 @@ export default function UserManager() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message ?? payload.error ?? (es ? "No fue posible crear el usuario." : "Could not create the user."));
       setForm({ name: "", email: "", role: "TECHNICIAN", password: "" }); setShowCreate(false);
-      setNotice("Cuenta creada correctamente. Entrega la contraseña inicial por un canal seguro.");
+      setNotice(es ? "Cuenta creada correctamente. Entrega la contraseña inicial por un canal seguro." : "Account created. Share the temporary password through a secure channel.");
       await load();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Error al crear la cuenta."); }
     finally { setSaving(false); }
@@ -63,7 +63,7 @@ export default function UserManager() {
       window.location.assign("/login");
       return;
     }
-    setNotice(changes.password ? "Contraseña restablecida. Se revocaron las sesiones anteriores." : "Cuenta actualizada.");
+    setNotice(changes.password ? (es ? "Contraseña restablecida. Se revocaron las sesiones anteriores." : "Password reset. Previous sessions were revoked.") : (es ? "Cuenta actualizada." : "Account updated."));
     setResetId(""); setResetPassword("");
     await load();
   }
