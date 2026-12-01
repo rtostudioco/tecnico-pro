@@ -60,7 +60,7 @@ export default function KnowledgeBaseManager() {
       const payload=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(payload.message??payload.error??(es ? "No fue posible guardar el artículo." : "Could not save the article."));
       setShowEditor(false);setEditingId("");setNotice(editingId?"Article updated.":"Draft article created.");await load();
-    } catch(cause) {setError(cause instanceof Error?cause.message:"Error al guardar.");}
+    } catch(cause) {setError(cause instanceof Error?cause.message:(es ? "Error al guardar." : "Save failed."));}
     finally {setSaving(false);}
   }
 
