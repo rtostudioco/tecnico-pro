@@ -37,7 +37,7 @@ export default function KnowledgeBaseManager() {
       const payload=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(payload.message??payload.error??(es ? "No fue posible cargar la base de conocimiento." : "Could not load the knowledge base."));
       setArticles(payload.articles??[]);setUser(payload.currentUser??null);
-    } catch(cause) {setError(cause instanceof Error?cause.message:"Error de conexión.");}
+    } catch(cause) {setError(cause instanceof Error?cause.message:(es ? "Error de conexión." : "Connection error."));}
     finally {setLoading(false);}
   }
   useEffect(()=>{void load();},[]);
