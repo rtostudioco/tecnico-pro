@@ -13,7 +13,8 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 const STORAGE_KEY = "tecnico-pro-locale";
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<AppLocale>("es");
+  // English is the distribution default; an existing user's saved choice wins.
+  const [locale, setLocaleState] = useState<AppLocale>("en");
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    document.documentElement.lang = locale;
+    document.documentElement.lang = locale === "es" ? "es" : "en-US";
     try {
       window.localStorage.setItem(STORAGE_KEY, locale);
     } catch {
