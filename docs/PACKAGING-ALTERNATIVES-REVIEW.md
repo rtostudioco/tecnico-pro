@@ -114,3 +114,17 @@ References:
 ## Non-actions
 
 This research branch does not modify `package.json`, installer configuration, CI workflows, the active feature branch, or PR #22. It does not generate or publish installers, sign binaries, or change the repository's default branch.
+
+
+## Additional gate finding — semver invalidity is currently informational
+
+Review of `scripts/dependency-audit.mjs` on the baseline branch found that it executes `npm ls minimatch @electron/asar @electron/universal tar --all --json` and prints the output, but does not check the command's exit status or parse the dependency tree for `invalid` entries. The script can therefore continue to the npm advisory audit and pass even when `npm ls` reports semver-invalid overrides. This is why a green dependency-audit step must not be interpreted as proof that the dependency graph is semver-valid.
+
+This is a CI gate coverage gap, not evidence of a new production runtime vulnerability. A future product-branch change should make dependency-tree validity an explicit release gate once the overrides have been replaced by a compatible dependency strategy. Avoid turning the active product branch red before a tested remediation is ready; keep this finding documented in the research branch.
+
+The current npm registry metadata continues to list Electron Builder 26.18.1 as the v26 stable tag and 27.0.0-alpha.15 as the prerelease/next tag at the time of this review. The 26.18.1 app-builder-lib manifest still declares the older minimatch/tar ranges; the alpha manifest also still declares those ranges, despite aligning its @electron/universal major. Therefore the newer alpha does not remove the minimatch/tar incompatibility.
+
+References:
+- npm Electron Builder version tags: https://www.npmjs.com/package/electron-builder?activeTab=versions
+- npm app-builder-lib version tags: https://www.npmjs.com/package/app-builder-lib?activeTab=versions
+- Current repository dependency audit script: https://github.com/rtostudioco/tecnico-pro/blob/feat/complete-bilingual-ui/scripts/dependency-audit.mjs
