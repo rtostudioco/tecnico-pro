@@ -17,14 +17,6 @@ const createSchema = z.object({
   assigneeId: z.string().min(1).optional().or(z.literal("")),
   scheduledAt: z.string().datetime().optional().nullable(),
   dueAt: z.string().datetime().optional().nullable(),
-}).superRefine((value, context) => {
-  if (value.scheduledAt && value.dueAt && new Date(value.dueAt) < new Date(value.scheduledAt)) {
-    context.addIssue({
-      code: "custom",
-      path: ["dueAt"],
-      message: "The due date cannot be earlier than the scheduled date.",
-    });
-  }
 });
 
 const updateSchema = z.object({
@@ -78,6 +70,12 @@ export async function POST(request: NextRequest) {
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
   const data = parsed.data;
+  if (data.scheduledAt && data.dueAt && new Date(data.dueAt) < new Date(data.scheduledAt)) {
+    return NextResponse.json({
+      error: "INVALID_WORK_ORDER_DATES",
+      message: "The due date cannot be earlier than the scheduled date.",
+    }, { status: 400 });
+  }
 
   let linkedAssetId = data.assetId || undefined;
   if (data.ticketId) {
