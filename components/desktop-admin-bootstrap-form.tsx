@@ -33,7 +33,15 @@ export default function DesktopAdminBootstrapForm() {
         credentials: "same-origin", body: JSON.stringify({ name, email, password }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message ?? (es ? "No fue posible crear el administrador." : "Unable to create the administrator."));
+      if (!response.ok) {
+        const messages: Record<string, { es: string; en: string }> = {
+          VALIDATION_ERROR: { es: "Completa los campos y utiliza una contraseña que cumpla todos los requisitos.", en: "Complete all fields and use a password that meets every requirement." },
+          ALREADY_INITIALIZED: { es: "La configuración inicial ya fue completada. Inicia sesión con tu cuenta administradora.", en: "Initial setup is already complete. Sign in with your administrator account." },
+          BOOTSTRAP_FAILED: { es: "No fue posible completar la configuración inicial. Reinicia Técnico Pro e inténtalo de nuevo.", en: "Initial setup could not be completed. Restart Técnico Pro and try again." },
+        };
+        const code = typeof payload.error === "string" ? payload.error : "";
+        throw new Error(messages[code]?.[es ? "es" : "en"] ?? (es ? "No fue posible crear el administrador." : "Unable to create the administrator."));
+      }
       const sessionResponse = await fetch("/api/auth/session", {
         method: "GET", credentials: "same-origin", cache: "no-store",
         headers: { Accept: "application/json" },
