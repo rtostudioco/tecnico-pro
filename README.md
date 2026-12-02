@@ -57,7 +57,7 @@ The goal is straightforward: give technicians and IT administrators visibility, 
 
 ## Validation snapshot
 
-The [latest quality-gate run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46803438600) passed on Windows and Ubuntu. It includes:
+The [last completed quality-gate run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46803438600) passed on Windows and Ubuntu. It includes:
 
 - TypeScript and production build.
 - Dependency advisory audit.
