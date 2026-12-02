@@ -20,8 +20,8 @@ The resolved tree observed in CI included `@electron/universal@3.0.6`, its `@ele
 
 ## Platform verification status
 
-- Linux: CI run 46780876183 completed the AppImage and Debian package build, authenticated startup smoke tests, and artifact upload successfully.
-- Windows: CI run 46780876183 completed NSIS build, isolated silent installation, authenticated application startup, silent uninstallation, executable-removal verification, and artifact upload successfully. The uninstall smoke test now allows Windows time to release recently executed files and emits the NSIS log plus remaining directory entries if cleanup does not complete.
+- Linux: CI run 46785635172 completed the AppImage and Debian package build, authenticated startup smoke tests, and artifact upload successfully.
+- Windows: CI run 46785635172 completed NSIS build, isolated silent installation, authenticated application startup, silent uninstallation, executable-removal verification, and artifact upload successfully. The uninstall smoke test now allows Windows time to release recently executed files and emits the NSIS log plus remaining directory entries if cleanup does not complete.
 - Both candidates are CI artifacts only. They are unsigned, unpublished, and not approved for production distribution.
 - CI artifacts were created on 2026-12-02 and have a seven-day retention period. They are useful for controlled physical-device validation, not as public release downloads.
 - Physical-device validation remains outstanding: fresh install, first administrator setup, sign-in, restart, data persistence, upgrade over an existing installation, backup/restore, and uninstall behavior with user data preserved.
