@@ -1,0 +1,65 @@
+name: Bug report
+description: Report a reproducible problem in Técnico Pro.
+title: "[Bug]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic data only. Never include passwords, API keys, session cookies, customer details, database files or runtime secret files.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: App version, branch and commit SHA if available.
+      placeholder: "0.1.0 / feat/complete-bilingual-ui / commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Environment
+      options:
+        - Windows desktop
+        - Linux desktop
+        - Web / local development
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A concise description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or screenshots
+      description: Remove all secrets and personal/customer data before attaching.
+      render: text
+    validations:
+      required: false
