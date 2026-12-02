@@ -207,6 +207,6 @@ Confirmed on Ubuntu:
 - Prisma baseline/migration, TypeScript, Next.js production build, desktop preflight, Electron runtime, bootstrap/rollback, first-admin, and database integration checks passed.
 - Unpacked desktop package passed.
 - AppImage and DEB installers built, extracted, and passed authenticated application-start smoke tests.
-- Unsigned Linux candidate artifact: [tecnico-pro-compat-poc-Linux](https://github.com/rtostudioco/tecnico-pro/actions/runs/46958201012/artifacts/15647606740), SHA-256 of ZIP: `63798258cedd37250d99aa670d5e18ef9ee33d7a54a0c182c50dd630d5e18ef9ee33d7a54a0c182c50dd630e3d5c448`. Retention expires 2026-12-05.
+- Unsigned Linux candidate artifact: [tecnico-pro-compat-poc-Linux](https://github.com/rtostudioco/tecnico-pro/actions/runs/46958201012/artifacts/15647606740), SHA-256 of ZIP: `63798258cedd37250d99aa670d5e18ef9ee33d7a54a0c182c50dd630e3d5c448`. Retention expires 2026-12-05.
 
 The Windows matrix job is still in progress at the time of this note. No product branch or PR changes have been promoted.
