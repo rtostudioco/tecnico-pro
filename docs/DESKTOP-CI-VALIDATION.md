@@ -1,25 +1,25 @@
-# Desktop CI validation — 2026-11-30
+# Desktop CI validation — 2026-12-02
 
 ## Result
 
-**Quality Gate #603 passed on both Windows and Ubuntu** for commit `5235d621bf1e631e681f71d696209b4e6bb0bd2f` on branch `feature/desktop-safe-bootstrap-2.9`.
+**Quality Gate run 46780876183 passed on both Windows and Ubuntu** for commit `171993767730ee74f08877f301b34d88eb3d746f` on branch `feat/complete-bilingual-ui`.
 
-- [GitHub Actions run #603](https://github.com/rtostudioco/tecnico-pro/actions/runs/46386203927)
-- Windows job: `141737056106` — passed.
-- Ubuntu job: `141737055574` — passed.
+- [GitHub Actions run 46780876183](https://github.com/rtostudioco/tecnico-pro/actions/runs/46780876183)
+- Windows job: completed successfully.
+- Ubuntu job: completed successfully.
 
 ## What the run verified
 
-Both operating systems completed dependency/advisory checks, Prisma baseline and migration verification, SQLite backup/restore smoke tests, desktop preflight, TypeScript checks, production build, Electron runtime tests, desktop bootstrap/rollback unit tests, packaged desktop database integration, native installer build, and artifact upload.
+Both operating systems completed dependency/advisory checks, Prisma baseline and migration verification, SQLite backup/restore smoke tests, desktop preflight, TypeScript checks, production build, Electron runtime tests, desktop bootstrap/rollback unit tests, packaged desktop database integration, first-run administrator integration, native installer build, and artifact upload.
 
 ### Windows
 
-- Built the x64 NSIS installer candidate (`Técnico Pro-0.1.0-win-x64.exe`; 284,617,432 bytes before artifact compression).
-- Launched the packaged Electron application and verified authenticated readiness and clean exit.
+- Built the x64 NSIS installer candidate.
+- Launched the packaged Electron application and verified authenticated readiness.
 - Ran an isolated silent per-user installation.
 - Launched the installed application and verified authenticated readiness.
 - Ran the silent uninstaller and verified the installed application executable was removed.
-- Log confirmation: `NSIS install, authenticated app startup, and silent uninstall smoke test passed.`
+- The run completed the complete installer smoke-test step successfully.
 
 ### Linux
 
@@ -29,10 +29,12 @@ Both operating systems completed dependency/advisory checks, Prisma baseline and
 
 ## CI artifacts
 
-The run uploaded two short-lived artifacts (seven-day retention):
+The run uploaded two short-lived artifacts (seven-day retention; created 2026-12-02):
 
-- [Windows installer candidates](https://github.com/rtostudioco/tecnico-pro/actions/runs/46386203927/artifacts/15361860624)
-- [Linux installer candidates](https://github.com/rtostudioco/tecnico-pro/actions/runs/46386203927/artifacts/15360379983)
+| Platform | Artifact | GitHub artifact ID | SHA-256 of ZIP |
+|---|---|---:|---|
+| Windows | [Download from run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46780876183) | `15557512198` | `329c255e356131d750a3ad45e3d543fb69021dca7d664040c8ec95949cdc3c45` |
+| Linux | [Download from run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46780876183) | `15556008317` | `8d502c4014ac61390b6c5de6f58e3161905d58646e7384c100c9fad12093854d` |
 
 These are unsigned CI artifacts, not public releases. Their availability expires according to GitHub Actions artifact retention.
 
