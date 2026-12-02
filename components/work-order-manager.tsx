@@ -19,6 +19,42 @@ const typeNameEs: Record<WorkType,string> = { PREVENTIVE:"Preventivo", CORRECTIV
 const field = "mt-1.5 w-full rounded-xl border border-white/10 bg-[#171b23] px-3 py-2.5 text-[10px] text-white outline-none focus:border-rose-300/40";
 const dateLabel = (value: string | null, locale: "en" | "es") => value ? new Intl.DateTimeFormat(locale === "es" ? "es-CO" : "en-US",{dateStyle:"medium"}).format(new Date(value)) : (locale === "es" ? "Sin programar" : "Not scheduled");
 
+function workOrderApiError(error: unknown, serverMessage: unknown, es: boolean, fallback: string) {
+  const messages: Record<string, { es: string; en: string }> = {
+    INVALID_WORK_ORDER_DATES: {
+      es: "La fecha límite no puede ser anterior a la fecha programada.",
+      en: "The due date cannot be earlier than the scheduled date.",
+    },
+    INVALID_TICKET: {
+      es: "El ticket seleccionado ya no existe. Actualiza la lista e inténtalo de nuevo.",
+      en: "The selected ticket no longer exists. Refresh the list and try again.",
+    },
+    TICKET_ASSET_MISMATCH: {
+      es: "El activo seleccionado no coincide con el activo vinculado al ticket.",
+      en: "The selected asset does not match the asset linked to the ticket.",
+    },
+    INVALID_ASSET: {
+      es: "El activo seleccionado ya no existe. Actualiza la lista e inténtalo de nuevo.",
+      en: "The selected asset no longer exists. Refresh the list and try again.",
+    },
+    INVALID_ASSIGNEE: {
+      es: "El técnico seleccionado no está activo o ya no está disponible.",
+      en: "The selected technician is inactive or no longer available.",
+    },
+    VALIDATION_ERROR: {
+      es: "Revisa los campos obligatorios y los valores de las fechas.",
+      en: "Check the required fields and date values.",
+    },
+    NOT_FOUND: {
+      es: "La orden de trabajo ya no existe. Actualiza la lista.",
+      en: "The work order no longer exists. Refresh the list.",
+    },
+  };
+  const code = typeof error === "string" ? error : "";
+  return messages[code]?.[es ? "es" : "en"]
+    ?? (typeof serverMessage === "string" ? serverMessage : code || fallback);
+}
+
 export default function WorkOrderManager() {
   const { locale } = useLocale();
   const es = locale === "es";
@@ -71,7 +107,7 @@ export default function WorkOrderManager() {
         dueAt:form.dueAt?new Date(form.dueAt+"T12:00:00").toISOString():null,
       })});
       const payload=await response.json().catch(()=>({}));
-      if(!response.ok) throw new Error(payload.error==="INVALID_WORK_ORDER_DATES"?(es ? "La fecha límite no puede ser anterior a la fecha programada." : "The due date cannot be earlier than the scheduled date."):payload.message??payload.error??(es ? "No fue posible crear la orden." : "Could not create the work order."));
+      if(!response.ok) throw new Error(workOrderApiError(payload.error, payload.message, es, es ? "No fue posible crear la orden." : "Could not create the work order."));
       setForm({title:"",description:"",type:"CORRECTIVE",ticketId:"",assetId:"",assigneeId:"",scheduledAt:"",dueAt:""});
       setShowForm(false);setNotice((es ? "Orden creada y vinculada a los registros seleccionados." : "Work order created and linked to the selected records."));await load();
     } catch(cause) {setError(cause instanceof Error?cause.message:(es ? "Error al crear la orden." : "Error creating the work order."));}
@@ -83,7 +119,7 @@ export default function WorkOrderManager() {
     try {
       const response=await fetch("/api/work-orders",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status})});
       const payload=await response.json().catch(()=>({}));
-      if(!response.ok) throw new Error(payload.error==="INVALID_WORK_ORDER_DATES"?(es ? "La fecha límite no puede ser anterior a la fecha programada." : "The due date cannot be earlier than the scheduled date."):payload.message??payload.error??(es ? "No fue posible actualizar la orden." : "Could not update the work order."));
+      if(!response.ok) throw new Error(workOrderApiError(payload.error, payload.message, es, es ? "No fue posible actualizar la orden." : "Could not update the work order."));
       setNotice((es ? "Estado de la orden actualizado." : "Work order status updated."));await load();
     } catch(cause) {setError(cause instanceof Error?cause.message:(es ? "Error al actualizar la orden." : "Error updating the work order."));}
   }
