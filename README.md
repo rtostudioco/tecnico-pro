@@ -4,6 +4,8 @@
 
 # TÉCNICO PRO
 
+[Español](https://github.com/rtostudioco/tecnico-pro/blob/main/README.es.md) · [Repository overview](https://github.com/rtostudioco/tecnico-pro)
+
 ### IT OPERATIONS, SERVICE MANAGEMENT & INTELLIGENCE
 
 **One workspace for service desk operations, assets, field work and technical knowledge.**
@@ -17,7 +19,7 @@
 ![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Electron](https://img.shields.io/badge/Desktop-Electron-47848F?logo=electron&logoColor=white)
-![License](https://img.shields.io/badge/License-Pending-lightgrey)
+![License](https://img.shields.io/badge/License-To%20be%20defined-lightgrey) · [Latest CI validation](https://github.com/rtostudioco/tecnico-pro/actions/runs/46803438600)
 
 </div>
 
