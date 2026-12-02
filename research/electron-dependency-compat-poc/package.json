@@ -1,0 +1,16 @@
+{
+  "name": "tecnico-pro-electron-dependency-compat-poc",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Isolated compatibility experiment; not part of the Técnico Pro product.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "electron-builder": "26.18.1"
+  },
+  "overrides": {
+    "minimatch@>=7.4.0 <11.0.8": "11.0.9",
+    "tar@>=7.5.22 <8.0.0": "8.0.4"
+  }
+}
