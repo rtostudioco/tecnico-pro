@@ -3,10 +3,13 @@
 A release must not be published until all applicable items are verified.
 
 - [ ] Version and changelog updated.
+- [ ] Replace the temporary Electron dependency override with a version-compatible, upstream-supported toolchain; `npm ls` must report no invalid dependency relationships.
+- [ ] Commit a lockfile and switch CI to reproducible dependency installation (`npm ci`); verify clean Windows and Linux installs.
 - [ ] Interactive clean install and first-run validation on physical Windows and Linux devices.
 - [x] Automated Windows NSIS silent install/start/uninstall smoke test in CI.
 - [x] Automated Linux AppImage/DEB extraction and packaged-launch smoke tests in CI.
-- [x] Typecheck and production build pass on Windows and Linux CI (Quality Gate #603; desktop documentation follow-up #608 also passed).
+- [x] Typecheck and production build passed on Windows and Linux in [Quality Gate run 46815494987](https://github.com/rtostudioco/tecnico-pro/actions/runs/46815494987) for commit `9ae8c2cec14dccad4939c1b61fb358761ef27602`.
+- [ ] Re-run and pass the Quality Gate for the latest branch head after subsequent bilingual UI and error-message updates.
 - [ ] Desktop first-administrator setup tested on a clean physical installation.
 - [ ] SQLite first-run and schema upgrade tested on physical target machines.
 - [ ] Complete [physical-device acceptance checklist](./PHYSICAL-DEVICE-ACCEPTANCE.md) for each supported OS.
