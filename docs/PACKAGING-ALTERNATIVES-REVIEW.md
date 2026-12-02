@@ -162,3 +162,31 @@ A focused source comparison narrowed the Electron Builder patch surface:
 - tar 7.5.22 defines that legacy alias in `src/options.ts`.
 - tar 8.0.4 instead exposes `CreateOptions` and the generic `WithAliases` type from its root type surface; its `create()` overloads accept `WithAliases<CreateOptions>` (with file/no-file overload variants).
 - A minimal patch can likely replace the removed legacy type with the tar 8 public `CreateOptions` / `WithAliases` shape and retain the existing runtime `create()` call. This is a type-level compatibility candidate only; TypeScript and package builds must verify it. Do not assume the change is source-compatible until tested.
+
+
+## Successful isolated dependency compatibility proof (2026-12-02)
+
+The isolated proof of concept in `research/electron-dependency-compat-poc` now passes on Node 22.17.0 with stable Electron Builder 26.18.1.
+
+**Passing run:** [46958279384](https://github.com/rtostudioco/tecnico-pro/actions/runs/46958279384).
+
+The validated override shape is parent-scoped rather than a broad global minimatch override:
+
+- Under `app-builder-lib@26.18.1`, set its own `minimatch` to 11.0.9 and `tar` to 8.0.4.
+- Under `@electron/universal@2.0.3`, set its own `minimatch` to 11.0.9.
+- Explicitly retain `minimatch@3.1.5` for `@electron/asar`, its `glob` 7 dependency, and `dir-compare`. These legacy consumers must not inherit minimatch 11 because they rely on the v3 default-function API.
+- Keep `@electron/universal@2.0.3`; do not replace it with v3.
+
+The test verifies:
+1. `npm ls --all` completes with no invalid dependency edges.
+2. Electron Builder 26.18.1 loads through its CLI.
+3. minimatch 11.0.9 named exports and the literal `!` / `#` escaping cases work.
+4. `@electron/universal` and `@electron/asar` CommonJS entry points load.
+5. `@electron/asar` creates a real ASAR using its legacy minimatch/glob stack.
+6. `dir-compare` runs a real directory comparison with an exclude filter using legacy minimatch.
+7. tar 8.0.4 creates a real archive.
+8. `npm audit --omit=optional` reports zero vulnerabilities.
+
+A broad range override was rejected because it left the nested universal minimatch 9.0.9 invalid. A parent-scoped override without explicit legacy-consumer exceptions changed the v3 dependency used by `@electron/asar` and `glob`; the API-level tests caught the problem. The final exception set is therefore intentional and backed by passing tests.
+
+**Next gate:** the full product compatibility branch `research/electron-builder-full-product-poc` is running the existing complete Quality Gate on both Ubuntu and Windows, including Prisma checks, Next.js build, desktop bootstrap integration, unpacked packaging, and native NSIS / AppImage / DEB installer candidates. This is not yet a product-branch change or a release approval.
