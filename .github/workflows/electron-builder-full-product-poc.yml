@@ -1,0 +1,76 @@
+name: Electron Builder full product compatibility PoC
+on:
+  push:
+    branches:
+      - research/electron-builder-full-product-poc
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Full product packaging on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    env:
+      DATABASE_URL: file:./ci.db
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies and generate lockfile
+        run: npm install
+      - name: Verify generated lockfile can reproduce installation
+        run: npm ci
+      - name: Inventory and enforce dependency advisories and tree validity
+        run: node scripts/dependency-audit.mjs
+      - name: Generate Prisma client
+        run: npx prisma generate
+      - name: Push CI database schema
+        run: npx prisma db push
+      - name: Adopt and verify versioned Prisma baseline
+        run: npm run db:migrate
+      - name: Verify migration schema matches Prisma models
+        run: npm run db:migrate:verify
+      - name: Test migration baseline drift guards
+        run: npm run test:db-migrations
+      - name: SQLite backup and restore smoke test
+        run: node --env-file-if-exists=.env scripts/ci-db-smoke.mjs
+      - name: Desktop runtime preflight unit tests
+        run: npm run test:desktop-preflight
+      - name: PWA offline shell regression tests
+        run: npm run test:pwa-shell
+      - name: Type check
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+      - name: Desktop standalone build preflight
+        run: npm run desktop:preflight
+      - name: Electron runtime configuration tests
+        run: npm run test:electron
+      - name: Desktop bootstrap and rollback unit tests
+        run: npm run test:desktop-bootstrap
+      - name: Build unpacked desktop package for runner OS
+        run: npm run desktop:package
+      - name: Desktop bootstrap end-to-end database integration
+        run: node scripts/desktop-bootstrap.integration.mjs
+      - name: Desktop first-run administrator integration
+        run: node scripts/desktop-first-run.integration.mjs
+      - name: Build native desktop installer candidates
+        run: npm run desktop:installer
+      - name: Upload unsigned desktop installer candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: tecnico-pro-compat-poc-${{ runner.os }}
+          path: |
+            release/installers/*.exe
+            release/installers/*.exe.blockmap
+            release/installers/*.AppImage
+            release/installers/*.deb
+          if-no-files-found: error
+          retention-days: 3
