@@ -5,13 +5,13 @@ This checklist is for validating a downloaded CI installer on a real Windows 10/
 ## Before testing
 
 - Use a disposable test machine or Windows account. Do not use customer or production data.
-- Download the Windows artifact from the [Quality Gate #603 run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46386203927/artifacts/15361860624) while it is still retained by GitHub Actions.
+- Download the Windows artifact from the [Quality Gate run 46780876183](https://github.com/rtostudioco/tecnico-pro/actions/runs/46780876183) while it is still retained by GitHub Actions.
 - Verify the downloaded artifact ZIP against the SHA-256 digest recorded by GitHub:
 
 ```powershell
 Get-FileHash .\tecnico-pro-installers-Windows.zip -Algorithm SHA256
-# Expected artifact ZIP digest:
-# 949de4cf6f1df6a215618a949a7e760a5ba9d400efa6cf89edba1b00aa9a96ff
+# Expected artifact ZIP digest (Windows CI artifact, not the installer EXE):
+# 329c255e356131d750a3ad45e3d543fb69021dca7d664040c8ec95949cdc3c45
 ```
 
 - Extract the ZIP and confirm the installer is the Técnico Pro Windows x64 NSIS executable.
