@@ -10,12 +10,14 @@ const minimatch = require("minimatch");
 const universal = require("@electron/universal");
 const tar = require("tar");
 const asar = require("@electron/asar");
+const dirCompare = require("dir-compare");
 
 assert.equal(typeof minimatch.minimatch, "function", "minimatch named function export");
 assert.equal(typeof minimatch.Minimatch, "function", "Minimatch class export");
 assert.equal(typeof universal.makeUniversalApp, "function", "@electron/universal CommonJS entry");
 assert.equal(typeof tar.create, "function", "tar create API");
 assert.equal(typeof asar.createPackage, "function", "@electron/asar API");
+assert.equal(typeof dirCompare.compareSync, "function", "dir-compare API");
 
 assert.equal(minimatch.minimatch("!literal", "\\!literal"), true, "literal leading exclamation is escaped");
 assert.equal(minimatch.minimatch("#literal", "\\#literal"), true, "literal leading hash is escaped");
@@ -25,6 +27,19 @@ try {
   const source = path.join(tmp, "source");
   await mkdir(source);
   await writeFile(path.join(source, "probe.txt"), "tar-v8-ok");
+  const asarFile = path.join(tmp, "probe.asar");
+  await asar.createPackage(source, asarFile);
+  assert.ok((await readFile(asarFile)).length > 0, "@electron/asar creates an archive through its legacy glob/minimatch stack");
+
+  const left = path.join(tmp, "left");
+  const right = path.join(tmp, "right");
+  await mkdir(left);
+  await mkdir(right);
+  await writeFile(path.join(left, "same.txt"), "same");
+  await writeFile(path.join(right, "same.txt"), "same");
+  const compared = dirCompare.compareSync(left, right, { excludeFilter: ["*.skip"] });
+  assert.equal(compared.same, true, "dir-compare legacy minimatch filter works");
+
   const archive = path.join(tmp, "probe.tar");
   await tar.create({ file: archive, cwd: source, portable: true }, ["probe.txt"]);
   const bytes = await readFile(archive);
