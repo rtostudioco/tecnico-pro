@@ -1,33 +1,40 @@
 # Temporary dependency risk review — Electron installer tooling
 
-**Status:** reviewed exception for CI packaging only; not a production-release approval  
-**Reviewed:** 2026-11-29  
-**Finding:** GHSA-g3hv-75wg-m249 / CVE-2026-118764  
-**Affected build dependency:** `minimatch` in the Electron Builder toolchain
+**Status:** temporary CI-only compatibility overrides; not a production-release approval  
+**Reviewed:** 2026-12-01  
+**Scope:** Electron Builder 26.18.1 dependency tree, including minimatch and tar advisories
 
-## Scope
+## Current dependency controls
 
-The advisory affects minimatch versions from 7.0.0 through 11.0.0. The reported denial-of-service condition requires a specially constructed glob pattern and `optimizationLevel >= 2`. In this repository, Electron Builder receives only repository-controlled static file patterns from `electron-builder.config.cjs`; no user, network, ticket, or imported project data is passed into its glob matcher.
+The repository currently applies these targeted npm overrides:
 
-The affected packages are development/build tooling pulled by the direct development dependency `electron-builder`. They are not part of the Next.js standalone runtime or the installed application runtime. CI must separately run `npm audit --omit=dev` and fail if any production dependency is affected.
+- `minimatch@^10.2.5` → `^11.0.8`
+- `tar@^7.5.7` → `^8.0.4`
+- `@electron/universal@2.0.3` → `^3.0.6`
 
-## Upstream status and chosen action
+The CI dependency audit completed on both Windows and Linux with **zero reported vulnerabilities**. The Windows and Linux logs both showed `npm audit` reporting zero vulnerabilities after installation.
 
-Electron Builder's maintainers merged the v26 backport that widens app-builder-lib's minimatch range so consumers can select the patched 11.x line (upstream PR #10538). The corresponding master fix is PR #10539. At review time, the published stable v26 package has not yet incorporated the backport. Forcing minimatch 11 into the currently published dependency range is unsafe: the older CommonJS caller rejects the ESM-only minimatch 11 API, and a blanket override can break older minimatch consumers.
+The override for `@electron/universal` is a compatibility exception, not an upstream-supported dependency alignment: Electron Builder 26.18.1 / app-builder-lib 26.18.1 declares `@electron/universal@2.0.3`, while npm resolves 3.0.6 through the override. Consequently, `npm ls` reports this package as **invalid** against app-builder-lib's declared semver range. Do not describe the dependency tree as fully clean or officially supported while this mismatch remains.
 
-Therefore this repository does **not** force an incompatible override, does not downgrade Electron Builder to an obsolete major, and does not hide the advisory. CI may continue building unsigned test candidates only under the narrowly scoped review exception below.
+The resolved tree observed in CI included `@electron/universal@3.0.6`, its `@electron/asar@4.3.4`, `minimatch@11.0.10`, and `tar@8.0.4`. The older app-builder-lib branch still includes its own `@electron/asar@3.4.1` and nested older glob/minimatch dependencies. The current audit did not report a vulnerability in that resolved tree, but it does not remove the need to align the toolchain with a supported upstream release.
 
-## CI exception conditions
+## Platform verification status
 
-The dependency audit may accept this finding for build/test workflows only when all conditions hold:
+- Linux: the 2026-12-01 CI run completed the AppImage and Debian package build and upload steps successfully.
+- Windows: electron-builder produced the unsigned NSIS installer and the packaged application passed its startup/readiness smoke check. The full installer smoke test then failed because the application executable remained present after silent uninstall. This is an unresolved packaging/test issue; Windows installer validation is **not passed**.
+- Both candidates are CI artifacts only. They are unsigned, unpublished, and not approved for production distribution.
 
-1. The complete affected-package set is limited to `electron-builder`, `app-builder-lib`, `dmg-builder`, `electron-builder-squirrel-windows`, `@electron/universal`, and `minimatch`.
-2. Every finding is moderate and traces only to GHSA-g3hv-75wg-m249 through that toolchain.
-3. `npm audit --omit=dev` reports zero production vulnerabilities.
-4. No installer is published as a release and no production release is approved by this exception.
+## Security and release constraints
 
-Any new package, advisory, severity, or production finding fails the security gate.
+1. Keep the dependency audit enabled on every platform build.
+2. Treat any new advisory, unexpected dependency, or production dependency finding as a failure requiring review.
+3. Do not publish a release or distribute an installer based solely on this temporary exception.
+4. Do not claim the dependency tree is semver-valid while `npm ls` reports the `@electron/universal` mismatch.
+5. Re-run full Windows and Linux installer smoke tests after every dependency-toolchain change.
+6. Preserve user data and validate upgrade/rollback behavior against an existing installation before production distribution.
 
 ## Removal conditions
 
-Remove this exception as soon as a stable Electron Builder v26 release includes the upstream backport and the dependency tree resolves to patched minimatch, or when the installer toolchain is replaced. Re-run the full dependency audit and both platform installer smoke builds before removing the exception. This review must not be used to approve production distribution.
+Remove the temporary overrides when a stable Electron Builder v26 release aligns its declared dependency ranges with patched versions, or when the installer toolchain is replaced. Prefer a supported upstream dependency tree over permanent overrides. After removal, regenerate and commit the npm lockfile, run the full dependency audit, and verify both platform installer candidates and install/uninstall smoke tests.
+
+This review is a record of the current CI evidence, not a security certification, code-signing approval, or production-release approval.
