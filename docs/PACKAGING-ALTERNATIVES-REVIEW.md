@@ -190,3 +190,8 @@ The test verifies:
 A broad range override was rejected because it left the nested universal minimatch 9.0.9 invalid. A parent-scoped override without explicit legacy-consumer exceptions changed the v3 dependency used by `@electron/asar` and `glob`; the API-level tests caught the problem. The final exception set is therefore intentional and backed by passing tests.
 
 **Next gate:** the full product compatibility branch `research/electron-builder-full-product-poc` is running the existing complete Quality Gate on both Ubuntu and Windows, including Prisma checks, Next.js build, desktop bootstrap integration, unpacked packaging, and native NSIS / AppImage / DEB installer candidates. This is not yet a product-branch change or a release approval.
+
+
+### Advisory severity confirmation
+
+The tar issue is now published in the GitHub Advisory Database as **CVE-2026-140252 / GHSA-25mm-r35j-6hgm**, severity **High (CVSS 7.1)**. The affected range is `>=7.5.22 <8.0.0`, fixed in `8.0.0`. The defect concerns synchronous stream extraction after a failing entry; the maintainer's advisory and OSV entry are authoritative. The proof of concept uses `tar@8.0.4`. Sources: [GitHub Advisory](https://github.com/advisories/GHSA-25mm-r35j-6hgm), [OSV record](https://osv.dev/vulnerability/GHSA-25mm-r35j-6hgm).
