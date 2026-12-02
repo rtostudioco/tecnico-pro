@@ -195,3 +195,18 @@ A broad range override was rejected because it left the nested universal minimat
 ### Advisory severity confirmation
 
 The tar issue is now published in the GitHub Advisory Database as **CVE-2026-140252 / GHSA-25mm-r35j-6hgm**, severity **High (CVSS 7.1)**. The affected range is `>=7.5.22 <8.0.0`, fixed in `8.0.0`. The defect concerns synchronous stream extraction after a failing entry; the maintainer's advisory and OSV entry are authoritative. The proof of concept uses `tar@8.0.4`. Sources: [GitHub Advisory](https://github.com/advisories/GHSA-25mm-r35j-6hgm), [OSV record](https://osv.dev/vulnerability/GHSA-25mm-r35j-6hgm).
+
+
+## Full-product packaging validation — Linux result (2026-12-02)
+
+The isolated full-product branch `research/electron-builder-full-product-poc` completed its Ubuntu matrix job successfully in run [46958201012](https://github.com/rtostudioco/tecnico-pro/actions/runs/46958201012).
+
+Confirmed on Ubuntu:
+- Generated lockfile accepted by `npm ci` in the same CI job.
+- Dependency audit: zero vulnerabilities; dependency-tree gate passed.
+- Prisma baseline/migration, TypeScript, Next.js production build, desktop preflight, Electron runtime, bootstrap/rollback, first-admin, and database integration checks passed.
+- Unpacked desktop package passed.
+- AppImage and DEB installers built, extracted, and passed authenticated application-start smoke tests.
+- Unsigned Linux candidate artifact: [tecnico-pro-compat-poc-Linux](https://github.com/rtostudioco/tecnico-pro/actions/runs/46958201012/artifacts/15647606740), SHA-256 of ZIP: `63798258cedd37250d99aa670d5e18ef9ee33d7a54a0c182c50dd630d5e18ef9ee33d7a54a0c182c50dd630e3d5c448`. Retention expires 2026-12-05.
+
+The Windows matrix job is still in progress at the time of this note. No product branch or PR changes have been promoted.
