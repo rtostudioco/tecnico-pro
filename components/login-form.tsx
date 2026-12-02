@@ -21,7 +21,15 @@ export default function LoginForm() {
         credentials: "same-origin", body: JSON.stringify({ email, password }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message ?? (es ? "No fue posible iniciar sesión." : "Unable to sign in."));
+      if (!response.ok) {
+        const messages: Record<string, { es: string; en: string }> = {
+          INVALID_CREDENTIALS: { es: "Correo o contraseña incorrectos.", en: "Incorrect email or password." },
+          LOGIN_TEMPORARILY_BLOCKED: { es: "Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.", en: "Too many attempts. Wait 15 minutes and try again." },
+          AUTH_CONFIGURATION_ERROR: { es: "La autenticación no está configurada. Revisa la configuración de Técnico Pro.", en: "Authentication is not configured. Check the Técnico Pro configuration." },
+        };
+        const code = typeof payload.error === "string" ? payload.error : "";
+        throw new Error(messages[code]?.[es ? "es" : "en"] ?? (es ? "No fue posible iniciar sesión." : "Unable to sign in."));
+      }
 
       const sessionResponse = await fetch("/api/auth/session", {
         method: "GET", credentials: "same-origin", cache: "no-store",

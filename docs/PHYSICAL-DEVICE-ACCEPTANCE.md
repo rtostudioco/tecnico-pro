@@ -5,16 +5,16 @@ This checklist is for validating a downloaded CI installer on a real Windows 10/
 ## Before testing
 
 - Use a disposable test machine or Windows account. Do not use customer or production data.
-- Download the Windows artifact from the [Quality Gate #603 run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46386203927/artifacts/15361860624) while it is still retained by GitHub Actions.
+- Download the Windows artifact from the [Quality Gate run 46909131962](https://github.com/rtostudioco/tecnico-pro/actions/runs/46909131962/artifacts/15621401541) while it is still retained by GitHub Actions (expires 2026-12-09).
 - Verify the downloaded artifact ZIP against the SHA-256 digest recorded by GitHub:
 
 ```powershell
 Get-FileHash .\tecnico-pro-installers-Windows.zip -Algorithm SHA256
-# Expected artifact ZIP digest:
-# 949de4cf6f1df6a215618a949a7e760a5ba9d400efa6cf89edba1b00aa9a96ff
+# Expected artifact ZIP digest (Windows CI artifact, not the installer EXE):
+# ae3aaed24420106b9ac1da2bd6b053cec2994838f81ef7fffccffd0c67ec240d
 ```
 
-- Extract the ZIP and confirm the installer is the Técnico Pro Windows x64 NSIS executable.
+- Extract the ZIP and confirm the installer is `Técnico Pro-0.1.0-win-x64.exe`.
 - This candidate is unsigned. Windows may show an unknown-publisher warning. Do not bypass Microsoft Defender or any malware alert; stop and investigate any security detection.
 
 ## Interactive installation
@@ -53,8 +53,8 @@ Locate the database without opening or modifying it:
 
 ```powershell
 Get-ChildItem -Path $env:APPDATA,$env:LOCALAPPDATA `
-  -Filter tecnico-pro.sqlite -File -Recurse -ErrorAction SilentlyContinue |
-  Select-Object FullName,Length,LastWriteTime
+  -Filter tecnico-pro.sqlite -File -Recurse -ErrorAction SilentlyContinue `
+  | Select-Object FullName,Length,LastWriteTime
 ```
 
 The expected database filename is tecnico-pro.sqlite under Electron's per-user application data directory. Do not upload the database or runtime-secrets file as test evidence.

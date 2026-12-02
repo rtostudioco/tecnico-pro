@@ -24,6 +24,7 @@
     "desktop:package": "npm run desktop:stage && node scripts/package-desktop.mjs",
     "test:electron": "node --test electron/runtime-config.test.cjs electron/runtime-secrets.test.cjs electron/server-launch.test.cjs electron/server-lifecycle.test.cjs",
     "test:desktop-bootstrap": "node --test scripts/desktop-bootstrap.test.mjs",
+    "test:pwa-shell": "node --test scripts/pwa-shell.test.mjs",
     "desktop:installer": "node scripts/package-installers.mjs"
   },
   "dependencies": {
@@ -51,7 +52,10 @@
   "overrides": {
     "deepmerge-ts": "^8.0.0",
     "effect": "^3.22.1",
-    "postcss": "$postcss"
+    "postcss": "$postcss",
+    "minimatch@^10.2.5": "^11.0.8",
+    "tar@^7.5.7": "^8.0.4",
+    "@electron/universal@2.0.3": "^3.0.6"
   },
   "main": "electron/main.cjs"
 }

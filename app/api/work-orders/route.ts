@@ -70,6 +70,12 @@ export async function POST(request: NextRequest) {
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
   const data = parsed.data;
+  if (data.scheduledAt && data.dueAt && new Date(data.dueAt) < new Date(data.scheduledAt)) {
+    return NextResponse.json({
+      error: "INVALID_WORK_ORDER_DATES",
+      message: "The due date cannot be earlier than the scheduled date.",
+    }, { status: 400 });
+  }
 
   let linkedAssetId = data.assetId || undefined;
   if (data.ticketId) {
@@ -120,13 +126,29 @@ export async function PATCH(request: NextRequest) {
   const parsed = updateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() }, { status: 400 });
   const { id, ...changes } = parsed.data;
-  const existing = await prisma.workOrder.findUnique({ where: { id }, select: { id: true, status: true, assigneeId: true } });
+  const existing = await prisma.workOrder.findUnique({
+    where: { id },
+    select: { id: true, status: true, assigneeId: true, scheduledAt: true, dueAt: true },
+  });
   if (!existing) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+
+  const nextScheduledAt = changes.scheduledAt === undefined
+    ? existing.scheduledAt
+    : changes.scheduledAt ? new Date(changes.scheduledAt) : null;
+  const nextDueAt = changes.dueAt === undefined
+    ? existing.dueAt
+    : changes.dueAt ? new Date(changes.dueAt) : null;
+  if (nextScheduledAt && nextDueAt && nextDueAt < nextScheduledAt) {
+    return NextResponse.json({
+      error: "INVALID_WORK_ORDER_DATES",
+      message: "The due date cannot be earlier than the scheduled date.",
+    }, { status: 400 });
+  }
+
   if (changes.assigneeId) {
     const assignee = await prisma.user.findFirst({ where: { id: changes.assigneeId, active: true, role: { in: ["ADMIN", "TECHNICIAN"] } }, select: { id: true } });
     if (!assignee) return NextResponse.json({ error: "INVALID_ASSIGNEE", message: "El técnico seleccionado no está activo." }, { status: 400 });
   }
-  const nextStatus = changes.status ?? existing.status;
   const workOrder = await prisma.workOrder.update({
     where: { id },
     data: {

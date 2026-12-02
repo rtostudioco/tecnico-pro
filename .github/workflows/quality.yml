@@ -43,6 +43,8 @@ jobs:
         run: node --env-file-if-exists=.env scripts/ci-db-smoke.mjs
       - name: Desktop runtime preflight unit tests
         run: npm run test:desktop-preflight
+      - name: PWA offline shell regression tests
+        run: npm run test:pwa-shell
       - name: Type check
         run: npm run typecheck
       - name: Production build

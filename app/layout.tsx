@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000"),
   title: "Técnico Pro | IT Operations & Intelligence",
-  description: "Plataforma local-first de operaciones tecnológicas e inteligencia de soporte de RTO Studio.",
+  description: "Local-first IT operations, service management, and support intelligence by RTO Studio.",
   applicationName: "Técnico Pro",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Técnico Pro" },
@@ -31,5 +31,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0b0e13" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="es"><body><LocaleProvider><PwaRegister /><AuthControls />{children}</LocaleProvider></body></html>;
+  return <html lang="en-US"><body><LocaleProvider><PwaRegister /><AuthControls />{children}</LocaleProvider></body></html>;
 }

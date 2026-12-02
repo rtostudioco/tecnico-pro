@@ -129,7 +129,10 @@ try {
   assert.equal(new URL(loginBeforeSetup.headers.get("location"), base).pathname, "/setup");
   const setupPage = await fetch(base + "/setup");
   assert.equal(setupPage.status, 200, "first-run setup page must render");
-  assert.match(await setupPage.text(), /ADMINISTRADOR INICIAL/, "first-run setup must render in Spanish");
+  const setupHtml = await setupPage.text();
+  assert.match(setupHtml, /INITIAL ADMINISTRATOR/, "fresh installations must default to English (US)");
+  assert.match(setupHtml, />ES<\/button>/, "first-run setup must offer Spanish as an alternate language");
+  assert.match(setupHtml, /aria-pressed="true"[^>]*>EN<\/button>/, "English must be selected by default on a fresh installation");
 
   const payload = {
     name: "CI First Run Administrator",
