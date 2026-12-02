@@ -1,7 +1,7 @@
 # Temporary dependency risk review — Electron installer tooling
 
 **Status:** temporary CI-only compatibility overrides; not a production-release approval  
-**Reviewed:** 2026-12-01  
+**Reviewed:** 2026-12-02  
 **Scope:** Electron Builder 26.18.1 dependency tree, including minimatch and tar advisories
 
 ## Current dependency controls
@@ -20,9 +20,11 @@ The resolved tree observed in CI included `@electron/universal@3.0.6`, its `@ele
 
 ## Platform verification status
 
-- Linux: the 2026-12-01 CI run completed the AppImage and Debian package build and upload steps successfully.
-- Windows: electron-builder produced the unsigned NSIS installer and the packaged application passed its startup/readiness smoke check. The full installer smoke test then failed because the application executable remained present after silent uninstall. This is an unresolved packaging/test issue; Windows installer validation is **not passed**.
+- Linux: CI run 46780876183 completed the AppImage and Debian package build, authenticated startup smoke tests, and artifact upload successfully.
+- Windows: CI run 46780876183 completed NSIS build, isolated silent installation, authenticated application startup, silent uninstallation, executable-removal verification, and artifact upload successfully. The uninstall smoke test now allows Windows time to release recently executed files and emits the NSIS log plus remaining directory entries if cleanup does not complete.
 - Both candidates are CI artifacts only. They are unsigned, unpublished, and not approved for production distribution.
+- CI artifacts were created on 2026-12-02 and have a seven-day retention period. They are useful for controlled physical-device validation, not as public release downloads.
+- Physical-device validation remains outstanding: fresh install, first administrator setup, sign-in, restart, data persistence, upgrade over an existing installation, backup/restore, and uninstall behavior with user data preserved.
 
 ## Security and release constraints
 
@@ -32,6 +34,7 @@ The resolved tree observed in CI included `@electron/universal@3.0.6`, its `@ele
 4. Do not claim the dependency tree is semver-valid while `npm ls` reports the `@electron/universal` mismatch.
 5. Re-run full Windows and Linux installer smoke tests after every dependency-toolchain change.
 6. Preserve user data and validate upgrade/rollback behavior against an existing installation before production distribution.
+7. Treat successful CI install/uninstall smoke tests as runner evidence only; require physical-device acceptance before signing or publishing.
 
 ## Removal conditions
 
