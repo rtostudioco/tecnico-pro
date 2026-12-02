@@ -29,6 +29,12 @@ Official upstream evidence:
 
 **Decision:** do not migrate Técnico Pro to Electron Builder 27 alpha merely to align the universal package. It remains prerelease software with major runtime/tooling changes, and it does not remove the minimatch/tar override mismatch. Keep the current exception explicitly documented until a stable upstream release or a separately tested stable alternative resolves the dependency alignment.
 
+The upstream `@electron/universal@2.0.3` manifest also declares `minimatch@^9.0.3`. The current minimatch advisory affects versions from 7.4.0 up to (but not including) 11.0.8, so reverting the universal override to v2 would reintroduce a vulnerable nested minimatch line unless that package's dependency graph were separately patched and validated. The v3 manifest removes that minimatch dependency, but requires Node >=22.12.0 and ESM packaging. This is why the current override is retained as a documented exception rather than simply rolled back.
+
+Security advisory evidence:
+- minimatch GHSA-c859-jr93-m5j4 / CVE-2026-140006: affected `>=7.4.0 <11.0.8`, fixed in 11.0.8: https://github.com/advisories/GHSA-c859-jr93-m5j4
+- node-tar GHSA-25mm-r35j-6hgm: affected `>=7.5.22 <8.0.0`, fixed in 8.0.0: https://github.com/advisories/GHSA-25mm-r35j-6hgm
+
 ## Current semver exception
 
 The override for `@electron/universal` is a compatibility exception, not an upstream-supported dependency alignment: Electron Builder 26.18.1 / app-builder-lib 26.18.1 declares `@electron/universal@2.0.3`, while npm resolves 3.0.6 through the override. Consequently, `npm ls` reports this package as **invalid** against app-builder-lib's declared semver range. The minimatch and tar overrides also cross the declared major ranges. Do not describe the dependency tree as fully clean or officially supported while these mismatches remain.
