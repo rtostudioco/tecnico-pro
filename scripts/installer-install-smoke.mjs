@@ -51,16 +51,25 @@ async function findFile(directory, predicate) {
   return null;
 }
 
-async function waitForPathAbsent(filePath, timeoutMs = 15000) {
+async function waitForPathAbsent(filePath, timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
+  let delayMs = 250;
   while (Date.now() < deadline) {
     const exists = await fs.access(filePath).then(() => true).catch(() => false);
     if (!exists) return;
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    // Windows may hold recently executed binaries briefly for Defender/indexing.
+    // Back off rather than treating a transient sharing violation as uninstall failure.
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    delayMs = Math.min(2000, Math.ceil(delayMs * 1.5));
   }
   const stillExists = await fs.access(filePath).then(() => true).catch(() => false);
   if (stillExists) {
-    throw new Error("Application executable is still present after the NSIS uninstaller completed and the cleanup grace period elapsed.");
+    const parent = path.dirname(filePath);
+    const remaining = await fs.readdir(parent).catch((error) => ["<directory unavailable: " + error.code + ">"]);
+    throw new Error(
+      "Application executable is still present 60 seconds after the NSIS uninstaller completed: " +
+      filePath + ". Remaining install-directory entries: " + remaining.join(", ")
+    );
   }
 }
 
@@ -101,10 +110,17 @@ try {
     await smoke(app, path.dirname(app));
     const uninstaller = await findFile(installDir, (name) => name.toLowerCase().startsWith("uninstall") && name.toLowerCase().endsWith(".exe"));
     if (!uninstaller) throw new Error("NSIS uninstaller was not found in the isolated install directory.");
-    await run(uninstaller, ["/S"], { cwd: installDir }, 120000);
+    const uninstallLog = path.join(temp, "nsis-uninstall.log");
+    await run(uninstaller, ["/S", "/LOG=" + uninstallLog], { cwd: installDir }, 120000);
     // NSIS can return before Windows releases/deletes every installed file.
-    // Wait briefly for filesystem cleanup, but still fail if the executable remains.
-    await waitForPathAbsent(app);
+    // Allow Windows security/indexing services time to release the executed binary,
+    // then fail with the remaining directory contents if cleanup truly did not occur.
+    try {
+      await waitForPathAbsent(app);
+    } catch (error) {
+      const uninstallDetails = await fs.readFile(uninstallLog, "utf8").catch(() => "NSIS did not create an uninstall log.");
+      throw new Error(error.message + "\nNSIS uninstall log (last 12000 chars):\n" + uninstallDetails.slice(-12000));
+    }
     console.log("NSIS install, authenticated app startup, and silent uninstall smoke test passed.");
   } else if (platform === "linux") {
     const rootEntries = await fs.readdir(root, { withFileTypes: true });
