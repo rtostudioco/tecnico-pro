@@ -37,7 +37,7 @@ try {
   await mkdir(right);
   await writeFile(path.join(left, "same.txt"), "same");
   await writeFile(path.join(right, "same.txt"), "same");
-  const compared = dirCompare.compareSync(left, right, { excludeFilter: ["*.skip"] });
+  const compared = dirCompare.compareSync(left, right, { excludeFilter: "*.skip" });
   assert.equal(compared.same, true, "dir-compare legacy minimatch filter works");
 
   const archive = path.join(tmp, "probe.tar");
