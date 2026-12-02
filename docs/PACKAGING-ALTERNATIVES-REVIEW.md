@@ -153,3 +153,12 @@ Before any product-branch adoption, the experiment must prove all of the followi
 5. The patch can be reproduced from a committed lockfile with `npm ci`, without manual edits to `node_modules`.
 
 Until that proof exists, retain the current product branch and PR unchanged. Do not present the present overrides as semver-valid or production-ready.
+
+
+### Type-level migration detail for the tar experiment
+
+A focused source comparison narrowed the Electron Builder patch surface:
+- Electron Builder 26.18.1 uses `TarOptionsWithAliasesAsync` only in its archive target to type the options passed to `tar.create()`.
+- tar 7.5.22 defines that legacy alias in `src/options.ts`.
+- tar 8.0.4 instead exposes `CreateOptions` and the generic `WithAliases` type from its root type surface; its `create()` overloads accept `WithAliases<CreateOptions>` (with file/no-file overload variants).
+- A minimal patch can likely replace the removed legacy type with the tar 8 public `CreateOptions` / `WithAliases` shape and retain the existing runtime `create()` call. This is a type-level compatibility candidate only; TypeScript and package builds must verify it. Do not assume the change is source-compatible until tested.
