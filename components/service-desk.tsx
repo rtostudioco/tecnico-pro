@@ -238,7 +238,7 @@ export default function ServiceDesk() {
         </header>
 
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[.045] px-4 py-3 text-[10px] text-emerald-100">
-          <Check size={14} className="text-emerald-300" />Persistencia local activa · SQLite · Los cambios se guardan en tu equipo.
+          <Check size={14} className="text-emerald-300" />{es ? "Persistencia local activa · SQLite · Los cambios se guardan en tu equipo." : "Local persistence active · SQLite · Changes are saved on this device."}
           <span className="ml-auto text-[9px] text-emerald-300/70">SERVICE DESK 2.2</span>
         </div>
         {notice && <div className="mb-4 flex items-center justify-between rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-4 py-3 text-[11px] text-emerald-100">{notice}<button aria-label={es ? "Cerrar aviso" : "Dismiss notification"} onClick={() => setNotice("")}><X size={14} /></button></div>}
@@ -246,10 +246,10 @@ export default function ServiceDesk() {
 
         <section className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
           {[
-            { label: "Abiertos", value: counts.open, icon: TicketIcon, color: "text-rose-300" },
-            { label: "En progreso", value: counts.progress, icon: Clock3, color: "text-sky-300" },
-            { label: "En espera", value: counts.waiting, icon: Clock3, color: "text-amber-200" },
-            { label: "Alta prioridad", value: counts.high, icon: AlertCircle, color: "text-orange-300" }
+            { label: es ? "Abiertos" : "Open", value: counts.open, icon: TicketIcon, color: "text-rose-300" },
+            { label: es ? "En progreso" : "In progress", value: counts.progress, icon: Clock3, color: "text-sky-300" },
+            { label: es ? "En espera" : "Waiting", value: counts.waiting, icon: Clock3, color: "text-amber-200" },
+            { label: es ? "Alta prioridad" : "High priority", value: counts.high, icon: AlertCircle, color: "text-orange-300" }
           ].map(({ label, value, icon: Icon, color }) => <div className="panel metric" key={label}><div className="flex items-center justify-between"><span className="eyebrow">{label}</span><Icon size={16} className={color} /></div><div className="mt-3 text-2xl font-semibold tracking-tight">{value.toString().padStart(2, "0")}</div><div className="mt-1 text-[9px] text-slate-500">{es ? "Según los filtros actuales" : "Based on current filters"}</div></div>)}
         </section>
 
@@ -270,7 +270,7 @@ export default function ServiceDesk() {
 
         <section className="panel p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div><div className="eyebrow">INCIDENT & REQUEST QUEUE</div><h2 className="mt-1 text-[14px] font-semibold">Cola de tickets <span className="ml-1 text-[10px] font-normal text-slate-500">({tickets.length})</span></h2></div>
+            <div><div className="eyebrow">INCIDENT & REQUEST QUEUE</div><h2 className="mt-1 text-[14px] font-semibold">{es ? "Cola de tickets" : "Ticket queue"} <span className="ml-1 text-[10px] font-normal text-slate-500">({tickets.length})</span></h2></div>
             <div className="flex flex-wrap gap-2">
               <label className="relative"><Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={es ? "Buscar tickets..." : "Search tickets..."} className="w-44 rounded-lg border border-white/10 bg-black/20 py-2 pl-8 pr-3 text-[10px] text-white outline-none focus:border-rose-300/50" /></label>
               <select aria-label={es ? "Filtrar por estado" : "Filter by status"} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-lg border border-white/10 bg-[#171a20] px-2.5 py-2 text-[10px] text-slate-300 outline-none"><option value="ALL">{es ? "Todos los estados" : "All statuses"}</option>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
@@ -306,7 +306,7 @@ export default function ServiceDesk() {
             ))}
           </div>}
         </section>
-        <footer className="mt-6 flex flex-wrap justify-between gap-2 border-t border-white/[.06] pt-4 text-[9px] text-slate-600"><span>© 2026 RTO Studio · Técnico Pro</span><span>Service Desk 1.2 · SQLite local</span></footer>
+        <footer className="mt-6 flex flex-wrap justify-between gap-2 border-t border-white/[.06] pt-4 text-[9px] text-slate-600"><span>© 2026 RTO Studio · Técnico Pro</span><span>{es ? "Mesa de servicio 1.2 · SQLite local" : "Service Desk 1.2 · Local SQLite"}</span></footer>
       </main>
     </div>
   );
