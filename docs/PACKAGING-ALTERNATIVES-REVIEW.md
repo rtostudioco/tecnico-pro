@@ -128,3 +128,28 @@ References:
 - npm Electron Builder version tags: https://www.npmjs.com/package/electron-builder?activeTab=versions
 - npm app-builder-lib version tags: https://www.npmjs.com/package/app-builder-lib?activeTab=versions
 - Current repository dependency audit script: https://github.com/rtostudioco/tecnico-pro/blob/feat/complete-bilingual-ui/scripts/dependency-audit.mjs
+
+
+## Additional compatibility inspection — package entry points and type exports
+
+**Reviewed:** 2026-12-02, against the published upstream source manifests.
+
+The override problem is not simply an ESM/CommonJS mismatch:
+
+- `minimatch@11.0.8` exposes both `import` and `require` conditions, with a CommonJS entry point. Therefore its module format alone does not prevent use by CommonJS consumers. It is the first fixed release for the newly published GHSA-c859-jr93-m5j4 range; 11.0.7 and earlier remain affected. See the [GitHub-reviewed advisory mirror](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4).
+- `@electron/universal@2.0.3` declares `minimatch: ^9.0.3`. That branch is affected by the same advisory. The root override for `minimatch@^10.2.5` does not by itself replace this nested dependency. A targeted nested override would cross the declared range; a patched v2 package manifest or maintained fork would be needed to make that relationship honest. The v2 package has CommonJS and ESM entry points, so it should not be replaced with v3 merely to fix minimatch.
+- `tar@8.0.4` is also dual-module, but its public exports no longer expose the legacy deep path `tar/dist/commonjs/options`. Electron Builder 26.18.1 imports `TarOptionsWithAliasesAsync` from that exact internal path in `packages/app-builder-lib/src/targets/archive.ts`. The v8 public type surface exports the options types from its root, but does not define the old `TarOptionsWithAliasesAsync` alias. Consequently, simply overriding tar 7 with tar 8 risks a package-export/type-resolution failure even though the runtime `create` function remains available. A compatible app-builder-lib patch/fork would be required, and must be built and tested on both Windows and Linux.
+- The tar advisory's affected range is `>7.5.22 <8.0.0`, with the fix in 8.0.0. No patched 7.x release was identified in the advisory data retrieved for this review. See [GHSA-25mm-r35j-6hgm tracking](https://limbo.watch/advisory/GHSA-25mm-r35j-6hgm).
+
+### Revised technical direction
+
+A dependency-metadata-only patch is insufficient. The only credible experiment worth pursuing is a small, explicitly maintained patch/fork of stable `app-builder-lib@26.18.1` plus a patched `@electron/universal@2.0.3` dependency declaration, preserving their CommonJS-compatible runtime paths while updating the affected dependency constraints and the tar type import to the v8 public type surface (or a local equivalent type). This is a candidate, not a validated solution.
+
+Before any product-branch adoption, the experiment must prove all of the following:
+1. A clean install and `npm ls --all` complete with no invalid, missing, or extraneous dependency relationships.
+2. `npm audit` and the separate tar advisory check report no affected versions.
+3. TypeScript compilation confirms the replacement tar type is structurally correct.
+4. Electron Builder's complete Windows NSIS and Linux AppImage/DEB packaging and launch smoke tests pass.
+5. The patch can be reproduced from a committed lockfile with `npm ci`, without manual edits to `node_modules`.
+
+Until that proof exists, retain the current product branch and PR unchanged. Do not present the present overrides as semver-valid or production-ready.
