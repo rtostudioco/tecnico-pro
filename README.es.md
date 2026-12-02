@@ -57,7 +57,7 @@ El objetivo es concreto: ofrecer a técnicos y administradores TI visibilidad, t
 
 ## Resumen de validación
 
-La [última ejecución de calidad](https://github.com/rtostudioco/tecnico-pro/actions/runs/46803438600) pasó en Windows y Ubuntu. Incluye:
+La [última ejecución de calidad completada](https://github.com/rtostudioco/tecnico-pro/actions/runs/46803438600) pasó en Windows y Ubuntu. Incluye:
 
 - TypeScript y compilación de producción.
 - Auditoría de avisos de dependencias.
