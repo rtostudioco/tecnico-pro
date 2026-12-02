@@ -24,6 +24,7 @@
     "desktop:package": "npm run desktop:stage && node scripts/package-desktop.mjs",
     "test:electron": "node --test electron/runtime-config.test.cjs electron/runtime-secrets.test.cjs electron/server-launch.test.cjs electron/server-lifecycle.test.cjs",
     "test:desktop-bootstrap": "node --test scripts/desktop-bootstrap.test.mjs",
+    "test:pwa-shell": "node --test scripts/pwa-shell.test.mjs",
     "desktop:installer": "node scripts/package-installers.mjs"
   },
   "dependencies": {
