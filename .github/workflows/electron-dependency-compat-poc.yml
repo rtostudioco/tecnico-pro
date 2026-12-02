@@ -1,0 +1,36 @@
+name: Electron dependency compatibility PoC
+
+on:
+  push:
+    branches:
+      - research/electron-dependency-compat-poc
+    paths:
+      - ".github/workflows/electron-dependency-compat-poc.yml"
+      - "research/electron-dependency-compat-poc/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    name: Node 22 dependency and API compatibility
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/electron-dependency-compat-poc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.17.0"
+          cache: npm
+          cache-dependency-path: research/electron-dependency-compat-poc/package.json
+      - name: Install exact experiment dependencies
+        run: npm install --package-lock-only=false
+      - name: Enforce clean npm dependency tree
+        run: npm ls --all
+      - name: Exercise real package entry points and tar archive creation
+        run: node compatibility.test.mjs
+      - name: Record dependency audit
+        run: npm audit --omit=optional
