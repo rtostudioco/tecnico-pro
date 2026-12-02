@@ -2,9 +2,9 @@
 
 ## Result
 
-**Quality Gate run 46780876183 passed on both Windows and Ubuntu** for commit `171993767730ee74f08877f301b34d88eb3d746f` on branch `feat/complete-bilingual-ui`.
+**Quality Gate run 46785635172 passed on both Windows and Ubuntu** for commit `fa107c7ac34632a18e9ee28115c203f32d477c28` on branch `feat/complete-bilingual-ui`.
 
-- [GitHub Actions run 46780876183](https://github.com/rtostudioco/tecnico-pro/actions/runs/46780876183)
+- [GitHub Actions run 46785635172](https://github.com/rtostudioco/tecnico-pro/actions/runs/46785635172)
 - Windows job: completed successfully.
 - Ubuntu job: completed successfully.
 
@@ -33,8 +33,8 @@ The run uploaded two short-lived artifacts (seven-day retention; created 2026-12
 
 | Platform | Artifact | GitHub artifact ID | SHA-256 of ZIP |
 |---|---|---:|---|
-| Windows | [Download from run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46780876183) | `15557512198` | `329c255e356131d750a3ad45e3d543fb69021dca7d664040c8ec95949cdc3c45` |
-| Linux | [Download from run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46780876183) | `15556008317` | `8d502c4014ac61390b6c5de6f58e3161905d58646e7384c100c9fad12093854d` |
+| Windows | [Download from run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46785635172) | `15559871108` | `21731daa46ae44cdd20a3effbc51a4bfabdc31413320ad381a2102ad86e9e91f` |
+| Linux | [Download from run](https://github.com/rtostudioco/tecnico-pro/actions/runs/46785635172) | `15559441526` | `a5ed9dc44953984fd7194e6f73dedf678e21b55fb0aba7b47b489a73c5af538f` |
 
 These are unsigned CI artifacts, not public releases. Their availability expires according to GitHub Actions artifact retention.
 
