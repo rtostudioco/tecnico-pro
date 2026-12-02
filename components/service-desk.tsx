@@ -270,7 +270,7 @@ export default function ServiceDesk() {
 
         <section className="panel p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div><div className="eyebrow">INCIDENT & REQUEST QUEUE</div><h2 className="mt-1 text-[14px] font-semibold">{es ? "Cola de tickets" : "Ticket queue"} <span className="ml-1 text-[10px] font-normal text-slate-500">({tickets.length})</span></h2></div>
+            <div><div className="eyebrow">{es ? "COLA DE INCIDENCIAS Y SOLICITUDES" : "INCIDENT & REQUEST QUEUE"}</div><h2 className="mt-1 text-[14px] font-semibold">{es ? "Cola de tickets" : "Ticket queue"} <span className="ml-1 text-[10px] font-normal text-slate-500">({tickets.length})</span></h2></div>
             <div className="flex flex-wrap gap-2">
               <label className="relative"><Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={es ? "Buscar tickets..." : "Search tickets..."} className="w-44 rounded-lg border border-white/10 bg-black/20 py-2 pl-8 pr-3 text-[10px] text-white outline-none focus:border-rose-300/50" /></label>
               <select aria-label={es ? "Filtrar por estado" : "Filter by status"} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-lg border border-white/10 bg-[#171a20] px-2.5 py-2 text-[10px] text-slate-300 outline-none"><option value="ALL">{es ? "Todos los estados" : "All statuses"}</option>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
