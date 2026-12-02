@@ -8,7 +8,7 @@
 
 **Technology operations. Under control.**
 
-[Current development](https://github.com/rtostudioco/tecnico-pro/tree/feat/complete-bilingual-ui) · [Product overview](https://github.com/rtostudioco/tecnico-pro/tree/feat/complete-bilingual-ui/app/product) · [Documentation](https://github.com/rtostudioco/tecnico-pro/tree/feat/complete-bilingual-ui/docs) · [CI validation](https://github.com/rtostudioco/tecnico-pro/actions)
+[Español](README.es.md) · [Current development](https://github.com/rtostudioco/tecnico-pro/tree/feat/complete-bilingual-ui) · [Product overview](https://github.com/rtostudioco/tecnico-pro/tree/feat/complete-bilingual-ui/app/product) · [Documentation](https://github.com/rtostudioco/tecnico-pro/tree/feat/complete-bilingual-ui/docs) · [CI validation](https://github.com/rtostudioco/tecnico-pro/actions)
 
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
