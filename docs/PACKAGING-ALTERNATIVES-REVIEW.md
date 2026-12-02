@@ -162,3 +162,28 @@ A focused source comparison narrowed the Electron Builder patch surface:
 - tar 7.5.22 defines that legacy alias in `src/options.ts`.
 - tar 8.0.4 instead exposes `CreateOptions` and the generic `WithAliases` type from its root type surface; its `create()` overloads accept `WithAliases<CreateOptions>` (with file/no-file overload variants).
 - A minimal patch can likely replace the removed legacy type with the tar 8 public `CreateOptions` / `WithAliases` shape and retain the existing runtime `create()` call. This is a type-level compatibility candidate only; TypeScript and package builds must verify it. Do not assume the change is source-compatible until tested.
+
+
+## Corrected call-site review and isolated compatibility experiment (2026-12-02)
+
+A deeper call-site inspection corrects an overly broad compatibility concern in the previous note:
+
+- Electron Builder 26.18.1 imports **named** `Minimatch` from `minimatch` and constructs it in `app-builder-lib/src/fileMatcher.ts`.
+- `@electron/universal@2.0.3` imports the **named** `minimatch` function in both `src/index.ts` and `src/asar-utils.ts`.
+- `@electron/asar` 3.x imports a default `minimatch`, but declares the independent dependency range `^3.0.4`. A version-range-scoped override beginning at `>=7.4.0` should leave that legacy v3 dependency untouched. A blanket override must not be used.
+- Therefore, the CommonJS default-export incompatibility described in the earlier broad review does **not** establish a break in the two Electron Builder 26.18.1 call sites being remediated. The exact runtime test is included in the isolated proof of concept.
+
+The advisory scope was rechecked against OSV: GHSA-c859-jr93-m5j4 affects minimatch `>=7.4.0 <11.0.8`; the fixed release is 11.0.8. The isolated experiment selects 11.0.9, which is listed as a later stable release. Sources: [OSV advisory](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4), [minimatch advisory index](https://github.com/isaacs/minimatch/security/advisories).
+
+The proof-of-concept branch `research/electron-dependency-compat-poc` contains a separate package manifest and a dedicated GitHub Actions workflow. Its deliberately narrow overrides are:
+
+- `minimatch@>=7.4.0 <11.0.8` → `11.0.9`
+- `tar@>=7.5.22 <8.0.0` → `8.0.4`
+
+The test exercises the actual CommonJS entry points for Electron Builder, minimatch, `@electron/universal`, `@electron/asar`, and tar; creates a real tar archive; checks the npm dependency tree; and runs npm audit. It is intentionally isolated from the product branch.
+
+### tar v8 type surface
+
+The old Electron Builder source type import `TarOptionsWithAliasesAsync` is not a public tar v8 export. The tar v8 root API exports `CreateOptions` and `WithAliases`; the create overload accepting a file uses `WithAliases<CreateOptions> & FileOption`. A small upstream source patch can replace the old annotation with this public type shape if the upstream package itself is being compiled. The published JavaScript call site still calls `create(tarArgs, [tarDirectory])`; the runtime proof of concept checks that operation directly.
+
+**Decision gate:** this experiment is not a product fix until the workflow passes clean install, `npm ls --all`, API tests, archive creation, and audit. If npm still marks overridden edges invalid, the approach is rejected or revised; no invalid tree will be promoted merely because runtime tests pass.
