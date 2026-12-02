@@ -23,6 +23,12 @@ const dependencyTree = spawnSync("npm", ["ls", "minimatch", "@electron/asar", "@
 console.log("Relevant build-tool dependency tree:");
 console.log((dependencyTree.stdout || dependencyTree.stderr || "npm ls returned no dependency tree").slice(0, 12000));
 
+if (dependencyTree.error || dependencyTree.status !== 0) {
+  console.error("Dependency tree validation failed: npm ls reported invalid, missing, or extraneous dependencies.");
+  console.error(dependencyTree.error?.message || dependencyTree.stderr || `npm ls exited with status ${dependencyTree.status}`);
+  process.exitCode = 1;
+}
+
 const full = runAudit(["audit", "--json"]);
 const production = runAudit(["audit", "--omit=dev", "--json"]);
 const vulnerabilities = full.vulnerabilities;
