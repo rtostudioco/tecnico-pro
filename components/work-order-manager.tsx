@@ -104,7 +104,7 @@ export default function WorkOrderManager() {
         title:form.title,description:form.description,type:form.type,
         ticketId:form.ticketId||undefined,assetId:form.assetId||undefined,assigneeId:form.assigneeId||undefined,
         scheduledAt:form.scheduledAt?new Date(form.scheduledAt+"T12:00:00").toISOString():null,
-        dueAt:form.dueAt?new Date(form.dueAt+"T12:00:00").toISOString():null,
+        dueAt:form.dueAt?new Date(form.dueAt+"T23:59:59").toISOString():null,
       })});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(workOrderApiError(payload.error, payload.message, es, es ? "No fue posible crear la orden." : "Could not create the work order."));
