@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest an improvement to Técnico Pro.
+title: "[Feature]: "
+labels: []
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What user or operational problem does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the workflow or behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Product area
+      options:
+        - Service Desk
+        - IT Assets
+        - Work Orders
+        - Maintenance
+        - Knowledge Base
+        - Reports and SLA
+        - Security and Identity
+        - AI / Dify
+        - Desktop / Installer
+        - Documentation
+        - Other
+    validations:
+      required: true
